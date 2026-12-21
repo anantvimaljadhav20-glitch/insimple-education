@@ -1427,7 +1427,21 @@
       } catch (e) { return fallback; }
     }
     function saveLS(key, val) {
-      try { localStorage.setItem(key, JSON.stringify(val)); } catch (e) {}
+      try {
+        localStorage.setItem(key, JSON.stringify(val));
+        if (key === KEY_STUDENT) {
+          var uRaw = localStorage.getItem("INSIMPLE_USER_PROFILE");
+          if (uRaw) {
+            var uObj = safeParse(uRaw, null);
+            if (uObj && uObj.uid) {
+              localStorage.setItem("IE_USER_STATE_" + uObj.uid, JSON.stringify(val));
+              if (typeof window.IE_SCHEDULE_CLOUD_BACKUP === "function") {
+                window.IE_SCHEDULE_CLOUD_BACKUP(uObj, val);
+              }
+            }
+          }
+        }
+      } catch (e) {}
     }
     function esc(s) {
       return String(s === null || s === undefined ? "" : s)
@@ -2723,6 +2737,28 @@
         handleSubmitUtr(ev.target);
       }
     });
+
+    window.IE_SYNC_USER_STATE = {
+      getState: function () { return state; },
+      setState: function (newState) {
+        if (!newState || typeof newState !== "object") return;
+        if (!Array.isArray(newState.bookmarksQ)) newState.bookmarksQ = [];
+        if (!Array.isArray(newState.bookmarksN)) newState.bookmarksN = [];
+        if (!Array.isArray(newState.mistakes)) newState.mistakes = [];
+        if (!Array.isArray(newState.attempts)) newState.attempts = [];
+        if (!newState.pro) newState.pro = { active: false, planId: null, expiresAt: 0 };
+        state = newState;
+        try { localStorage.setItem(KEY_STUDENT, JSON.stringify(state)); } catch (e) {}
+        applyBranding();
+        render();
+      },
+      resetToDefault: function () {
+        state = defaultStudentState();
+        try { localStorage.setItem(KEY_STUDENT, JSON.stringify(state)); } catch (e) {}
+        applyBranding();
+        render();
+      }
+    };
 
     render();
     fb.initPromise = initFirebaseSync();
@@ -4271,12 +4307,15 @@ var KEY_DONE = "INSIMPLE_ONBOARDED_V10";
         var savedStateRaw = localStorage.getItem("IE_USER_STATE_" + uid);
         if (savedStateRaw) {
           localStorage.setItem("INSIMPLE_STUDENT_STATE_V2", savedStateRaw);
+          if (window.IE_SYNC_USER_STATE) {
+            window.IE_SYNC_USER_STATE.setState(JSON.parse(savedStateRaw));
+          }
         }
         localStorage.setItem("IE_USER_PROFILE_" + uid, JSON.stringify(finalUser));
       }
     } catch (e) {}
 
-    // Also try pulling latest cloud progress from Firestore if available
+    // Pull latest cloud progress from Firestore and immediately apply to live UI
     try {
       if (uid && window.firebase && firebase.firestore) {
         firebase.firestore().collection("user_data").doc(uid).get().then(function (doc) {
@@ -4288,7 +4327,12 @@ var KEY_DONE = "INSIMPLE_ONBOARDED_V10";
               localStorage.setItem("IE_USER_PROFILE_" + uid, JSON.stringify(mergedProfile));
             }
             if (d.studentState) {
-              localStorage.setItem("INSIMPLE_STUDENT_STATE_V2", JSON.stringify(d.studentState));
+              var stStr = JSON.stringify(d.studentState);
+              localStorage.setItem("INSIMPLE_STUDENT_STATE_V2", stStr);
+              localStorage.setItem("IE_USER_STATE_" + uid, stStr);
+              if (window.IE_SYNC_USER_STATE) {
+                window.IE_SYNC_USER_STATE.setState(d.studentState);
+              }
             }
           }
         }).catch(function () {});
@@ -4299,6 +4343,22 @@ var KEY_DONE = "INSIMPLE_ONBOARDED_V10";
     loginOverlay.classList.add("ie-login-hidden");
     setScrollLock(false);
   }
+
+  // Global debounced cloud backup helper called automatically by saveLS(KEY_STUDENT, state)
+  var ieBackupTimer = null;
+  window.IE_SCHEDULE_CLOUD_BACKUP = function (userObj, studentStateObj) {
+    if (!userObj || !userObj.uid || !window.firebase || !firebase.firestore) return;
+    if (ieBackupTimer) clearTimeout(ieBackupTimer);
+    ieBackupTimer = setTimeout(function () {
+      try {
+        firebase.firestore().collection("user_data").doc(userObj.uid).set({
+          profile: userObj,
+          studentState: studentStateObj,
+          updatedAt: Date.now()
+        }, { merge: true }).catch(function () {});
+      } catch (e) {}
+    }, 800);
+  };
 
   // Show login overlay & lock background scroll if not logged in yet
   if (!localStorage.getItem(KEY_USER)) {
@@ -4764,28 +4824,37 @@ var KEY_DONE = "INSIMPLE_ONBOARDED_V10";
 
   if (sbLogout) {
     sbLogout.addEventListener("click", function () {
-      /* Backup current user's profile & study progress before clearing active session */
+      sbLogout.disabled = true;
+      sbLogout.textContent = "Saving your progress...";
       var currentUser = getUser();
+      var finishLogout = function () {
+        localStorage.removeItem(KEY_USER);
+        if (window.IE_SYNC_USER_STATE) window.IE_SYNC_USER_STATE.resetToDefault();
+        if (typeof firebase !== "undefined" && firebase.auth) {
+          firebase.auth().signOut().finally(function () { location.reload(); });
+        } else {
+          location.reload();
+        }
+      };
+
       if (currentUser && currentUser.uid) {
         try {
           var stRaw = localStorage.getItem("INSIMPLE_STUDENT_STATE_V2");
           localStorage.setItem("IE_USER_PROFILE_" + currentUser.uid, JSON.stringify(currentUser));
           if (stRaw) localStorage.setItem("IE_USER_STATE_" + currentUser.uid, stRaw);
           if (window.firebase && firebase.firestore) {
-            firebase.firestore().collection("user_data").doc(currentUser.uid).set({
+            var p = firebase.firestore().collection("user_data").doc(currentUser.uid).set({
               profile: currentUser,
               studentState: stRaw ? JSON.parse(stRaw) : null,
               updatedAt: Date.now()
-            }, { merge: true }).catch(function () {});
+            }, { merge: true });
+            var timeout = new Promise(function (resolve) { setTimeout(resolve, 2500); });
+            Promise.race([p, timeout]).finally(finishLogout);
+            return;
           }
         } catch (e) {}
       }
-      localStorage.removeItem(KEY_USER);
-      if (typeof firebase !== "undefined" && firebase.auth) {
-        firebase.auth().signOut().finally(function () { location.reload(); });
-      } else {
-        location.reload();
-      }
+      finishLogout();
     });
   }
 
