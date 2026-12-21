@@ -3459,25 +3459,526 @@ var KEY_DONE = "INSIMPLE_ONBOARDED_V10";
   </div>
 </div>
 
-<!-- USER PROFILE BAR (Shows after login) -->
-<div id="ie-profile-bar" style="display:none; position:fixed; top:12px; right:12px; z-index:9990; background:#fff; border:1px solid #e2e8f0; border-radius:999px; padding:6px 12px 6px 6px; box-shadow:0 4px 12px rgba(0,0,0,0.08); align-items:center; gap:8px; cursor:pointer; font-family:sans-serif;">
-  <div id="ie-profile-avatar" style="width:28px; height:28px; border-radius:50%; background:#2563eb; color:#fff; display:flex; align-items:center; justify-content:center; font-weight:700; font-size:13px;">U</div>
-  <div style="line-height:1.1;">
-    <div id="ie-profile-name-short" style="font-size:12px; font-weight:700; color:#0f172a;">Student</div>
-    <div style="font-size:10px; color:#16a34a; font-weight:600;">● Logged in</div>
+<!-- ===== INSIMPLE PREMIUM PROFILE, ANIMATED AVATARS & SLIDE-OUT SIDEBAR ===== -->
+<style>
+  /* Topbar Animated Avatar Button */
+  #ie-topbar-profile-btn {
+    width: 36px;
+    height: 36px;
+    padding: 0;
+    border-radius: 50%;
+    border: 2px solid #d9a441;
+    background: linear-gradient(135deg, #101d36 0%, #1e3a8a 100%);
+    color: #ffffff;
+    display: none;
+    align-items: center;
+    justify-content: center;
+    cursor: pointer;
+    flex-shrink: 0;
+    overflow: hidden;
+    box-shadow: 0 2px 10px rgba(217, 164, 65, 0.35);
+    transition: transform 0.16s ease, box-shadow 0.2s ease;
+  }
+  #ie-topbar-profile-btn:active { transform: scale(0.92); }
+  #ie-topbar-profile-btn .ie-av-wrap { width: 100%; height: 100%; }
+
+  /* Animated Avatar Keyframes */
+  @keyframes ie-av-bob {
+    0%, 100% { transform: translateY(0px); }
+    50% { transform: translateY(-2.5px); }
+  }
+  @keyframes ie-av-glow {
+    0%, 100% { filter: drop-shadow(0 0 0 rgba(217,164,65,0)); }
+    50% { filter: drop-shadow(0 0 6px rgba(243,200,106,0.65)); }
+  }
+  @keyframes ie-av-ring {
+    0% { transform: rotate(0deg); }
+    100% { transform: rotate(360deg); }
+  }
+  .ie-av-wrap {
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    width: 100%;
+    height: 100%;
+    position: relative;
+  }
+  .ie-av-wrap svg {
+    width: 100%;
+    height: 100%;
+    display: block;
+    animation: ie-av-bob 3.2s ease-in-out infinite;
+  }
+  .ie-av-selected {
+    animation: ie-av-glow 2.2s ease-in-out infinite;
+  }
+
+  /* Post-Login Setup Modal (Pick Name + Animated Avatar) */
+  #ie-setup-modal {
+    display: none;
+    position: fixed;
+    inset: 0;
+    z-index: 10002;
+    background: rgba(7, 13, 26, 0.78);
+    backdrop-filter: blur(8px);
+    -webkit-backdrop-filter: blur(8px);
+    align-items: center;
+    justify-content: center;
+    padding: 18px;
+    font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, "Noto Sans Devanagari", sans-serif;
+  }
+  #ie-setup-modal.open { display: flex; }
+  .ie-setup-card {
+    background: #ffffff;
+    color: #0f172a;
+    width: 100%;
+    max-width: 380px;
+    border-radius: 26px;
+    overflow: hidden;
+    box-shadow: 0 28px 60px rgba(0, 0, 0, 0.42);
+    animation: ie-pop-card 0.28s cubic-bezier(0.22, 1, 0.36, 1);
+  }
+  @keyframes ie-pop-card {
+    0% { opacity: 0; transform: scale(0.9) translateY(14px); }
+    100% { opacity: 1; transform: scale(1) translateY(0); }
+  }
+  .ie-setup-head {
+    background: linear-gradient(135deg, #101d36 0%, #1e3a8a 100%);
+    color: #ffffff;
+    padding: 22px 22px 18px;
+    text-align: center;
+  }
+  .ie-setup-preview {
+    width: 78px;
+    height: 78px;
+    border-radius: 50%;
+    margin: 0 auto 10px;
+    border: 3px solid #f3c86a;
+    box-shadow: 0 10px 24px rgba(0, 0, 0, 0.3);
+    overflow: hidden;
+    background: #0b132b;
+  }
+  .ie-setup-head h3 {
+    margin: 0;
+    font-size: 19px;
+    font-weight: 800;
+    letter-spacing: -0.2px;
+  }
+  .ie-setup-head p {
+    margin: 4px 0 0;
+    font-size: 12.5px;
+    color: rgba(255, 255, 255, 0.78);
+  }
+  .ie-setup-body {
+    padding: 20px 20px 22px;
+  }
+  .ie-setup-label {
+    display: block;
+    font-size: 12px;
+    font-weight: 800;
+    color: #475569;
+    text-transform: uppercase;
+    letter-spacing: 0.5px;
+    margin-bottom: 8px;
+  }
+  .ie-setup-input {
+    width: 100%;
+    height: 46px;
+    border: 1.5px solid #cbd5e1;
+    border-radius: 13px;
+    padding: 0 14px;
+    font-size: 15px;
+    font-weight: 700;
+    color: #0f172a;
+    background: #f8fafc;
+    outline: none;
+    margin-bottom: 18px;
+    transition: border-color 0.2s, background 0.2s;
+  }
+  .ie-setup-input:focus {
+    border-color: #1e3a8a;
+    background: #ffffff;
+  }
+  .ie-avatar-grid {
+    display: grid;
+    grid-template-columns: repeat(3, 1fr);
+    gap: 10px;
+    margin-bottom: 18px;
+  }
+  .ie-av-option {
+    border: 2px solid #e2e8f0;
+    border-radius: 16px;
+    padding: 8px 6px 6px;
+    background: #f8fafc;
+    cursor: pointer;
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    gap: 4px;
+    transition: all 0.18s ease;
+  }
+  .ie-av-option:active { transform: scale(0.95); }
+  .ie-av-option.selected {
+    border-color: #d9a441;
+    background: #fffbeb;
+    box-shadow: 0 6px 14px rgba(217, 164, 65, 0.22);
+  }
+  .ie-av-thumb {
+    width: 52px;
+    height: 52px;
+    border-radius: 50%;
+    overflow: hidden;
+  }
+  .ie-av-name {
+    font-size: 10.5px;
+    font-weight: 700;
+    color: #334155;
+  }
+  .ie-setup-save {
+    width: 100%;
+    height: 48px;
+    border: none;
+    border-radius: 14px;
+    background: linear-gradient(135deg, #e5b34f 0%, #d9a441 100%);
+    color: #0b132b;
+    font-size: 15px;
+    font-weight: 800;
+    cursor: pointer;
+    box-shadow: 0 8px 20px rgba(217, 164, 65, 0.32);
+    transition: transform 0.12s ease;
+  }
+  .ie-setup-save:active { transform: scale(0.98); }
+
+  /* Slide-Out Profile Sidebar Drawer */
+  #ie-sidebar-backdrop {
+    display: none;
+    position: fixed;
+    inset: 0;
+    z-index: 10000;
+    background: rgba(7, 13, 26, 0.55);
+    backdrop-filter: blur(4px);
+    -webkit-backdrop-filter: blur(4px);
+    opacity: 0;
+    transition: opacity 0.26s ease;
+  }
+  #ie-sidebar-backdrop.open {
+    display: block;
+    opacity: 1;
+  }
+  #ie-profile-sidebar {
+    position: fixed;
+    top: 0;
+    right: 0;
+    bottom: 0;
+    width: 84%;
+    max-width: 320px;
+    z-index: 10001;
+    background: #ffffff;
+    color: #0f172a;
+    box-shadow: -16px 0 40px rgba(7, 13, 26, 0.28);
+    display: flex;
+    flex-direction: column;
+    transform: translateX(102%);
+    transition: transform 0.28s cubic-bezier(0.22, 1, 0.36, 1);
+    font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, "Noto Sans Devanagari", sans-serif;
+    overflow: hidden;
+  }
+  #ie-profile-sidebar.open {
+    transform: translateX(0);
+  }
+  .ie-sb-header {
+    background: linear-gradient(145deg, #101d36 0%, #1e3a8a 100%);
+    color: #ffffff;
+    padding: 22px 18px 20px;
+    position: relative;
+  }
+  .ie-sb-close {
+    position: absolute;
+    top: 14px;
+    right: 14px;
+    width: 32px;
+    height: 32px;
+    border-radius: 10px;
+    background: rgba(255, 255, 255, 0.14);
+    color: #ffffff;
+    font-size: 18px;
+    font-weight: 700;
+    border: none;
+    cursor: pointer;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+  }
+  .ie-sb-profile-click {
+    display: flex;
+    align-items: center;
+    gap: 13px;
+    cursor: pointer;
+    padding-right: 34px;
+  }
+  .ie-sb-avatar {
+    width: 58px;
+    height: 58px;
+    border-radius: 50%;
+    border: 2.5px solid #f3c86a;
+    overflow: hidden;
+    flex-shrink: 0;
+    background: #0b132b;
+    box-shadow: 0 6px 16px rgba(0, 0, 0, 0.28);
+  }
+  .ie-sb-info { min-width: 0; }
+  .ie-sb-name {
+    font-size: 17px;
+    font-weight: 800;
+    white-space: nowrap;
+    overflow: hidden;
+    text-overflow: ellipsis;
+  }
+  .ie-sb-email {
+    font-size: 12px;
+    color: rgba(255, 255, 255, 0.78);
+    white-space: nowrap;
+    overflow: hidden;
+    text-overflow: ellipsis;
+    margin-top: 2px;
+  }
+  .ie-sb-badge {
+    display: inline-flex;
+    align-items: center;
+    gap: 5px;
+    margin-top: 7px;
+    font-size: 10.5px;
+    font-weight: 700;
+    color: #f3c86a;
+    background: rgba(217, 164, 65, 0.16);
+    border: 1px solid rgba(243, 200, 106, 0.35);
+    padding: 2px 9px;
+    border-radius: 999px;
+  }
+  .ie-sb-body {
+    flex: 1;
+    overflow-y: auto;
+    padding: 14px 14px 10px;
+  }
+  .ie-sb-section-title {
+    font-size: 10.5px;
+    font-weight: 800;
+    color: #94a3b8;
+    text-transform: uppercase;
+    letter-spacing: 0.6px;
+    padding: 6px 8px 4px;
+  }
+  .ie-sb-item {
+    width: 100%;
+    display: flex;
+    align-items: center;
+    gap: 12px;
+    padding: 12px 10px;
+    border-radius: 13px;
+    background: transparent;
+    border: none;
+    color: #0f172a;
+    font-size: 14px;
+    font-weight: 700;
+    text-align: left;
+    cursor: pointer;
+    transition: background 0.15s ease;
+  }
+  .ie-sb-item:active { background: #f1f5f9; }
+  .ie-sb-ico {
+    width: 34px;
+    height: 34px;
+    border-radius: 10px;
+    background: #eff6ff;
+    color: #1e3a8a;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    font-size: 16px;
+    flex-shrink: 0;
+  }
+  .ie-sb-item-sub {
+    display: block;
+    font-size: 11px;
+    font-weight: 600;
+    color: #64748b;
+  }
+  .ie-sb-footer {
+    padding: 12px 16px 20px;
+    border-top: 1px solid #e2e8f0;
+  }
+  .ie-sb-logout {
+    width: 100%;
+    height: 44px;
+    border-radius: 13px;
+    border: none;
+    background: #fee2e2;
+    color: #dc2626;
+    font-size: 14px;
+    font-weight: 800;
+    cursor: pointer;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    gap: 8px;
+  }
+  .ie-sb-logout:active { background: #fecaca; }
+
+  /* Full Profile Detail Card Modal (Opened from Sidebar Header or "My Profile") */
+  #ie-profile-detail-modal {
+    display: none;
+    position: fixed;
+    inset: 0;
+    z-index: 10003;
+    background: rgba(7, 13, 26, 0.72);
+    backdrop-filter: blur(6px);
+    align-items: center;
+    justify-content: center;
+    padding: 20px;
+    font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, "Noto Sans Devanagari", sans-serif;
+  }
+  #ie-profile-detail-modal.open { display: flex; }
+  .ie-pd-card {
+    background: #ffffff;
+    color: #0f172a;
+    width: 100%;
+    max-width: 330px;
+    border-radius: 24px;
+    overflow: hidden;
+    box-shadow: 0 24px 55px rgba(0, 0, 0, 0.4);
+    text-align: center;
+    animation: ie-pop-card 0.24s cubic-bezier(0.22, 1, 0.36, 1);
+  }
+  .ie-pd-hero {
+    background: linear-gradient(135deg, #101d36 0%, #1e3a8a 100%);
+    padding: 26px 20px 20px;
+    color: #ffffff;
+  }
+  .ie-pd-avatar {
+    width: 82px;
+    height: 82px;
+    border-radius: 50%;
+    margin: 0 auto 12px;
+    border: 3px solid #f3c86a;
+    overflow: hidden;
+    background: #0b132b;
+    box-shadow: 0 10px 24px rgba(0, 0, 0, 0.3);
+  }
+  .ie-pd-name { margin: 0; font-size: 20px; font-weight: 800; }
+  .ie-pd-email {
+    margin: 4px 0 0;
+    font-size: 12.5px;
+    color: rgba(255, 255, 255, 0.8);
+    word-break: break-all;
+  }
+  .ie-pd-body { padding: 18px 20px 22px; }
+  .ie-pd-verified {
+    display: inline-flex;
+    align-items: center;
+    gap: 6px;
+    background: #ecfdf5;
+    color: #047857;
+    border: 1px solid #a7f3d0;
+    font-size: 12px;
+    font-weight: 700;
+    padding: 5px 12px;
+    border-radius: 999px;
+    margin-bottom: 16px;
+  }
+  .ie-pd-actions { display: flex; gap: 10px; }
+  .ie-pd-btn {
+    flex: 1;
+    height: 44px;
+    border-radius: 12px;
+    font-size: 13.5px;
+    font-weight: 800;
+    cursor: pointer;
+    border: none;
+  }
+  .ie-pd-edit { background: #eff6ff; color: #1e3a8a; }
+  .ie-pd-close { background: #f1f5f9; color: #334155; }
+</style>
+
+<!-- 1. POST-LOGIN SETUP MODAL (Name + Animated Avatar Picker) -->
+<div id="ie-setup-modal">
+  <div class="ie-setup-card">
+    <div class="ie-setup-head">
+      <div class="ie-setup-preview" id="ie-setup-preview"></div>
+      <h3 id="ie-setup-title">Personalize Your Profile</h3>
+      <p>तुमचे नाव लिहा आणि आवडता ॲनिमेटेड अवतार निवडा</p>
+    </div>
+    <div class="ie-setup-body">
+      <label class="ie-setup-label" for="ie-setup-name-input">Display Name</label>
+      <input type="text" id="ie-setup-name-input" class="ie-setup-input" maxlength="32" placeholder="Enter your name" />
+
+      <label class="ie-setup-label">Choose Animated Avatar</label>
+      <div class="ie-avatar-grid" id="ie-avatar-grid"></div>
+
+      <button type="button" class="ie-setup-save" id="ie-setup-save-btn">Save Profile →</button>
+    </div>
   </div>
 </div>
 
-<!-- USER PROFILE POPUP CARD -->
-<div id="ie-profile-modal" style="display:none; position:fixed; inset:0; z-index:9999; background:rgba(0,0,0,0.45); align-items:center; justify-content:center; padding:16px; font-family:sans-serif;">
-  <div style="background:#fff; width:100%; max-width:320px; border-radius:16px; padding:20px; text-align:center; box-shadow:0 12px 30px rgba(0,0,0,0.2);">
-    <div id="ie-modal-avatar" style="width:56px; height:56px; border-radius:50%; background:#2563eb; color:#fff; display:flex; align-items:center; justify-content:center; font-weight:700; font-size:24px; margin:0 auto 10px;">U</div>
-    <h3 id="ie-modal-name" style="margin:0; font-size:18px; color:#0f172a;">Student Name</h3>
-    <p id="ie-modal-email" style="margin:4px 0 12px; font-size:13px; color:#64748b;">email@example.com</p>
-    <div style="display:inline-block; background:#dcfce7; color:#15803d; font-size:12px; font-weight:600; padding:4px 10px; border-radius:999px; margin-bottom:16px;">Signed in with Google</div>
-    <div style="display:flex; gap:8px;">
-      <button id="ie-profile-close" style="flex:1; padding:10px; border:1px solid #cbd5e1; background:#f8fafc; color:#0f172a; border-radius:10px; font-weight:600; cursor:pointer;">Close</button>
-      <button id="ie-profile-logout" style="flex:1; padding:10px; border:none; background:#ef4444; color:#fff; border-radius:10px; font-weight:600; cursor:pointer;">Logout</button>
+<!-- 2. SLIDE-OUT PROFILE SIDEBAR DRAWER -->
+<div id="ie-sidebar-backdrop"></div>
+<aside id="ie-profile-sidebar" aria-label="Profile menu">
+  <div class="ie-sb-header">
+    <button type="button" class="ie-sb-close" id="ie-sb-close" aria-label="Close menu">×</button>
+    <div class="ie-sb-profile-click" id="ie-sb-open-detail">
+      <div class="ie-sb-avatar" id="ie-sb-avatar"></div>
+      <div class="ie-sb-info">
+        <div class="ie-sb-name" id="ie-sb-name">Student</div>
+        <div class="ie-sb-email" id="ie-sb-email"></div>
+        <span class="ie-sb-badge">● View Profile</span>
+      </div>
+    </div>
+  </div>
+
+  <div class="ie-sb-body">
+    <div class="ie-sb-section-title">Account</div>
+    <button type="button" class="ie-sb-item" id="ie-sb-my-profile">
+      <span class="ie-sb-ico">&#128100;</span>
+      <span>My Profile<span class="ie-sb-item-sub">View avatar, name &amp; login email</span></span>
+    </button>
+    <button type="button" class="ie-sb-item" id="ie-sb-edit-profile">
+      <span class="ie-sb-ico" style="background:#fef3c7;color:#b45309;">&#9998;</span>
+      <span>Edit Name &amp; Avatar<span class="ie-sb-item-sub">Switch animated avatar anytime</span></span>
+    </button>
+
+    <div class="ie-sb-section-title" style="margin-top:8px;">Quick Access</div>
+    <button type="button" class="ie-sb-item" data-sb-tab="revise" data-sb-revise="history">
+      <span class="ie-sb-ico" style="background:#ecfdf5;color:#047857;">&#128202;</span>
+      <span>My Test History<span class="ie-sb-item-sub">Check scores &amp; accuracy</span></span>
+    </button>
+    <button type="button" class="ie-sb-item" data-sb-tab="revise" data-sb-revise="mistakes">
+      <span class="ie-sb-ico" style="background:#fef2f2;color:#dc2626;">&#128218;</span>
+      <span>Mistakes Revision<span class="ie-sb-item-sub">Practice wrong answers</span></span>
+    </button>
+    <button type="button" class="ie-sb-item" data-sb-tab="pro">
+      <span class="ie-sb-ico" style="background:#f5f3ff;color:#6d28d9;">&#11088;</span>
+      <span>Pass Pro<span class="ie-sb-item-sub">Unlock all mock tests &amp; notes</span></span>
+    </button>
+  </div>
+
+  <div class="ie-sb-footer">
+    <button type="button" class="ie-sb-logout" id="ie-sb-logout">&#10140; Logout</button>
+  </div>
+</aside>
+
+<!-- 3. FULL PROFILE DETAIL MODAL -->
+<div id="ie-profile-detail-modal">
+  <div class="ie-pd-card">
+    <div class="ie-pd-hero">
+      <div class="ie-pd-avatar" id="ie-pd-avatar"></div>
+      <h3 class="ie-pd-name" id="ie-pd-name">Student</h3>
+      <p class="ie-pd-email" id="ie-pd-email"></p>
+    </div>
+    <div class="ie-pd-body">
+      <div class="ie-pd-verified">● Signed in with Google</div>
+      <div class="ie-pd-actions">
+        <button type="button" class="ie-pd-btn ie-pd-edit" id="ie-pd-edit-btn">Edit</button>
+        <button type="button" class="ie-pd-btn ie-pd-close" id="ie-pd-close-btn">Close</button>
+      </div>
     </div>
   </div>
 </div>
@@ -3590,58 +4091,252 @@ var KEY_DONE = "INSIMPLE_ONBOARDED_V10";
 
 <script>
 (function () {
-  var bar = document.getElementById("ie-profile-bar");
-  var modal = document.getElementById("ie-profile-modal");
-  var avatar = document.getElementById("ie-profile-avatar");
-  var shortName = document.getElementById("ie-profile-name-short");
-  var mAvatar = document.getElementById("ie-modal-avatar");
-  var mName = document.getElementById("ie-modal-name");
-  var mEmail = document.getElementById("ie-modal-email");
-  var btnClose = document.getElementById("ie-profile-close");
-  var btnLogout = document.getElementById("ie-profile-logout");
+  var KEY_USER = "INSIMPLE_USER_PROFILE";
 
-  function showUserProfile() {
-    try {
-      var raw = localStorage.getItem("INSIMPLE_USER_PROFILE");
-      if (!raw) {
-        bar.style.display = "none";
-        return;
-      }
-      var user = JSON.parse(raw);
-      var name = user.name || "Student";
-      var email = user.email || "";
-      var firstLetter = name.trim().charAt(0).toUpperCase() || "U";
+  /* 6 Custom Animated SVG Avatars */
+  var AVATARS = [
+    {
+      id: "scholar",
+      label: "Scholar",
+      svg: '<svg viewBox="0 0 80 80" xmlns="http://www.w3.org/2000/svg"><defs><linearGradient id="g1" x1="0" y1="0" x2="1" y2="1"><stop offset="0%" stop-color="#1e3a8a"/><stop offset="100%" stop-color="#0f766e"/></linearGradient></defs><circle cx="40" cy="40" r="40" fill="url(#g1)"/><circle cx="40" cy="36" r="15" fill="#fde68a"/><circle cx="35" cy="35" r="2.2" fill="#0f172a"/><circle cx="45" cy="35" r="2.2" fill="#0f172a"/><path d="M35 42 Q40 46 45 42" stroke="#0f172a" stroke-width="2" fill="none" stroke-linecap="round"/><polygon points="40,12 58,20 40,28 22,20" fill="#0b132b"/><rect x="30" y="21" width="20" height="5" rx="2" fill="#1e40af"/><line x1="58" y1="20" x2="58" y2="30" stroke="#f3c86a" stroke-width="2"/><circle cx="58" cy="31" r="2.5" fill="#f3c86a"/><path d="M22 68 C22 55 58 55 58 68" fill="#ffffff" opacity="0.92"/></svg>'
+    },
+    {
+      id: "officer",
+      label: "Officer",
+      svg: '<svg viewBox="0 0 80 80" xmlns="http://www.w3.org/2000/svg"><defs><linearGradient id="g2" x1="0" y1="0" x2="1" y2="1"><stop offset="0%" stop-color="#0f172a"/><stop offset="100%" stop-color="#1d4ed8"/></linearGradient></defs><circle cx="40" cy="40" r="40" fill="url(#g2)"/><path d="M20 70 C20 53 60 53 60 70" fill="#d4b483"/><polygon points="36,56 44,56 42,66 38,66" fill="#0f172a"/><circle cx="40" cy="38" r="15" fill="#fed7aa"/><circle cx="35" cy="37" r="2.2" fill="#0f172a"/><circle cx="45" cy="37" r="2.2" fill="#0f172a"/><path d="M35 44 Q40 47 45 44" stroke="#0f172a" stroke-width="2" fill="none" stroke-linecap="round"/><path d="M23 26 C23 18 57 18 57 26 L54 30 L26 30 Z" fill="#101d36"/><rect x="26" y="25" width="28" height="3.5" fill="#f3c86a"/><circle cx="40" cy="21" r="3" fill="#f3c86a"/></svg>'
+    },
+    {
+      id: "rocket",
+      label: "Achiever",
+      svg: '<svg viewBox="0 0 80 80" xmlns="http://www.w3.org/2000/svg"><defs><linearGradient id="g3" x1="0" y1="0" x2="1" y2="1"><stop offset="0%" stop-color="#312e81"/><stop offset="100%" stop-color="#2563eb"/></linearGradient></defs><circle cx="40" cy="40" r="40" fill="url(#g3)"/><circle cx="20" cy="22" r="2" fill="#fef08a"/><circle cx="62" cy="18" r="1.8" fill="#fef08a"/><circle cx="60" cy="54" r="1.5" fill="#ffffff"/><path d="M40 16 C48 25 50 38 48 50 L32 50 C30 38 32 25 40 16 Z" fill="#f8fafc"/><path d="M40 16 C44 20 46 25 47 30 L33 30 C34 25 36 20 40 16 Z" fill="#ef4444"/><circle cx="40" cy="37" r="5.5" fill="#38bdf8" stroke="#1e293b" stroke-width="2"/><path d="M32 42 L23 50 L32 50 Z" fill="#f59e0b"/><path d="M48 42 L57 50 L48 50 Z" fill="#f59e0b"/><path d="M36 50 L40 64 L44 50 Z" fill="#facc15"/></svg>'
+    },
+    {
+      id: "lion",
+      label: "Lion",
+      svg: '<svg viewBox="0 0 80 80" xmlns="http://www.w3.org/2000/svg"><defs><linearGradient id="g4" x1="0" y1="0" x2="1" y2="1"><stop offset="0%" stop-color="#b45309"/><stop offset="100%" stop-color="#d97706"/></linearGradient></defs><circle cx="40" cy="40" r="40" fill="url(#g4)"/><circle cx="40" cy="41" r="23" fill="#78350f"/><circle cx="26" cy="25" r="7" fill="#fcd34d"/><circle cx="54" cy="25" r="7" fill="#fcd34d"/><circle cx="40" cy="42" r="16" fill="#fde68a"/><circle cx="34" cy="39" r="2.3" fill="#0f172a"/><circle cx="46" cy="39" r="2.3" fill="#0f172a"/><path d="M37 45 L43 45 L40 49 Z" fill="#78350f"/><path d="M36 51 Q40 54 44 51" stroke="#78350f" stroke-width="2" fill="none" stroke-linecap="round"/></svg>'
+    },
+    {
+      id: "owl",
+      label: "Genius",
+      svg: '<svg viewBox="0 0 80 80" xmlns="http://www.w3.org/2000/svg"><defs><linearGradient id="g5" x1="0" y1="0" x2="1" y2="1"><stop offset="0%" stop-color="#0f766e"/><stop offset="100%" stop-color="#0d9488"/></linearGradient></defs><circle cx="40" cy="40" r="40" fill="url(#g5)"/><ellipse cx="40" cy="45" rx="20" ry="22" fill="#475569"/><polygon points="24,27 29,18 35,27" fill="#475569"/><polygon points="56,27 51,18 45,27" fill="#475569"/><circle cx="32" cy="38" r="8" fill="#ffffff"/><circle cx="48" cy="38" r="8" fill="#ffffff"/><circle cx="32" cy="38" r="4" fill="#0f172a"/><circle cx="48" cy="38" r="4" fill="#0f172a"/><polygon points="37,45 43,45 40,51" fill="#f59e0b"/><path d="M29 58 Q40 65 51 58" fill="#cbd5e1" opacity="0.8"/></svg>'
+    },
+    {
+      id: "star",
+      label: "Topper",
+      svg: '<svg viewBox="0 0 80 80" xmlns="http://www.w3.org/2000/svg"><defs><linearGradient id="g6" x1="0" y1="0" x2="1" y2="1"><stop offset="0%" stop-color="#111827"/><stop offset="100%" stop-color="#374151"/></linearGradient></defs><circle cx="40" cy="40" r="40" fill="url(#g6)"/><polygon points="40,14 47,30 64,32 51,44 55,61 40,52 25,61 29,44 16,32 33,30" fill="#f3c86a"/><circle cx="35" cy="38" r="2" fill="#0f172a"/><circle cx="45" cy="38" r="2" fill="#0f172a"/><path d="M35 44 Q40 48 45 44" stroke="#0f172a" stroke-width="2" fill="none" stroke-linecap="round"/></svg>'
+    }
+  ];
 
-      avatar.textContent = firstLetter;
-      shortName.textContent = name.split(" ")[0];
-      mAvatar.textContent = firstLetter;
-      mName.textContent = name;
-      mEmail.textContent = email;
-      bar.style.display = "flex";
-    } catch (e) {}
+  function getAvatarSvg(id) {
+    var found = AVATARS.find(function (a) { return a.id === id; }) || AVATARS[0];
+    return '<div class="ie-av-wrap">' + found.svg + '</div>';
   }
 
-  bar.addEventListener("click", function () {
-    modal.style.display = "flex";
-  });
+  function getUser() {
+    try {
+      var raw = localStorage.getItem(KEY_USER);
+      return raw ? JSON.parse(raw) : null;
+    } catch (e) { return null; }
+  }
 
-  btnClose.addEventListener("click", function () {
-    modal.style.display = "none";
-  });
+  function saveUser(u) {
+    try { localStorage.setItem(KEY_USER, JSON.stringify(u)); } catch (e) {}
+  }
 
-  btnLogout.addEventListener("click", function () {
-    localStorage.removeItem("INSIMPLE_USER_PROFILE");
-    if (typeof firebase !== "undefined" && firebase.auth) {
-      firebase.auth().signOut().finally(function () {
-        location.reload();
+  /* Mount animated avatar button inside existing .topbar-actions */
+  var topActions = document.querySelector(".topbar-actions");
+  var topBtn = document.getElementById("ie-topbar-profile-btn");
+  if (!topBtn && topActions) {
+    topBtn = document.createElement("button");
+    topBtn.type = "button";
+    topBtn.id = "ie-topbar-profile-btn";
+    topBtn.setAttribute("aria-label", "Open profile menu");
+    topActions.appendChild(topBtn);
+  }
+
+  var setupModal = document.getElementById("ie-setup-modal");
+  var setupPreview = document.getElementById("ie-setup-preview");
+  var setupTitle = document.getElementById("ie-setup-title");
+  var setupNameInput = document.getElementById("ie-setup-name-input");
+  var avatarGrid = document.getElementById("ie-avatar-grid");
+  var setupSaveBtn = document.getElementById("ie-setup-save-btn");
+
+  var sbBackdrop = document.getElementById("ie-sidebar-backdrop");
+  var sidebar = document.getElementById("ie-profile-sidebar");
+  var sbClose = document.getElementById("ie-sb-close");
+  var sbOpenDetail = document.getElementById("ie-sb-open-detail");
+  var sbAvatar = document.getElementById("ie-sb-avatar");
+  var sbName = document.getElementById("ie-sb-name");
+  var sbEmail = document.getElementById("ie-sb-email");
+  var sbMyProfile = document.getElementById("ie-sb-my-profile");
+  var sbEditProfile = document.getElementById("ie-sb-edit-profile");
+  var sbLogout = document.getElementById("ie-sb-logout");
+
+  var detailModal = document.getElementById("ie-profile-detail-modal");
+  var pdAvatar = document.getElementById("ie-pd-avatar");
+  var pdName = document.getElementById("ie-pd-name");
+  var pdEmail = document.getElementById("ie-pd-email");
+  var pdEditBtn = document.getElementById("ie-pd-edit-btn");
+  var pdCloseBtn = document.getElementById("ie-pd-close-btn");
+
+  var tempAvatarId = "scholar";
+  var setupShownOnce = false;
+
+  function renderAvatarGrid() {
+    if (!avatarGrid) return;
+    avatarGrid.innerHTML = AVATARS.map(function (a) {
+      var sel = a.id === tempAvatarId ? " selected ie-av-selected" : "";
+      return '<button type="button" class="ie-av-option' + sel + '" data-av-id="' + a.id + '">' +
+        '<div class="ie-av-thumb">' + getAvatarSvg(a.id) + '</div>' +
+        '<span class="ie-av-name">' + a.label + '</span>' +
+      '</button>';
+    }).join("");
+    if (setupPreview) setupPreview.innerHTML = getAvatarSvg(tempAvatarId);
+    avatarGrid.querySelectorAll(".ie-av-option").forEach(function (el) {
+      el.addEventListener("click", function () {
+        tempAvatarId = el.getAttribute("data-av-id");
+        renderAvatarGrid();
       });
-    } else {
-      location.reload();
+    });
+  }
+
+  function openSetupModal(isEdit) {
+    var user = getUser();
+    if (!user) return;
+    tempAvatarId = user.avatarId || "scholar";
+    if (setupTitle) setupTitle.textContent = isEdit ? "Edit Name & Avatar" : "Personalize Your Profile";
+    if (setupNameInput) setupNameInput.value = user.name || "";
+    renderAvatarGrid();
+    if (setupModal) setupModal.classList.add("open");
+  }
+
+  function closeSetupModal() {
+    if (setupModal) setupModal.classList.remove("open");
+  }
+
+  function openSidebar() {
+    syncProfileUI();
+    if (sbBackdrop) sbBackdrop.classList.add("open");
+    if (sidebar) sidebar.classList.add("open");
+  }
+
+  function closeSidebar() {
+    if (sbBackdrop) sbBackdrop.classList.remove("open");
+    if (sidebar) sidebar.classList.remove("open");
+  }
+
+  function openDetailModal() {
+    syncProfileUI();
+    if (detailModal) detailModal.classList.add("open");
+  }
+
+  function closeDetailModal() {
+    if (detailModal) detailModal.classList.remove("open");
+  }
+
+  function syncProfileUI() {
+    var user = getUser();
+    if (!user) {
+      if (topBtn) topBtn.style.display = "none";
+      return;
     }
+    var name = user.name || "Student";
+    var email = user.email || "";
+    var avHtml = getAvatarSvg(user.avatarId || "scholar");
+
+    if (topBtn) {
+      if (topBtn.getAttribute("data-av") !== (user.avatarId || "scholar")) {
+        topBtn.innerHTML = avHtml;
+        topBtn.setAttribute("data-av", user.avatarId || "scholar");
+      }
+      topBtn.style.display = "inline-flex";
+    }
+    if (sbAvatar) sbAvatar.innerHTML = avHtml;
+    if (sbName) sbName.textContent = name;
+    if (sbEmail) sbEmail.textContent = email;
+    if (pdAvatar) pdAvatar.innerHTML = avHtml;
+    if (pdName) pdName.textContent = name;
+    if (pdEmail) pdEmail.textContent = email;
+
+    /* Automatically prompt name + avatar setup right after first Google login */
+    if (!user.profileCompleted && !setupShownOnce) {
+      setupShownOnce = true;
+      setTimeout(function () { openSetupModal(false); }, 350);
+    }
+  }
+
+  /* Save Name & Avatar */
+  if (setupSaveBtn) {
+    setupSaveBtn.addEventListener("click", function () {
+      var user = getUser();
+      if (!user) return;
+      var newName = (setupNameInput.value || "").trim();
+      if (newName.length < 2) {
+        setupNameInput.focus();
+        return;
+      }
+      user.name = newName;
+      user.avatarId = tempAvatarId;
+      user.profileCompleted = true;
+      saveUser(user);
+
+      /* Also update student display name in leaderboard state */
+      try {
+        var st = JSON.parse(localStorage.getItem("INSIMPLE_STUDENT_STATE_V2") || "null");
+        if (st) {
+          st.name = newName;
+          localStorage.setItem("INSIMPLE_STUDENT_STATE_V2", JSON.stringify(st));
+        }
+      } catch (e) {}
+
+      closeSetupModal();
+      syncProfileUI();
+    });
+  }
+
+  /* Event bindings */
+  if (topBtn) topBtn.addEventListener("click", openSidebar);
+  if (sbClose) sbClose.addEventListener("click", closeSidebar);
+  if (sbBackdrop) sbBackdrop.addEventListener("click", closeSidebar);
+
+  if (sbOpenDetail) sbOpenDetail.addEventListener("click", function () { closeSidebar(); openDetailModal(); });
+  if (sbMyProfile) sbMyProfile.addEventListener("click", function () { closeSidebar(); openDetailModal(); });
+  if (sbEditProfile) sbEditProfile.addEventListener("click", function () { closeSidebar(); openSetupModal(true); });
+
+  if (pdCloseBtn) pdCloseBtn.addEventListener("click", closeDetailModal);
+  if (pdEditBtn) pdEditBtn.addEventListener("click", function () { closeDetailModal(); openSetupModal(true); });
+  if (detailModal) detailModal.addEventListener("click", function (e) { if (e.target === detailModal) closeDetailModal(); });
+
+  /* Quick navigation items inside sidebar */
+  document.querySelectorAll("[data-sb-tab]").forEach(function (el) {
+    el.addEventListener("click", function () {
+      var tab = el.getAttribute("data-sb-tab");
+      var rev = el.getAttribute("data-sb-revise");
+      closeSidebar();
+      var navBtn = document.querySelector('.bottom-nav .nav-btn[data-tab="' + tab + '"]');
+      if (navBtn) navBtn.click();
+      if (rev) {
+        setTimeout(function () {
+          var sub = document.querySelector('.subtab[data-val="' + rev + '"]');
+          if (sub) sub.click();
+        }, 60);
+      }
+    });
   });
 
-  showUserProfile();
-  setInterval(showUserProfile, 1000);
+  if (sbLogout) {
+    sbLogout.addEventListener("click", function () {
+      localStorage.removeItem(KEY_USER);
+      if (typeof firebase !== "undefined" && firebase.auth) {
+        firebase.auth().signOut().finally(function () { location.reload(); });
+      } else {
+        location.reload();
+      }
+    });
+  }
+
+  syncProfileUI();
+  setInterval(syncProfileUI, 900);
 })();
 </script>
 
