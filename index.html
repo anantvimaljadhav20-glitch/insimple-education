@@ -4332,39 +4332,54 @@ var KEY_DONE = "INSIMPLE_ONBOARDED_V10";
     } catch (e) {}
   }
 
-  // Google Sign-In handler with automatic redirect fallback if popup is blocked
-  btnGoogle.addEventListener("click", function () {
+  // Google Sign-In handler with auto-wait for Firebase Auth + redirect fallback
+  function startGoogleSignIn() {
     msgEl.textContent = "";
-    if (window.firebase && firebase.auth) {
-      try {
-        if (!firebase.apps || !firebase.apps.length) {
-          firebase.initializeApp(window.INSIMPLE_FIREBASE_CONFIG);
-        }
-        var provider = new firebase.auth.GoogleAuthProvider();
-        firebase.auth().signInWithPopup(provider)
-          .then(function (result) {
-            var u = result.user;
-            recordLoginLog({
-              uid: u.uid,
-              name: u.displayName || "Google User",
-              email: u.email || ""
-            }, "Google");
-          })
-          .catch(function (err) {
-            var code = err && err.code ? err.code : "";
-            if (code === "auth/popup-blocked" || code === "auth/popup-closed-by-user" || code === "auth/operation-not-supported-in-this-environment") {
-              msgEl.textContent = "Opening secure Google login...";
-              firebase.auth().signInWithRedirect(provider);
-            } else {
-              msgEl.textContent = (err && err.message) || "Google sign-in cancelled.";
-            }
-          });
-      } catch (err) {
-        msgEl.textContent = (err && err.message) || "Could not start Google Sign-In.";
+    try {
+      if (!firebase.apps || !firebase.apps.length) {
+        firebase.initializeApp(window.INSIMPLE_FIREBASE_CONFIG);
       }
-    } else {
-      msgEl.textContent = "Firebase Auth is not loaded yet. Please refresh the page or check your internet connection.";
+      var provider = new firebase.auth.GoogleAuthProvider();
+      firebase.auth().signInWithPopup(provider)
+        .then(function (result) {
+          var u = result.user;
+          recordLoginLog({
+            uid: u.uid,
+            name: u.displayName || "Google User",
+            email: u.email || ""
+          }, "Google");
+        })
+        .catch(function (err) {
+          var code = err && err.code ? err.code : "";
+          if (code === "auth/popup-blocked" || code === "auth/popup-closed-by-user" || code === "auth/operation-not-supported-in-this-environment") {
+            msgEl.textContent = "Opening secure Google login...";
+            firebase.auth().signInWithRedirect(provider);
+          } else {
+            msgEl.textContent = (err && err.message) || "Google sign-in cancelled.";
+          }
+        });
+    } catch (err) {
+      msgEl.textContent = (err && err.message) || "Could not start Google Sign-In.";
     }
+  }
+
+  btnGoogle.addEventListener("click", function () {
+    if (window.firebase && firebase.auth) {
+      startGoogleSignIn();
+      return;
+    }
+    msgEl.textContent = "Connecting to Google Login...";
+    var tries = 0;
+    var waitTimer = setInterval(function () {
+      tries++;
+      if (window.firebase && firebase.auth) {
+        clearInterval(waitTimer);
+        startGoogleSignIn();
+      } else if (tries >= 16) {
+        clearInterval(waitTimer);
+        msgEl.textContent = "Could not load Firebase Auth. Check your internet connection and refresh.";
+      }
+    }, 250);
   });
 })();
 </script>
