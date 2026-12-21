@@ -4237,6 +4237,20 @@ var KEY_DONE = "INSIMPLE_ONBOARDED_V10";
 (function () {
   var KEY_USER = "INSIMPLE_USER_PROFILE";
   var KEY_LOGS = "INSIMPLE_LOGIN_LOGS";
+  var KEY_SESSION = "INSIMPLE_SESSION_ID";
+
+  function makeSessionId() {
+    return "sess_" + Date.now().toString(36) + "_" + Math.random().toString(36).slice(2, 10);
+  }
+  function getLocalSessionId() {
+    try { return localStorage.getItem(KEY_SESSION) || ""; } catch (e) { return ""; }
+  }
+  function setLocalSessionId(sid) {
+    try { localStorage.setItem(KEY_SESSION, sid); } catch (e) {}
+  }
+  function clearLocalSessionId() {
+    try { localStorage.removeItem(KEY_SESSION); } catch (e) {}
+  }
   var loginOverlay = document.getElementById("ie-login-overlay");
   var btnGoogle = document.getElementById("ie-btn-google");
   var msgEl = document.getElementById("ie-login-msg");
@@ -4319,16 +4333,25 @@ var KEY_DONE = "INSIMPLE_ONBOARDED_V10";
     function finalizeLoginUI() {
       loginOverlay.classList.add("ie-login-hidden");
       setScrollLock(false);
+      if (uid && typeof window.IE_START_REALTIME_USER_SYNC === "function") {
+        window.IE_START_REALTIME_USER_SYNC(uid);
+      }
       if (typeof window.IE_FORCE_PROFILE_SYNC === "function") {
         window.IE_FORCE_PROFILE_SYNC();
       }
     }
 
-    // Wait for Firestore cloud restore BEFORE revealing the app so new devices immediately get old data & Pass Pro
+    // Generate a unique session token for THIS device login (single active session enforcement)
+    var newSessionId = makeSessionId();
+    setLocalSessionId(newSessionId);
+    window.IE_LOGIN_GRACE_UNTIL = Date.now() + 5000;
+
+    // Wait for Firestore cloud restore & claim activeSessionId BEFORE revealing the app
     if (uid && window.firebase && firebase.firestore) {
       msgEl.style.color = "#0f766e";
       msgEl.textContent = "Restoring your progress & subscription...";
-      var fetchPromise = firebase.firestore().collection("user_data").doc(uid).get().then(function (doc) {
+      var userDocRef = firebase.firestore().collection("user_data").doc(uid);
+      var fetchPromise = userDocRef.get().then(function (doc) {
         if (doc.exists) {
           var d = doc.data() || {};
           if (d.profile) {
@@ -4349,10 +4372,16 @@ var KEY_DONE = "INSIMPLE_ONBOARDED_V10";
         } else {
           localStorage.setItem(KEY_USER, JSON.stringify(finalUser));
         }
+        // Claim this device as the single active session in Firestore
+        return userDocRef.set({
+          activeSessionId: newSessionId,
+          activeDevice: navigator.userAgent.indexOf("Android") > -1 ? "Android" : "Web/Other",
+          lastLoginAt: Date.now()
+        }, { merge: true }).catch(function () {});
       }).catch(function () {
         localStorage.setItem(KEY_USER, JSON.stringify(finalUser));
       });
-      var timeoutPromise = new Promise(function (resolve) { setTimeout(resolve, 4000); });
+      var timeoutPromise = new Promise(function (resolve) { setTimeout(resolve, 4500); });
       Promise.race([fetchPromise, timeoutPromise]).then(function () {
         msgEl.textContent = "";
         finalizeLoginUI();
@@ -4363,56 +4392,149 @@ var KEY_DONE = "INSIMPLE_ONBOARDED_V10";
     }
   }
 
-  // Global debounced cloud backup helper called automatically by saveLS(KEY_STUDENT, state)
+  // Smart cross-device state merger: combines attempts, bookmarks, mistakes & active Pass Pro from BOTH devices so nothing is lost
+  function ieMergeStudentStates(localSt, remoteSt) {
+    if (!remoteSt || typeof remoteSt !== "object") return localSt;
+    if (!localSt || typeof localSt !== "object") return remoteSt;
+
+    function uniqArr(a, b) {
+      var seen = {};
+      var out = [];
+      (Array.isArray(a) ? a : []).concat(Array.isArray(b) ? b : []).forEach(function (x) {
+        var k = typeof x === "string" ? x : JSON.stringify(x);
+        if (!seen[k]) { seen[k] = true; out.push(x); }
+      });
+      return out;
+    }
+
+    function mergeAttempts(a, b) {
+      var map = {};
+      (Array.isArray(a) ? a : []).concat(Array.isArray(b) ? b : []).forEach(function (att) {
+        if (!att || typeof att !== "object") return;
+        var key = att.id || (String(att.testId) + "_" + String(att.date) + "_" + String(att.score));
+        map[key] = att;
+      });
+      return Object.keys(map).map(function (k) { return map[k]; });
+    }
+
+    var lp = localSt.pro || { active: false, planId: null, expiresAt: 0 };
+    var rp = remoteSt.pro || { active: false, planId: null, expiresAt: 0 };
+    var proMerged = (rp.active && (rp.expiresAt || 0) >= (lp.expiresAt || 0)) ? rp : (lp.active ? lp : rp);
+
+    return Object.assign({}, remoteSt, localSt, {
+      bookmarksQ: uniqArr(localSt.bookmarksQ, remoteSt.bookmarksQ),
+      bookmarksN: uniqArr(localSt.bookmarksN, remoteSt.bookmarksN),
+      mistakes: uniqArr(localSt.mistakes, remoteSt.mistakes),
+      attempts: mergeAttempts(localSt.attempts, remoteSt.attempts),
+      pro: proMerged,
+      name: (localSt.name && localSt.name !== "Aspirant") ? localSt.name : (remoteSt.name || localSt.name || "Aspirant")
+    });
+  }
+  window.IE_MERGE_STUDENT_STATES = ieMergeStudentStates;
+
   var ieBackupTimer = null;
+  var ieUserDocUnsub = null;
+  var ieApplyingRemote = false;
+
+  // Global debounced cloud backup helper: ALWAYS merges with latest cloud doc before writing
   window.IE_SCHEDULE_CLOUD_BACKUP = function (userObj, studentStateObj) {
+    if (ieApplyingRemote) return;
     if (!userObj || !userObj.uid || !window.firebase || !firebase.firestore) return;
     if (ieBackupTimer) clearTimeout(ieBackupTimer);
     ieBackupTimer = setTimeout(function () {
       try {
-        firebase.firestore().collection("user_data").doc(userObj.uid).set({
-          profile: userObj,
-          studentState: studentStateObj,
-          updatedAt: Date.now()
-        }, { merge: true }).catch(function () {});
+        var docRef = firebase.firestore().collection("user_data").doc(userObj.uid);
+        docRef.get().then(function (snap) {
+          var remoteSt = (snap.exists && snap.data()) ? snap.data().studentState : null;
+          var mergedSt = ieMergeStudentStates(studentStateObj, remoteSt);
+          return docRef.set({
+            profile: userObj,
+            studentState: mergedSt,
+            updatedAt: Date.now()
+          }, { merge: true });
+        }).catch(function () {});
       } catch (e) {}
-    }, 600);
+    }, 450);
   };
 
-  // Pull latest cloud data on page load for already-signed-in users (cross-device sync)
+  // Real-time multi-device listener: updates BOTH devices live when logged into the same email
+  window.IE_START_REALTIME_USER_SYNC = function (uid) {
+    if (!uid || !window.firebase || !firebase.firestore) return;
+    if (ieUserDocUnsub) { try { ieUserDocUnsub(); } catch (e) {} ieUserDocUnsub = null; }
+    try {
+      ieUserDocUnsub = firebase.firestore().collection("user_data").doc(uid).onSnapshot(function (doc) {
+        if (!doc.exists) return;
+        var d = doc.data() || {};
+
+        // SINGLE ACTIVE SESSION CHECK: kick out older device if another device logged in with the same email
+        var remoteSid = d.activeSessionId || "";
+        var localSid = getLocalSessionId();
+        var inGrace = Date.now() < (window.IE_LOGIN_GRACE_UNTIL || 0);
+        if (remoteSid && localSid && remoteSid !== localSid && !inGrace) {
+          if (ieUserDocUnsub) { try { ieUserDocUnsub(); } catch (e) {} ieUserDocUnsub = null; }
+          try {
+            localStorage.removeItem(KEY_USER);
+            clearLocalSessionId();
+            localStorage.removeItem("INSIMPLE_ONBOARDED_V10");
+            if (window.IE_SYNC_USER_STATE) window.IE_SYNC_USER_STATE.resetToDefault();
+          } catch (e) {}
+          var kickedModal = document.createElement("div");
+          kickedModal.style.cssText = "position:fixed;inset:0;z-index:10099;background:rgba(7,13,26,0.92);backdrop-filter:blur(10px);display:flex;align-items:center;justify-content:center;padding:20px;font-family:-apple-system,BlinkMacSystemFont,'Segoe UI',Roboto,sans-serif;";
+          kickedModal.innerHTML = '<div style="background:#fff;color:#0f172a;width:100%;max-width:340px;border-radius:22px;padding:24px 20px;text-align:center;box-shadow:0 24px 55px rgba(0,0,0,0.45);">' +
+            '<div style="width:56px;height:56px;border-radius:16px;background:#fef2f2;color:#dc2626;display:flex;align-items:center;justify-content:center;margin:0 auto 14px;font-size:26px;font-weight:900;">!</div>' +
+            '<h3 style="margin:0 0 8px;font-size:18px;font-weight:800;color:#0f172a;">Signed Out Automatically</h3>' +
+            '<p style="margin:0 0 6px;font-size:13.5px;color:#475569;line-height:1.45;">This account was just signed in on another device. Only one active device is allowed at a time.</p>' +
+            '<p style="margin:0 0 18px;font-size:12px;color:#b45309;font-weight:600;">तुमचे खाते दुसऱ्या डिव्हाइसवर लॉगिन झाले आहे. सुरक्षिततेसाठी येथून लॉगआउट करण्यात आले आहे.</p>' +
+            '<button type="button" id="ie-kicked-ok" style="width:100%;height:46px;border:none;border-radius:13px;background:#1e3a8a;color:#fff;font-size:14.5px;font-weight:800;cursor:pointer;">Sign In Again</button>' +
+          '</div>';
+          document.body.appendChild(kickedModal);
+          kickedModal.querySelector("#ie-kicked-ok").addEventListener("click", function () {
+            if (typeof firebase !== "undefined" && firebase.auth) {
+              firebase.auth().signOut().finally(function () { location.reload(); });
+            } else {
+              location.reload();
+            }
+          });
+          return;
+        }
+
+        if (d.profile) {
+          var curU = null;
+          try { curU = JSON.parse(localStorage.getItem(KEY_USER) || "null"); } catch (e) {}
+          var mergedU = Object.assign({}, curU || {}, d.profile, { uid: uid });
+          localStorage.setItem(KEY_USER, JSON.stringify(mergedU));
+          localStorage.setItem("IE_USER_PROFILE_" + uid, JSON.stringify(mergedU));
+        }
+        if (d.studentState && typeof d.studentState === "object") {
+          var stLocal = null;
+          try { stLocal = JSON.parse(localStorage.getItem("INSIMPLE_STUDENT_STATE_V2") || "null"); } catch (e) {}
+          var mergedSt = ieMergeStudentStates(stLocal, d.studentState);
+          var stStr = JSON.stringify(mergedSt);
+          var prevStr = localStorage.getItem("INSIMPLE_STUDENT_STATE_V2");
+          if (stStr !== prevStr) {
+            ieApplyingRemote = true;
+            localStorage.setItem("INSIMPLE_STUDENT_STATE_V2", stStr);
+            localStorage.setItem("IE_USER_STATE_" + uid, stStr);
+            if (window.IE_SYNC_USER_STATE) {
+              window.IE_SYNC_USER_STATE.setState(mergedSt);
+            }
+            ieApplyingRemote = false;
+          }
+        }
+        if (typeof window.IE_FORCE_PROFILE_SYNC === "function") {
+          window.IE_FORCE_PROFILE_SYNC();
+        }
+      }, function () {});
+    } catch (e) {}
+  };
+
+  // Start real-time sync immediately if already signed in on page load
   try {
     var existingRaw = localStorage.getItem(KEY_USER);
     if (existingRaw && window.firebase && firebase.firestore) {
       var existingUser = JSON.parse(existingRaw);
       if (existingUser && existingUser.uid) {
-        firebase.firestore().collection("user_data").doc(existingUser.uid).get().then(function (doc) {
-          if (!doc.exists) return;
-          var d = doc.data() || {};
-          if (d.profile) {
-            var merged = Object.assign({}, existingUser, d.profile);
-            localStorage.setItem(KEY_USER, JSON.stringify(merged));
-            localStorage.setItem("IE_USER_PROFILE_" + existingUser.uid, JSON.stringify(merged));
-          }
-          if (d.studentState && typeof d.studentState === "object") {
-            var stLocal = null;
-            try { stLocal = JSON.parse(localStorage.getItem("INSIMPLE_STUDENT_STATE_V2") || "null"); } catch (e) {}
-            var remoteAttempts = Array.isArray(d.studentState.attempts) ? d.studentState.attempts.length : 0;
-            var localAttempts = (stLocal && Array.isArray(stLocal.attempts)) ? stLocal.attempts.length : 0;
-            var remotePro = Boolean(d.studentState.pro && d.studentState.pro.active);
-            var localPro = Boolean(stLocal && stLocal.pro && stLocal.pro.active);
-            if (!stLocal || remoteAttempts >= localAttempts || (remotePro && !localPro)) {
-              var stStr = JSON.stringify(d.studentState);
-              localStorage.setItem("INSIMPLE_STUDENT_STATE_V2", stStr);
-              localStorage.setItem("IE_USER_STATE_" + existingUser.uid, stStr);
-              if (window.IE_SYNC_USER_STATE) {
-                window.IE_SYNC_USER_STATE.setState(d.studentState);
-              }
-            }
-          }
-          if (typeof window.IE_FORCE_PROFILE_SYNC === "function") {
-            window.IE_FORCE_PROFILE_SYNC();
-          }
-        }).catch(function () {});
+        window.IE_START_REALTIME_USER_SYNC(existingUser.uid);
       }
     }
   } catch (e) {}
@@ -4886,6 +5008,7 @@ var KEY_DONE = "INSIMPLE_ONBOARDED_V10";
       var currentUser = getUser();
       var finishLogout = function () {
         localStorage.removeItem(KEY_USER);
+        localStorage.removeItem("INSIMPLE_SESSION_ID");
         localStorage.removeItem("INSIMPLE_ONBOARDED_V10");
         if (window.IE_SYNC_USER_STATE) window.IE_SYNC_USER_STATE.resetToDefault();
         if (typeof firebase !== "undefined" && firebase.auth) {
@@ -4921,6 +5044,153 @@ var KEY_DONE = "INSIMPLE_ONBOARDED_V10";
   setInterval(syncProfileUI, 900);
 })();
 </script>
+
+
+<!-- ===== INSIMPLE PROFESSIONAL OFFLINE / NO INTERNET SCREEN ===== -->
+<style>
+  #ie-offline-overlay {
+    display: none;
+    position: fixed;
+    inset: 0;
+    z-index: 10050;
+    background: linear-gradient(160deg, #0b132b 0%, #101d36 50%, #1e3a8a 100%);
+    color: #ffffff;
+    font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, "Noto Sans Devanagari", sans-serif;
+    align-items: center;
+    justify-content: center;
+    padding: 24px;
+    text-align: center;
+  }
+  #ie-offline-overlay.open {
+    display: flex;
+  }
+  .ie-off-card {
+    background: rgba(255, 255, 255, 0.08);
+    backdrop-filter: blur(14px);
+    -webkit-backdrop-filter: blur(14px);
+    border: 1px solid rgba(255, 255, 255, 0.16);
+    border-radius: 26px;
+    padding: 34px 26px 28px;
+    width: 100%;
+    max-width: 340px;
+    box-shadow: 0 24px 60px rgba(0, 0, 0, 0.42);
+  }
+  .ie-off-icon {
+    width: 74px;
+    height: 74px;
+    border-radius: 22px;
+    background: rgba(243, 200, 106, 0.16);
+    border: 1px solid rgba(243, 200, 106, 0.38);
+    color: #f3c86a;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    margin: 0 auto 18px;
+  }
+  .ie-off-title {
+    margin: 0 0 8px;
+    font-size: 21px;
+    font-weight: 800;
+    letter-spacing: -0.3px;
+  }
+  .ie-off-desc {
+    margin: 0 0 6px;
+    font-size: 13.5px;
+    color: rgba(255, 255, 255, 0.82);
+    line-height: 1.5;
+  }
+  .ie-off-mr {
+    margin: 0 0 22px;
+    font-size: 12.5px;
+    color: #f3c86a;
+    font-weight: 600;
+  }
+  .ie-off-btn {
+    width: 100%;
+    height: 48px;
+    border: none;
+    border-radius: 14px;
+    background: linear-gradient(135deg, #f3c86a 0%, #d9a441 100%);
+    color: #0b132b;
+    font-size: 15px;
+    font-weight: 800;
+    cursor: pointer;
+    box-shadow: 0 10px 24px rgba(217, 164, 65, 0.32);
+    transition: transform 0.12s ease;
+  }
+  .ie-off-btn:active { transform: scale(0.98); }
+  .ie-off-subbtn {
+    margin-top: 10px;
+    width: 100%;
+    height: 40px;
+    border: 1px solid rgba(255, 255, 255, 0.24);
+    border-radius: 12px;
+    background: transparent;
+    color: rgba(255, 255, 255, 0.9);
+    font-size: 13px;
+    font-weight: 700;
+    cursor: pointer;
+  }
+</style>
+<div id="ie-offline-overlay" role="dialog" aria-modal="true" aria-labelledby="ie-off-title">
+  <div class="ie-off-card">
+    <div class="ie-off-icon" aria-hidden="true">
+      <svg width="36" height="36" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.1" stroke-linecap="round" stroke-linejoin="round">
+        <path d="M5 12.55a11 11 0 0 1 14.08 0"/>
+        <path d="M1.42 9a16 16 0 0 1 21.16 0"/>
+        <path d="M8.53 16.11a6 6 0 0 1 6.95 0"/>
+        <line x1="12" y1="20" x2="12.01" y2="20"/>
+        <line x1="2" y1="2" x2="22" y2="22"/>
+      </svg>
+    </div>
+    <h2 class="ie-off-title" id="ie-off-title">No Internet Connection</h2>
+    <p class="ie-off-desc">Please check your mobile data or Wi-Fi and try again. Your saved progress is safe.</p>
+    <p class="ie-off-mr">इंटरनेट कनेक्शन उपलब्ध नाही. कृपया नेटवर्क तपासून पुन्हा प्रयत्न करा.</p>
+    <button type="button" class="ie-off-btn" id="ie-off-retry">Retry Connection</button>
+    <button type="button" class="ie-off-subbtn" id="ie-off-continue">Continue Offline</button>
+  </div>
+</div>
+<script>
+(function () {
+  var overlay = document.getElementById("ie-offline-overlay");
+  var retryBtn = document.getElementById("ie-off-retry");
+  var contBtn = document.getElementById("ie-off-continue");
+  if (!overlay) return;
+  var dismissed = false;
+
+  function updateOnlineState() {
+    if (navigator.onLine) {
+      dismissed = false;
+      overlay.classList.remove("open");
+    } else if (!dismissed) {
+      overlay.classList.add("open");
+    }
+  }
+
+  window.addEventListener("online", updateOnlineState);
+  window.addEventListener("offline", updateOnlineState);
+  if (retryBtn) {
+    retryBtn.addEventListener("click", function () {
+      retryBtn.textContent = "Checking...";
+      setTimeout(function () {
+        retryBtn.textContent = "Retry Connection";
+        if (navigator.onLine) {
+          dismissed = false;
+          overlay.classList.remove("open");
+        }
+      }, 650);
+    });
+  }
+  if (contBtn) {
+    contBtn.addEventListener("click", function () {
+      dismissed = true;
+      overlay.classList.remove("open");
+    });
+  }
+  updateOnlineState();
+})();
+</script>
+<!-- ===== END INSIMPLE OFFLINE SCREEN ===== -->
 
 </body>
 </html>
