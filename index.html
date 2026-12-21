@@ -4470,6 +4470,11 @@ var KEY_DONE = "INSIMPLE_ONBOARDED_V10";
         var remoteSid = d.activeSessionId || "";
         var localSid = getLocalSessionId();
         var inGrace = Date.now() < (window.IE_LOGIN_GRACE_UNTIL || 0);
+        if (remoteSid && !localSid && !inGrace) {
+          // Legacy login without a session token: treat as stale and require fresh login
+          setLocalSessionId("LEGACY_STALE");
+          localSid = "LEGACY_STALE";
+        }
         if (remoteSid && localSid && remoteSid !== localSid && !inGrace) {
           if (ieUserDocUnsub) { try { ieUserDocUnsub(); } catch (e) {} ieUserDocUnsub = null; }
           try {
@@ -4526,6 +4531,37 @@ var KEY_DONE = "INSIMPLE_ONBOARDED_V10";
         }
       }, function () {});
     } catch (e) {}
+
+    // Fallback poll on tab focus / visibility change & every 15s (handles aggressive mobile WebView caching)
+    if (!window.IE_SESSION_POLL_ACTIVE) {
+      window.IE_SESSION_POLL_ACTIVE = true;
+      function checkCloudSessionNow() {
+        try {
+          var uRaw = localStorage.getItem(KEY_USER);
+          if (!uRaw || !window.firebase || !firebase.firestore) return;
+          var u = JSON.parse(uRaw);
+          if (!u || !u.uid) return;
+          firebase.firestore().collection("user_data").doc(u.uid).get().then(function (doc) {
+            if (!doc.exists) return;
+            var d = doc.data() || {};
+            var remoteSid = d.activeSessionId || "";
+            var localSid = getLocalSessionId();
+            var inGrace = Date.now() < (window.IE_LOGIN_GRACE_UNTIL || 0);
+            if (remoteSid && localSid && remoteSid !== localSid && !inGrace) {
+              localStorage.removeItem(KEY_USER);
+              clearLocalSessionId();
+              localStorage.removeItem("INSIMPLE_ONBOARDED_V10");
+              if (window.IE_SYNC_USER_STATE) window.IE_SYNC_USER_STATE.resetToDefault();
+              location.reload();
+            }
+          }).catch(function () {});
+        } catch (e) {}
+      }
+      document.addEventListener("visibilitychange", function () {
+        if (document.visibilityState === "visible") checkCloudSessionNow();
+      });
+      setInterval(checkCloudSessionNow, 15000);
+    }
   };
 
   // Start real-time sync immediately if already signed in on page load
