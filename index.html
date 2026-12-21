@@ -23,6 +23,37 @@
     "appId": "1:78028886327:web:8c66435846c23592c0cab2"
   };
   </script>
+<style id="ie-prepaint-splash-fix">
+  html, body {
+    background: #070d1a;
+  }
+  /* Hide main app chrome before splash finishes so it never flashes on load */
+  body.ie-splash-active > header.topbar,
+  body.ie-splash-active > #announceWrap,
+  body.ie-splash-active > nav.bottom-nav,
+  body.ie-splash-active > main#appMain,
+  body.ie-splash-active > footer.site-footer {
+    visibility: hidden !important;
+    opacity: 0 !important;
+  }
+  body:not(.ie-splash-active) > header.topbar,
+  body:not(.ie-splash-active) > #announceWrap,
+  body:not(.ie-splash-active) > nav.bottom-nav,
+  body:not(.ie-splash-active) > main#appMain,
+  body:not(.ie-splash-active) > footer.site-footer {
+    transition: opacity 0.35s ease;
+  }
+  /* Guarantee splash overlay paints immediately on frame 0 */
+  #ie-onboard-overlay {
+    position: fixed !important;
+    inset: 0 !important;
+    width: 100vw !important;
+    height: 100dvh !important;
+    z-index: 9999 !important;
+    background: radial-gradient(circle at 50% 30%, #1e3a8a 0%, #101d36 52%, #070d1a 100%) !important;
+    display: flex !important;
+  }
+</style>
 <style>
     :root {
       --primary: #1e40af;
@@ -865,7 +896,7 @@
     }
   </style>
 </head>
-<body>
+<body class="ie-splash-active">
   <header class="topbar">
     <div class="brand" data-action="nav" data-tab="home">
       <div class="brand-logo" aria-hidden="true">
@@ -3241,8 +3272,12 @@ var KEY_DONE = "INSIMPLE_ONBOARDED_V10";
     }
   }
 
+  function revealApp() {
+    document.body.classList.remove("ie-splash-active");
+  }
   function finish() {
     localStorage.setItem(KEY_DONE, "1");
+    revealApp();
     overlay.classList.add("ie-hidden");
     setTimeout(function () { overlay.classList.add("ie-gone"); }, 400);
   }
@@ -3311,13 +3346,16 @@ var KEY_DONE = "INSIMPLE_ONBOARDED_V10";
   var isDone = localStorage.getItem(KEY_DONE) === "1";
   setTimeout(function () {
     if (isDone) {
+      revealApp();
       overlay.classList.add("ie-hidden");
       setTimeout(function () { overlay.classList.add("ie-gone"); }, 400);
     } else {
       scrSplash.classList.remove("ie-active");
       scrWelcome.classList.add("ie-active");
+      /* Reveal main app silently behind the onboarding slides */
+      revealApp();
     }
-  }, isDone ? 1000 : 3200);
+  }, isDone ? 1100 : 3000);
 })();
 </script>
 <!-- ===== END INSIMPLE FLAGSHIP SPLASH + INTERACTIVE ONBOARDING ===== -->
@@ -3649,17 +3687,17 @@ var KEY_DONE = "INSIMPLE_ONBOARDED_V10";
   }
   .ie-setup-save:active { transform: scale(0.98); }
 
-  /* Slide-Out Profile Sidebar Drawer */
+  /* Slide-Out Profile Sidebar Drawer (Upgraded Modern Quality) */
   #ie-sidebar-backdrop {
     display: none;
     position: fixed;
     inset: 0;
     z-index: 10000;
-    background: rgba(7, 13, 26, 0.55);
-    backdrop-filter: blur(4px);
-    -webkit-backdrop-filter: blur(4px);
+    background: rgba(5, 10, 22, 0.58);
+    backdrop-filter: blur(8px);
+    -webkit-backdrop-filter: blur(8px);
     opacity: 0;
-    transition: opacity 0.26s ease;
+    transition: opacity 0.28s ease;
   }
   #ie-sidebar-backdrop.open {
     display: block;
@@ -3667,19 +3705,21 @@ var KEY_DONE = "INSIMPLE_ONBOARDED_V10";
   }
   #ie-profile-sidebar {
     position: fixed;
-    top: 0;
-    right: 0;
-    bottom: 0;
-    width: 84%;
-    max-width: 320px;
+    top: 10px;
+    right: 10px;
+    bottom: 10px;
+    width: calc(86% - 10px);
+    max-width: 332px;
     z-index: 10001;
     background: #ffffff;
     color: #0f172a;
-    box-shadow: -16px 0 40px rgba(7, 13, 26, 0.28);
+    border-radius: 26px;
+    border: 1px solid rgba(255, 255, 255, 0.6);
+    box-shadow: -20px 10px 55px rgba(5, 10, 22, 0.38);
     display: flex;
     flex-direction: column;
-    transform: translateX(102%);
-    transition: transform 0.28s cubic-bezier(0.22, 1, 0.36, 1);
+    transform: translateX(calc(100% + 24px));
+    transition: transform 0.32s cubic-bezier(0.22, 1, 0.36, 1);
     font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, "Noto Sans Devanagari", sans-serif;
     overflow: hidden;
   }
@@ -3687,10 +3727,22 @@ var KEY_DONE = "INSIMPLE_ONBOARDED_V10";
     transform: translateX(0);
   }
   .ie-sb-header {
-    background: linear-gradient(145deg, #101d36 0%, #1e3a8a 100%);
+    background: linear-gradient(145deg, #0b132b 0%, #1e3a8a 65%, #0f766e 100%);
     color: #ffffff;
     padding: 22px 18px 20px;
     position: relative;
+    overflow: hidden;
+  }
+  .ie-sb-header::after {
+    content: "";
+    position: absolute;
+    width: 140px;
+    height: 140px;
+    border-radius: 50%;
+    background: radial-gradient(circle, rgba(243, 200, 106, 0.25) 0%, transparent 70%);
+    top: -40px;
+    right: -30px;
+    pointer-events: none;
   }
   .ie-sb-close {
     position: absolute;
@@ -3700,14 +3752,16 @@ var KEY_DONE = "INSIMPLE_ONBOARDED_V10";
     height: 32px;
     border-radius: 10px;
     background: rgba(255, 255, 255, 0.14);
+    backdrop-filter: blur(6px);
     color: #ffffff;
     font-size: 18px;
     font-weight: 700;
-    border: none;
+    border: 1px solid rgba(255, 255, 255, 0.18);
     cursor: pointer;
     display: flex;
     align-items: center;
     justify-content: center;
+    z-index: 2;
   }
   .ie-sb-profile-click {
     display: flex;
@@ -3715,28 +3769,31 @@ var KEY_DONE = "INSIMPLE_ONBOARDED_V10";
     gap: 13px;
     cursor: pointer;
     padding-right: 34px;
+    position: relative;
+    z-index: 1;
   }
   .ie-sb-avatar {
-    width: 58px;
-    height: 58px;
+    width: 62px;
+    height: 62px;
     border-radius: 50%;
     border: 2.5px solid #f3c86a;
     overflow: hidden;
     flex-shrink: 0;
     background: #0b132b;
-    box-shadow: 0 6px 16px rgba(0, 0, 0, 0.28);
+    box-shadow: 0 8px 20px rgba(0, 0, 0, 0.35);
   }
   .ie-sb-info { min-width: 0; }
   .ie-sb-name {
-    font-size: 17px;
+    font-size: 17.5px;
     font-weight: 800;
+    letter-spacing: -0.2px;
     white-space: nowrap;
     overflow: hidden;
     text-overflow: ellipsis;
   }
   .ie-sb-email {
     font-size: 12px;
-    color: rgba(255, 255, 255, 0.78);
+    color: rgba(255, 255, 255, 0.8);
     white-space: nowrap;
     overflow: hidden;
     text-overflow: ellipsis;
@@ -3746,49 +3803,55 @@ var KEY_DONE = "INSIMPLE_ONBOARDED_V10";
     display: inline-flex;
     align-items: center;
     gap: 5px;
-    margin-top: 7px;
+    margin-top: 8px;
     font-size: 10.5px;
-    font-weight: 700;
-    color: #f3c86a;
-    background: rgba(217, 164, 65, 0.16);
-    border: 1px solid rgba(243, 200, 106, 0.35);
-    padding: 2px 9px;
+    font-weight: 800;
+    color: #0b132b;
+    background: linear-gradient(135deg, #fde68a 0%, #d9a441 100%);
+    padding: 3px 10px;
     border-radius: 999px;
+    box-shadow: 0 3px 10px rgba(217, 164, 65, 0.3);
   }
   .ie-sb-body {
     flex: 1;
     overflow-y: auto;
     padding: 14px 14px 10px;
+    background: #f8fafc;
   }
   .ie-sb-section-title {
     font-size: 10.5px;
     font-weight: 800;
-    color: #94a3b8;
+    color: #64748b;
     text-transform: uppercase;
-    letter-spacing: 0.6px;
-    padding: 6px 8px 4px;
+    letter-spacing: 0.7px;
+    padding: 8px 10px 6px;
   }
   .ie-sb-item {
     width: 100%;
     display: flex;
     align-items: center;
     gap: 12px;
-    padding: 12px 10px;
-    border-radius: 13px;
-    background: transparent;
-    border: none;
+    padding: 11px 12px;
+    margin-bottom: 6px;
+    border-radius: 15px;
+    background: #ffffff;
+    border: 1px solid #e2e8f0;
     color: #0f172a;
-    font-size: 14px;
+    font-size: 13.5px;
     font-weight: 700;
     text-align: left;
     cursor: pointer;
-    transition: background 0.15s ease;
+    box-shadow: 0 2px 6px rgba(15, 23, 42, 0.04);
+    transition: transform 0.14s ease, border-color 0.18s ease, box-shadow 0.18s ease;
   }
-  .ie-sb-item:active { background: #f1f5f9; }
+  .ie-sb-item:active {
+    transform: scale(0.98);
+    border-color: #cbd5e1;
+  }
   .ie-sb-ico {
-    width: 34px;
-    height: 34px;
-    border-radius: 10px;
+    width: 36px;
+    height: 36px;
+    border-radius: 11px;
     background: #eff6ff;
     color: #1e3a8a;
     display: flex;
@@ -3802,17 +3865,19 @@ var KEY_DONE = "INSIMPLE_ONBOARDED_V10";
     font-size: 11px;
     font-weight: 600;
     color: #64748b;
+    margin-top: 1px;
   }
   .ie-sb-footer {
-    padding: 12px 16px 20px;
+    padding: 12px 14px 16px;
+    background: #ffffff;
     border-top: 1px solid #e2e8f0;
   }
   .ie-sb-logout {
     width: 100%;
-    height: 44px;
-    border-radius: 13px;
-    border: none;
-    background: #fee2e2;
+    height: 46px;
+    border-radius: 14px;
+    border: 1px solid #fecaca;
+    background: #fef2f2;
     color: #dc2626;
     font-size: 14px;
     font-weight: 800;
@@ -3821,8 +3886,12 @@ var KEY_DONE = "INSIMPLE_ONBOARDED_V10";
     align-items: center;
     justify-content: center;
     gap: 8px;
+    transition: transform 0.14s ease, background 0.16s ease;
   }
-  .ie-sb-logout:active { background: #fecaca; }
+  .ie-sb-logout:active {
+    transform: scale(0.98);
+    background: #fee2e2;
+  }
 
   /* Full Profile Detail Card Modal (Opened from Sidebar Header or "My Profile") */
   #ie-profile-detail-modal {
@@ -4093,37 +4162,37 @@ var KEY_DONE = "INSIMPLE_ONBOARDED_V10";
 (function () {
   var KEY_USER = "INSIMPLE_USER_PROFILE";
 
-  /* 6 Custom Animated SVG Avatars */
+  /* 6 Modern 2026 Animated Vector Avatars */
   var AVATARS = [
     {
-      id: "scholar",
-      label: "Scholar",
-      svg: '<svg viewBox="0 0 80 80" xmlns="http://www.w3.org/2000/svg"><defs><linearGradient id="g1" x1="0" y1="0" x2="1" y2="1"><stop offset="0%" stop-color="#1e3a8a"/><stop offset="100%" stop-color="#0f766e"/></linearGradient></defs><circle cx="40" cy="40" r="40" fill="url(#g1)"/><circle cx="40" cy="36" r="15" fill="#fde68a"/><circle cx="35" cy="35" r="2.2" fill="#0f172a"/><circle cx="45" cy="35" r="2.2" fill="#0f172a"/><path d="M35 42 Q40 46 45 42" stroke="#0f172a" stroke-width="2" fill="none" stroke-linecap="round"/><polygon points="40,12 58,20 40,28 22,20" fill="#0b132b"/><rect x="30" y="21" width="20" height="5" rx="2" fill="#1e40af"/><line x1="58" y1="20" x2="58" y2="30" stroke="#f3c86a" stroke-width="2"/><circle cx="58" cy="31" r="2.5" fill="#f3c86a"/><path d="M22 68 C22 55 58 55 58 68" fill="#ffffff" opacity="0.92"/></svg>'
+      id: "cyber",
+      label: "Neon",
+      svg: '<svg viewBox="0 0 80 80" xmlns="http://www.w3.org/2000/svg"><defs><linearGradient id="m1bg" x1="0" y1="0" x2="1" y2="1"><stop offset="0%" stop-color="#0f172a"/><stop offset="100%" stop-color="#312e81"/></linearGradient><linearGradient id="m1visor" x1="0" y1="0" x2="1" y2="0"><stop offset="0%" stop-color="#38bdf8"/><stop offset="100%" stop-color="#818cf8"/></linearGradient></defs><circle cx="40" cy="40" r="40" fill="url(#m1bg)"/><circle cx="40" cy="40" r="32" fill="none" stroke="#38bdf8" stroke-width="1.5" stroke-dasharray="6 4" opacity="0.5"/><rect x="20" y="25" width="40" height="30" rx="14" fill="#1e293b" stroke="#60a5fa" stroke-width="2"/><rect x="24" y="33" width="32" height="12" rx="6" fill="url(#m1visor)"/><circle cx="32" cy="39" r="3" fill="#ffffff"/><circle cx="48" cy="39" r="3" fill="#ffffff"/><path d="M35 50 Q40 53 45 50" stroke="#93c5fd" stroke-width="2" fill="none" stroke-linecap="round"/><rect x="16" y="36" width="5" height="10" rx="2.5" fill="#38bdf8"/><rect x="59" y="36" width="5" height="10" rx="2.5" fill="#818cf8"/></svg>'
     },
     {
-      id: "officer",
-      label: "Officer",
-      svg: '<svg viewBox="0 0 80 80" xmlns="http://www.w3.org/2000/svg"><defs><linearGradient id="g2" x1="0" y1="0" x2="1" y2="1"><stop offset="0%" stop-color="#0f172a"/><stop offset="100%" stop-color="#1d4ed8"/></linearGradient></defs><circle cx="40" cy="40" r="40" fill="url(#g2)"/><path d="M20 70 C20 53 60 53 60 70" fill="#d4b483"/><polygon points="36,56 44,56 42,66 38,66" fill="#0f172a"/><circle cx="40" cy="38" r="15" fill="#fed7aa"/><circle cx="35" cy="37" r="2.2" fill="#0f172a"/><circle cx="45" cy="37" r="2.2" fill="#0f172a"/><path d="M35 44 Q40 47 45 44" stroke="#0f172a" stroke-width="2" fill="none" stroke-linecap="round"/><path d="M23 26 C23 18 57 18 57 26 L54 30 L26 30 Z" fill="#101d36"/><rect x="26" y="25" width="28" height="3.5" fill="#f3c86a"/><circle cx="40" cy="21" r="3" fill="#f3c86a"/></svg>'
+      id: "aurora",
+      label: "Aurora",
+      svg: '<svg viewBox="0 0 80 80" xmlns="http://www.w3.org/2000/svg"><defs><linearGradient id="m2bg" x1="0" y1="0" x2="1" y2="1"><stop offset="0%" stop-color="#06b6d4"/><stop offset="50%" stop-color="#3b82f6"/><stop offset="100%" stop-color="#8b5cf6"/></linearGradient></defs><circle cx="40" cy="40" r="40" fill="url(#m2bg)"/><circle cx="40" cy="40" r="24" fill="rgba(255,255,255,0.22)"/><circle cx="40" cy="40" r="16" fill="#ffffff"/><circle cx="34" cy="38" r="2.8" fill="#0f172a"/><circle cx="46" cy="38" r="2.8" fill="#0f172a"/><circle cx="33" cy="37" r="1" fill="#ffffff"/><circle cx="45" cy="37" r="1" fill="#ffffff"/><path d="M34 45 Q40 50 46 45" stroke="#2563eb" stroke-width="2.5" fill="none" stroke-linecap="round"/><circle cx="56" cy="24" r="3.5" fill="#fef08a"/></svg>'
     },
     {
-      id: "rocket",
-      label: "Achiever",
-      svg: '<svg viewBox="0 0 80 80" xmlns="http://www.w3.org/2000/svg"><defs><linearGradient id="g3" x1="0" y1="0" x2="1" y2="1"><stop offset="0%" stop-color="#312e81"/><stop offset="100%" stop-color="#2563eb"/></linearGradient></defs><circle cx="40" cy="40" r="40" fill="url(#g3)"/><circle cx="20" cy="22" r="2" fill="#fef08a"/><circle cx="62" cy="18" r="1.8" fill="#fef08a"/><circle cx="60" cy="54" r="1.5" fill="#ffffff"/><path d="M40 16 C48 25 50 38 48 50 L32 50 C30 38 32 25 40 16 Z" fill="#f8fafc"/><path d="M40 16 C44 20 46 25 47 30 L33 30 C34 25 36 20 40 16 Z" fill="#ef4444"/><circle cx="40" cy="37" r="5.5" fill="#38bdf8" stroke="#1e293b" stroke-width="2"/><path d="M32 42 L23 50 L32 50 Z" fill="#f59e0b"/><path d="M48 42 L57 50 L48 50 Z" fill="#f59e0b"/><path d="M36 50 L40 64 L44 50 Z" fill="#facc15"/></svg>'
+      id: "apex",
+      label: "Apex",
+      svg: '<svg viewBox="0 0 80 80" xmlns="http://www.w3.org/2000/svg"><defs><linearGradient id="m3bg" x1="0" y1="0" x2="1" y2="1"><stop offset="0%" stop-color="#111827"/><stop offset="100%" stop-color="#0f766e"/></linearGradient><linearGradient id="m3sh" x1="0" y1="0" x2="1" y2="1"><stop offset="0%" stop-color="#2dd4bf"/><stop offset="100%" stop-color="#0284c7"/></linearGradient></defs><circle cx="40" cy="40" r="40" fill="url(#m3bg)"/><polygon points="40,14 62,25 58,52 40,66 22,52 18,25" fill="url(#m3sh)" opacity="0.95"/><polygon points="40,22 54,29 51,48 40,58 29,48 26,29" fill="#0b132b"/><polygon points="40,28 45,38 56,39 48,46 50,57 40,51 30,57 32,46 24,39 35,38" fill="#f3c86a"/></svg>'
     },
     {
-      id: "lion",
-      label: "Lion",
-      svg: '<svg viewBox="0 0 80 80" xmlns="http://www.w3.org/2000/svg"><defs><linearGradient id="g4" x1="0" y1="0" x2="1" y2="1"><stop offset="0%" stop-color="#b45309"/><stop offset="100%" stop-color="#d97706"/></linearGradient></defs><circle cx="40" cy="40" r="40" fill="url(#g4)"/><circle cx="40" cy="41" r="23" fill="#78350f"/><circle cx="26" cy="25" r="7" fill="#fcd34d"/><circle cx="54" cy="25" r="7" fill="#fcd34d"/><circle cx="40" cy="42" r="16" fill="#fde68a"/><circle cx="34" cy="39" r="2.3" fill="#0f172a"/><circle cx="46" cy="39" r="2.3" fill="#0f172a"/><path d="M37 45 L43 45 L40 49 Z" fill="#78350f"/><path d="M36 51 Q40 54 44 51" stroke="#78350f" stroke-width="2" fill="none" stroke-linecap="round"/></svg>'
+      id: "phoenix",
+      label: "Blaze",
+      svg: '<svg viewBox="0 0 80 80" xmlns="http://www.w3.org/2000/svg"><defs><linearGradient id="m4bg" x1="0" y1="0" x2="1" y2="1"><stop offset="0%" stop-color="#7c2d12"/><stop offset="100%" stop-color="#f97316"/></linearGradient><linearGradient id="m4fl" x1="0" y1="1" x2="0" y2="0"><stop offset="0%" stop-color="#facc15"/><stop offset="100%" stop-color="#ffffff"/></linearGradient></defs><circle cx="40" cy="40" r="40" fill="url(#m4bg)"/><path d="M40 16 C52 28 58 40 52 54 C48 61 32 61 28 54 C22 40 28 28 40 16 Z" fill="#fef08a"/><path d="M40 28 C47 36 50 44 46 53 C44 57 36 57 34 53 C30 44 33 36 40 28 Z" fill="url(#m4fl)"/><circle cx="35" cy="43" r="2.2" fill="#7c2d12"/><circle cx="45" cy="43" r="2.2" fill="#7c2d12"/></svg>'
     },
     {
-      id: "owl",
-      label: "Genius",
-      svg: '<svg viewBox="0 0 80 80" xmlns="http://www.w3.org/2000/svg"><defs><linearGradient id="g5" x1="0" y1="0" x2="1" y2="1"><stop offset="0%" stop-color="#0f766e"/><stop offset="100%" stop-color="#0d9488"/></linearGradient></defs><circle cx="40" cy="40" r="40" fill="url(#g5)"/><ellipse cx="40" cy="45" rx="20" ry="22" fill="#475569"/><polygon points="24,27 29,18 35,27" fill="#475569"/><polygon points="56,27 51,18 45,27" fill="#475569"/><circle cx="32" cy="38" r="8" fill="#ffffff"/><circle cx="48" cy="38" r="8" fill="#ffffff"/><circle cx="32" cy="38" r="4" fill="#0f172a"/><circle cx="48" cy="38" r="4" fill="#0f172a"/><polygon points="37,45 43,45 40,51" fill="#f59e0b"/><path d="M29 58 Q40 65 51 58" fill="#cbd5e1" opacity="0.8"/></svg>'
+      id: "pulse",
+      label: "Pulse",
+      svg: '<svg viewBox="0 0 80 80" xmlns="http://www.w3.org/2000/svg"><defs><linearGradient id="m5bg" x1="0" y1="0" x2="1" y2="1"><stop offset="0%" stop-color="#4c1d95"/><stop offset="100%" stop-color="#ec4899"/></linearGradient></defs><circle cx="40" cy="40" r="40" fill="url(#m5bg)"/><circle cx="40" cy="40" r="24" fill="none" stroke="rgba(255,255,255,0.35)" stroke-width="2"/><polygon points="40,18 59,40 40,62 21,40" fill="#ffffff"/><polygon points="40,26 51,40 40,54 29,40" fill="#7c3aed"/><circle cx="40" cy="40" r="5" fill="#fde047"/></svg>'
     },
     {
-      id: "star",
-      label: "Topper",
-      svg: '<svg viewBox="0 0 80 80" xmlns="http://www.w3.org/2000/svg"><defs><linearGradient id="g6" x1="0" y1="0" x2="1" y2="1"><stop offset="0%" stop-color="#111827"/><stop offset="100%" stop-color="#374151"/></linearGradient></defs><circle cx="40" cy="40" r="40" fill="url(#g6)"/><polygon points="40,14 47,30 64,32 51,44 55,61 40,52 25,61 29,44 16,32 33,30" fill="#f3c86a"/><circle cx="35" cy="38" r="2" fill="#0f172a"/><circle cx="45" cy="38" r="2" fill="#0f172a"/><path d="M35 44 Q40 48 45 44" stroke="#0f172a" stroke-width="2" fill="none" stroke-linecap="round"/></svg>'
+      id: "crown",
+      label: "Elite",
+      svg: '<svg viewBox="0 0 80 80" xmlns="http://www.w3.org/2000/svg"><defs><linearGradient id="m6bg" x1="0" y1="0" x2="1" y2="1"><stop offset="0%" stop-color="#0b132b"/><stop offset="100%" stop-color="#1e3a8a"/></linearGradient><linearGradient id="m6gold" x1="0" y1="0" x2="1" y2="1"><stop offset="0%" stop-color="#fef08a"/><stop offset="100%" stop-color="#d9a441"/></linearGradient></defs><circle cx="40" cy="40" r="40" fill="url(#m6bg)"/><circle cx="40" cy="40" r="30" fill="none" stroke="url(#m6gold)" stroke-width="1.5" opacity="0.6"/><path d="M22 52 L20 28 L32 39 L40 22 L48 39 L60 28 L58 52 Z" fill="url(#m6gold)" stroke="#b45309" stroke-width="1.2" stroke-linejoin="round"/><rect x="22" y="54" width="36" height="6" rx="3" fill="url(#m6gold)"/><circle cx="40" cy="22" r="2.8" fill="#ffffff"/><circle cx="20" cy="28" r="2.2" fill="#ffffff"/><circle cx="60" cy="28" r="2.2" fill="#ffffff"/></svg>'
     }
   ];
 
@@ -4179,7 +4248,7 @@ var KEY_DONE = "INSIMPLE_ONBOARDED_V10";
   var pdEditBtn = document.getElementById("ie-pd-edit-btn");
   var pdCloseBtn = document.getElementById("ie-pd-close-btn");
 
-  var tempAvatarId = "scholar";
+  var tempAvatarId = "cyber";
   var setupShownOnce = false;
 
   function renderAvatarGrid() {
@@ -4203,7 +4272,7 @@ var KEY_DONE = "INSIMPLE_ONBOARDED_V10";
   function openSetupModal(isEdit) {
     var user = getUser();
     if (!user) return;
-    tempAvatarId = user.avatarId || "scholar";
+    tempAvatarId = user.avatarId || "cyber";
     if (setupTitle) setupTitle.textContent = isEdit ? "Edit Name & Avatar" : "Personalize Your Profile";
     if (setupNameInput) setupNameInput.value = user.name || "";
     renderAvatarGrid();
@@ -4242,12 +4311,12 @@ var KEY_DONE = "INSIMPLE_ONBOARDED_V10";
     }
     var name = user.name || "Student";
     var email = user.email || "";
-    var avHtml = getAvatarSvg(user.avatarId || "scholar");
+    var avHtml = getAvatarSvg(user.avatarId || "cyber");
 
     if (topBtn) {
-      if (topBtn.getAttribute("data-av") !== (user.avatarId || "scholar")) {
+      if (topBtn.getAttribute("data-av") !== (user.avatarId || "cyber")) {
         topBtn.innerHTML = avHtml;
-        topBtn.setAttribute("data-av", user.avatarId || "scholar");
+        topBtn.setAttribute("data-av", user.avatarId || "cyber");
       }
       topBtn.style.display = "inline-flex";
     }
