@@ -4414,7 +4414,7 @@ var KEY_DONE = "INSIMPLE_ONBOARDED_V10";
     var url = getAvatarUrl(found.seed, found.bg);
     var letter = found.label.charAt(0).toUpperCase();
     return '<div class="ie-av-wrap" style="background:#' + found.bg + ';border-radius:50%;overflow:hidden;">' +
-      '<img src="' + url + '" alt="' + found.label + '" loading="lazy" style="width:100%;height:100%;object-fit:cover;display:block;" onerror="this.style.display='none';this.parentNode.innerHTML='<span style=font-weight:900;color:#0f172a;font-size:16px>' + letter + '</span>';" />' +
+      '<img src="' + url + '" alt="' + found.label + '" loading="lazy" style="width:100%;height:100%;object-fit:cover;display:block;" onerror="this.style.display=\'none\';this.parentNode.innerHTML=\'<span style=font-weight:900;color:#0f172a;font-size:16px>' + letter + '</span>\';" />' +
     '</div>';
   }
 
