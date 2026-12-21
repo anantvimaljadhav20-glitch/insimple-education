@@ -2,37 +2,27 @@
 <html lang="en">
 <head>
   <meta charset="UTF-8" />
-<!-- This site is hosted on Netlify. Anyone can build and deploy a site
-     like this one for free: https://netlify.new/?utm_campaign=loops&utm_source=ai-legible&utm_medium=owned&utm_content=comment&utm_id=fdb61c83-36ab-4cc1-ba3b-9ecaebce2ff3
-     Netlify hosting facts for this site: static/SSR served via Netlify Edge. -->
   <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=5.0" />
   <meta name="theme-color" content="#1e40af" />
   <meta name="description" content="Insimple Education — Bilingual Marathi & English mock tests, quizzes, notes, and revision platform for MPSC, Combine Group B & C, and Maharashtra Police Bharti." />
   <title>Insimple Education — MPSC & Police Bharti</title>
 
-  <!--
-  ===================================================================
-  STEP 1: OPTIONAL CLOUD SYNC CONFIG (FOR LIVE ONLINE UPDATES)
-  Paste your Firebase Web App config keys inside the curly braces below.
-  Leave as "PASTE_..." if you are testing offline on your phone first.
-  ===================================================================
-  -->
   <link rel="manifest" href="manifest.json">
-<meta name="theme-color" content="#1e40af">
-<script>
-  if ('serviceWorker' in navigator) {
-    navigator.serviceWorker.register('sw.js');
-  }
-</script>
+  <script>
+    if ('serviceWorker' in navigator) {
+      navigator.serviceWorker.register('sw.js').catch(function () {});
+    }
+  </script>
   <script id="insimple-config">
   window.INSIMPLE_FIREBASE_CONFIG = {
-  "apiKey": "AIzaSyAL6FLoI9FampLGIYL82QkGCmEUXVSoews",
-  "authDomain": "insimple-education.firebaseapp.com",
-  "projectId": "insimple-education",
-  "storageBucket": "insimple-education.firebasestorage.app",
-  "messagingSenderId": "78028886327",
-  "appId": "1:78028886327:web:8c66435846c23592c0cab2"
-};</script>
+    "apiKey": "AIzaSyAL6FLoI9FampLGIYL82QkGCmEUXVSoews",
+    "authDomain": "insimple-education.firebaseapp.com",
+    "projectId": "insimple-education",
+    "storageBucket": "insimple-education.firebasestorage.app",
+    "messagingSenderId": "78028886327",
+    "appId": "1:78028886327:web:8c66435846c23592c0cab2"
+  };
+  </script>
 <style>
     :root {
       --primary: #1e40af;
@@ -88,6 +78,15 @@
       min-height: 100vh;
       overflow-x: hidden;
       padding-bottom: calc(var(--nav-h) + 18px);
+    }
+
+    /* Prevent background scrolling when Login / Onboarding overlay is open */
+    html.ie-lock-scroll,
+    body.ie-lock-scroll {
+      overflow: hidden !important;
+      height: 100dvh !important;
+      max-height: 100dvh !important;
+      touch-action: none;
     }
 
     a { color: var(--primary); text-decoration: none; }
@@ -1516,7 +1515,6 @@
     if (!Array.isArray(state.attempts)) state.attempts = [];
     if (!state.pro) state.pro = { active: false, planId: null, expiresAt: 0 };
 
-    // Auto-expire Pro pass
     if (state.pro.active && state.pro.expiresAt && Date.now() > state.pro.expiresAt) {
       state.pro.active = false;
       saveLS(KEY_STUDENT, state);
@@ -1536,13 +1534,10 @@
       syncLabel: "Local"
     };
 
-    var examSession = null; // active CBT exam
+    var examSession = null;
     var timerHandle = null;
     var fb = { ready: false, db: null, fns: null, unsubCatalog: null, initPromise: null };
 
-    /* ===== TEST BANKS (test_banks/{testId}) CACHE ===== */
-    // Questions fetched from test_banks are cached so mistakes, bookmarks and
-    // offline re-attempts keep working even though they are not in catalog.questions.
     var testBanks = loadLS(KEY_TEST_BANKS, {});
     if (!testBanks || typeof testBanks !== "object" || Array.isArray(testBanks)) testBanks = {};
     var bankQIndex = {};
@@ -1560,7 +1555,6 @@
       var ids = Object.keys(testBanks).sort(function (a, b) {
         return ((testBanks[b] && testBanks[b].fetchedAt) || 0) - ((testBanks[a] && testBanks[a].fetchedAt) || 0);
       });
-      // Best effort: if storage is full, keep only the most recently opened banks.
       while (ids.length) {
         var subset = {};
         ids.forEach(function (id) { subset[id] = testBanks[id]; });
@@ -1643,13 +1637,11 @@
         langBtn.textContent = state.lang === "mr" ? "EN" : "मराठी";
       }
 
-      // Sync pill
       var dot = document.getElementById("syncDot");
       var txt = document.getElementById("syncText");
       if (dot) dot.className = "sync-dot " + (ui.syncMode === "live" ? "live" : ui.syncMode === "error" ? "error" : "local");
       if (txt) txt.textContent = ui.syncLabel;
 
-      // Announcement banner
       var aw = document.getElementById("announceWrap");
       if (aw) {
         var annText = pick(b, "announcementEn", "announcementMr");
@@ -1661,7 +1653,6 @@
         }
       }
 
-      // Maintenance mode overlay
       var mr = document.getElementById("maintRoot");
       if (mr) {
         if (catalog.settings && catalog.settings.maintenanceMode) {
@@ -1676,7 +1667,6 @@
         }
       }
 
-      // Nav labels
       document.querySelectorAll("[data-i18n]").forEach(function (el) {
         el.textContent = t(el.getAttribute("data-i18n"));
       });
@@ -1688,7 +1678,6 @@
       applyBranding();
     }
 
-    /* ===== SYNC TIER 2: STATIC ./data.json FALLBACK (HTTP/HTTPS) ===== */
     function fetchStaticDataJson() {
       if (location.protocol === "file:") return;
       if (hasValidFirebaseConfig(window.INSIMPLE_FIREBASE_CONFIG)) return;
@@ -1707,7 +1696,6 @@
         .catch(function () {});
     }
 
-    /* ===== SYNC TIER 3: FIREBASE CLOUD FIRESTORE (v13.5.1 DYNAMIC ESM) ===== */
     async function initFirebaseSync() {
       var cfg = window.INSIMPLE_FIREBASE_CONFIG;
       if (!hasValidFirebaseConfig(cfg)) {
@@ -1775,7 +1763,6 @@
       }
     }
 
-    /* ===== RENDER HELPERS ===== */
     function renderAdSlot() {
       if (isProActive() || !catalog.settings || !catalog.settings.adsEnabled) return "";
       return '<div class="ad-slot"><strong>Advertisement • जाहिरात</strong>' + esc(catalog.settings.adsenseNote || "Upgrade to Pass Pro for an ad-free study experience.") + '</div>';
@@ -1876,7 +1863,6 @@
       return html + '</div>';
     }
 
-    /* ===== TAB VIEWS ===== */
     function renderHome() {
       var st = computeStats();
       var pubTests = (catalog.tests || []).filter(function (x) { return x.published !== false; });
@@ -2114,7 +2100,6 @@
       else if (ui.tab === "pro") main.innerHTML = renderPro();
     }
 
-    /* ===== MODALS ===== */
     function closeModal() {
       var mr = document.getElementById("modalRoot");
       if (mr) mr.innerHTML = "";
@@ -2184,7 +2169,6 @@
         createdAt: Date.now()
       };
 
-      // Save locally for same-browser testing
       var list = loadLS(KEY_PAYMENTS, []);
       if (!Array.isArray(list)) list = [];
       list.unshift(req);
@@ -2197,7 +2181,6 @@
 
       if (bc) bc.postMessage({ type: "PAYMENT_SUBMITTED", req: req });
 
-      // Push to Firestore if connected
       if (fb.ready && fb.db && fb.fns) {
         try {
           await fb.fns.setDoc(fb.fns.doc(fb.db, "payment_requests", req.id), req);
@@ -2214,7 +2197,6 @@
 
     async function checkUtrStatus() {
       if (!state.lastLookupKey) { toast("No pending payment found."); return; }
-      // Check cloud first
       if (fb.ready && fb.db && fb.fns) {
         try {
           var snap = await fb.fns.getDoc(fb.fns.doc(fb.db, "payment_status", state.lastLookupKey));
@@ -2232,7 +2214,6 @@
           }
         } catch (e) {}
       }
-      // Check local
       var list = loadLS(KEY_PAYMENTS, []);
       var found = Array.isArray(list) ? list.find(function (x) { return x.lookupKey === state.lastLookupKey; }) : null;
       if (found && found.status === "approved") {
@@ -2260,16 +2241,13 @@
       openModal(entry[0], '<div class="note-content">' + esc(entry[1]) + '</div>');
     }
 
-    /* ===== CBT MOCK EXAM ENGINE ===== */
     function startTest(testId) {
       var test = (catalog.tests || []).find(function (x) { return x.id === testId; });
       if (!test) return;
       if (test.isPro && !isProActive()) { ui.tab = "pro"; render(); return; }
-      if (loadingTestId) return; // a test bank is already being fetched
-      // 1. Old tests: questions live in catalog.questions (public_catalog/main)
+      if (loadingTestId) return;
       var qs = (test.questionIds || []).map(getQuestionById).filter(Boolean);
       var expected = expectedQuestionCount(test);
-      // 2. New tests: fetch test_banks/{testId} when flagged, short, or empty
       var needsBank = test.usesTestBank === true || (expected > 0 && qs.length < expected) || !qs.length;
       if (!needsBank || !hasValidFirebaseConfig(window.INSIMPLE_FIREBASE_CONFIG)) {
         launchTest(test, qs);
@@ -2280,7 +2258,6 @@
       fetchTestBank(test.id).then(function (bankQs) {
         launchTest(test, mergeQuestions(qs, bankQs));
       }).catch(function () {
-        // Offline or not found: fall back to the last cached copy, then to local questions
         var cached = testBanks[test.id] && Array.isArray(testBanks[test.id].questions) ? testBanks[test.id].questions : [];
         var merged = mergeQuestions(qs, cached);
         if (!merged.length) { toast(state.lang === "mr" ? "चाचणी लोड करता आली नाही. पुन्हा प्रयत्न करा." : "Could not load this test. Check your connection and try again.", "error"); return; }
@@ -2411,7 +2388,6 @@
         } else if (ans === q.answer) {
           correct++;
           bySubj[subj].correct++;
-          // Remove from mistakes if answered right during drill
           if (examSession.cfg.id === "mistakes_drill") {
             newMistakes = newMistakes.filter(function (id) { return id !== q.id; });
           }
@@ -2553,7 +2529,6 @@
       openModal("Question Palette", '<div class="palette-grid">' + btns + '</div><div class="meta-row" style="justify-content:center;"><span style="color:var(--success);">&#9632; Answered</span><span style="color:var(--warning);">&#9632; Review</span><span>&#9633; Unanswered</span></div>');
     }
 
-    /* ===== DELEGATED EVENT LISTENERS ===== */
     document.addEventListener("click", function (ev) {
       var target = ev.target.closest("[data-action]");
       if (!target) return;
@@ -2718,11 +2693,11 @@
       }
     });
 
-    /* ===== BOOT ===== */
     render();
     fb.initPromise = initFirebaseSync();
   })();
   </script>
+
 <!-- ===== INSIMPLE FLAGSHIP SPLASH + INTERACTIVE ONBOARDING (COMPLETE) ===== -->
 <style>
   #ie-onboard-overlay {
@@ -2734,7 +2709,7 @@
     background: #0b132b;
     color: #ffffff;
     font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, "Noto Sans Devanagari", sans-serif;
-    overflow: hidden;
+    overflow: hidden !important;
     overscroll-behavior: none;
     -webkit-user-select: none;
     user-select: none;
@@ -2756,7 +2731,6 @@
   }
   .ie-screen.ie-active { display: flex; }
 
-  /* ===== ANIMATIONS ===== */
   @keyframes ie-pop-in {
     0% { opacity: 0; transform: scale(0.68) translateY(18px); }
     100% { opacity: 1; transform: scale(1) translateY(0); }
@@ -2802,7 +2776,6 @@
     50% { transform: scale(1.2); box-shadow: 0 0 0 6px rgba(217, 164, 65, 0); }
   }
 
-  /* ===== SCREEN 1: DEEP NAVY + GOLD SPLASH ===== */
   #ie-scr-splash {
     background: radial-gradient(circle at 50% 30%, #1e3a8a 0%, #101d36 52%, #070d1a 100%);
     align-items: center;
@@ -2891,7 +2864,6 @@
     animation: ie-fill-bar 3s cubic-bezier(0.22, 1, 0.36, 1) forwards;
   }
 
-  /* ===== SCREEN 2: ONBOARDING ===== */
   #ie-scr-welcome {
     background: #f8fafc;
     color: #0f172a;
@@ -2904,8 +2876,6 @@
     padding: 18px 22px 6px;
     z-index: 2;
   }
-
-  /* Soft-Corner White Box with Animated App Name (Upper Left) */
   .ie-brand-mini {
     display: inline-flex;
     align-items: center;
@@ -2920,13 +2890,7 @@
     letter-spacing: -0.2px;
   }
   .ie-brand-mini-text {
-    background: linear-gradient(
-      110deg,
-      #101d36 25%,
-      #d9a441 48%,
-      #0f766e 56%,
-      #101d36 75%
-    );
+    background: linear-gradient(110deg, #101d36 25%, #d9a441 48%, #0f766e 56%, #101d36 75%);
     background-size: 260% 100%;
     -webkit-background-clip: text;
     background-clip: text;
@@ -2940,7 +2904,6 @@
     background: linear-gradient(135deg, #d9a441, #0f766e);
     animation: ie-dot-pulse 2s ease-in-out infinite;
   }
-
   .ie-skip-btn {
     background: #eef2f6;
     border: 1px solid #e2e8f0;
@@ -2970,7 +2933,6 @@
     will-change: transform;
   }
   .ie-carousel-track.ie-dragging { transition: none; }
-
   .ie-slide {
     flex: 0 0 33.3333%;
     width: 33.3333%;
@@ -2983,7 +2945,6 @@
     justify-content: center;
     text-align: center;
   }
-
   .ie-svg-stage {
     width: 100%;
     max-width: 288px;
@@ -2999,8 +2960,6 @@
     overflow: hidden;
     position: relative;
   }
-
-  /* Interactive Bilingual Demo Toggle on Slide 2 */
   .ie-lang-toggle {
     position: relative;
     display: inline-flex;
@@ -3057,13 +3016,11 @@
     padding: 6px 9px;
     border-radius: 8px;
   }
-
   .ie-float { animation: ie-float 3s ease-in-out infinite; }
   .ie-float-rev { animation: ie-float-rev 3.4s ease-in-out infinite; }
   .ie-twinkle { animation: ie-twinkle 2.2s ease-in-out infinite; transform-box: fill-box; transform-origin: center; }
   .ie-check-pop { animation: ie-check-pop 2.1s ease-in-out infinite; transform-box: fill-box; transform-origin: center; }
   .ie-bar-anim { animation: ie-bar-breathe 2.4s ease-in-out infinite; transform-box: fill-box; transform-origin: bottom; }
-
   .ie-pill {
     display: inline-flex;
     align-items: center;
@@ -3093,7 +3050,6 @@
     max-width: 304px;
     margin: 0;
   }
-
   .ie-bottom-bar {
     padding: 12px 24px 28px;
     display: flex;
@@ -3140,7 +3096,6 @@
 </style>
 
 <div id="ie-onboard-overlay">
-  <!-- SCREEN 1: SPLASH -->
   <div class="ie-screen ie-active" id="ie-scr-splash">
     <div class="ie-splash-glow">
       <div class="ie-logo-badge">IE</div>
@@ -3151,7 +3106,6 @@
     <div class="ie-loader"><div class="ie-loader-bar"></div></div>
   </div>
 
-  <!-- SCREEN 2: 3 INTERACTIVE ONBOARDING SLIDES -->
   <div class="ie-screen" id="ie-scr-welcome">
     <div class="ie-top-bar">
       <div class="ie-brand-mini">
@@ -3163,14 +3117,11 @@
 
     <div class="ie-carousel-viewport" id="ie-viewport">
       <div class="ie-carousel-track" id="ie-track">
-
-        <!-- SLIDE 1: NOTES & MCQs -->
         <div class="ie-slide">
           <div class="ie-svg-stage">
             <svg width="240" height="200" viewBox="0 0 240 200" fill="none">
               <path class="ie-twinkle" d="M38 48 L42 58 L52 62 L42 66 L38 76 L34 66 L24 62 L34 58 Z" fill="#0f766e"/>
               <path class="ie-twinkle" style="animation-delay:.7s" d="M198 36 L201 43 L208 46 L201 49 L198 56 L195 49 L188 46 L195 43 Z" fill="#d9a441"/>
-              <!-- Stack of Books -->
               <g class="ie-float-rev">
                 <rect x="26" y="138" width="96" height="22" rx="6" fill="#101d36"/>
                 <rect x="34" y="145" width="76" height="8" rx="3" fill="#eff6ff"/>
@@ -3179,7 +3130,6 @@
                 <rect x="28" y="90" width="94" height="22" rx="6" fill="#1e40af"/>
                 <rect x="36" y="97" width="74" height="8" rx="3" fill="#dbeafe"/>
               </g>
-              <!-- Phone with Checkmark -->
               <g class="ie-float">
                 <rect x="116" y="34" width="84" height="130" rx="16" fill="#0b132b"/>
                 <rect x="122" y="42" width="72" height="114" rx="11" fill="#ffffff"/>
@@ -3189,7 +3139,6 @@
                 <rect x="134" y="118" width="48" height="7" rx="3.5" fill="#101d36" opacity="0.18"/>
                 <rect x="134" y="132" width="36" height="7" rx="3.5" fill="#d9a441" opacity="0.55"/>
               </g>
-              <!-- Graduation Cap -->
               <g class="ie-float" style="animation-delay:.4s">
                 <polygon points="74,44 106,57 74,70 42,57" fill="#101d36"/>
                 <path d="M54 63 V76 C54 81 94 81 94 76 V63" fill="#1e3a8a"/>
@@ -3203,7 +3152,6 @@
           <p class="ie-slide-desc">MPSC, Group B &amp; C आणि Police Bharti साठी सोप्या मराठी व इंग्रजी नोट्स आणि सराव प्रश्न.</p>
         </div>
 
-        <!-- SLIDE 2: INTERACTIVE BILINGUAL TOGGLE -->
         <div class="ie-slide">
           <div class="ie-svg-stage" style="flex-direction:column;">
             <div class="ie-lang-toggle" id="ie-lang-demo">
@@ -3221,22 +3169,18 @@
           <p class="ie-slide-desc">एका टॅपवर भाषा बदला — कोणताही प्रश्न किंवा स्पष्टीकरण तुमच्या आवडत्या भाषेत वाचा.</p>
         </div>
 
-        <!-- SLIDE 3: DAILY PRACTICE & ANALYTICS -->
         <div class="ie-slide">
           <div class="ie-svg-stage">
             <svg width="240" height="200" viewBox="0 0 240 200" fill="none">
               <path class="ie-twinkle" d="M46 44 L49 51 L56 54 L49 57 L46 64 L43 57 L36 54 L43 51 Z" fill="#d9a441"/>
-              <!-- Card -->
               <rect x="30" y="38" width="176" height="128" rx="18" fill="#ffffff" stroke="#e2e8f0" stroke-width="2"/>
               <rect x="48" y="56" width="72" height="8" rx="4" fill="#101d36"/>
               <rect x="134" y="52" width="54" height="16" rx="8" fill="#dcfce7"/>
               <text x="161" y="64" text-anchor="middle" fill="#166534" font-size="9.5" font-weight="800">+34%</text>
-              <!-- Rising Bars -->
               <rect class="ie-bar-anim" x="52" y="114" width="22" height="36" rx="5" fill="#93c5fd"/>
               <rect class="ie-bar-anim" style="animation-delay:.25s" x="86" y="98" width="22" height="52" rx="5" fill="#1e40af"/>
               <rect class="ie-bar-anim" style="animation-delay:.5s" x="120" y="84" width="22" height="66" rx="5" fill="#101d36"/>
               <rect class="ie-bar-anim" style="animation-delay:.75s" x="154" y="74" width="22" height="76" rx="5" fill="#0f766e"/>
-              <!-- Trophy Accent -->
               <g class="ie-float">
                 <circle cx="192" cy="148" r="22" fill="#fffbeb" stroke="#d9a441" stroke-width="2.5"/>
                 <path d="M184 141 H200 V148 C200 152.5 196.5 156 192 156 C187.5 156 184 152.5 184 148 Z" fill="#d9a441"/>
@@ -3248,7 +3192,6 @@
           <h2 class="ie-slide-title">Daily Practice &amp; Mock Tests</h2>
           <p class="ie-slide-desc">रोजचा सराव, Live Timer आणि Auto Mistakes Revision मुळे तुमची तयारी राहील नेहमी पुढे.</p>
         </div>
-
       </div>
     </div>
 
@@ -3265,8 +3208,7 @@
 
 <script>
 (function () {
-  var KEY_DONE = "INSIMPLE_ONBOARDED_V9";
-  // To re-test onboarding anytime in browser console: localStorage.removeItem("INSIMPLE_ONBOARDED_V9")
+var KEY_DONE = "INSIMPLE_ONBOARDED_V10";
   var overlay = document.getElementById("ie-onboard-overlay");
   if (!overlay) return;
 
@@ -3379,13 +3321,15 @@
 })();
 </script>
 <!-- ===== END INSIMPLE FLAGSHIP SPLASH + INTERACTIVE ONBOARDING ===== -->
-<!-- ===== INSIMPLE FLAGSHIP LOGIN + ACTIVITY LOGGER ===== -->
+
+<!-- ===== INSIMPLE GOOGLE LOGIN + ACTIVITY LOGGER ===== -->
 <style>
   #ie-login-overlay {
     position: fixed;
     inset: 0;
     width: 100vw;
     height: 100dvh;
+    max-height: 100dvh;
     z-index: 9998;
     background: radial-gradient(circle at 50% 0%, #1e3a8a 0%, #101d36 42%, #070d1a 100%);
     color: #ffffff;
@@ -3393,7 +3337,11 @@
     display: flex;
     flex-direction: column;
     justify-content: flex-end;
-    overflow: hidden;
+    overflow: hidden !important;
+    scrollbar-width: none;
+  }
+  #ie-login-overlay::-webkit-scrollbar {
+    display: none;
   }
   #ie-login-overlay.ie-login-hidden {
     display: none !important;
@@ -3455,89 +3403,6 @@
     margin: 0 0 18px;
   }
 
-  .ie-phone-wrap {
-    display: flex;
-    align-items: center;
-    background: #f8fafc;
-    border: 1.5px solid #cbd5e1;
-    border-radius: 14px;
-    padding: 0 14px;
-    height: 52px;
-    margin-bottom: 12px;
-    transition: border-color 0.2s;
-  }
-  .ie-phone-wrap:focus-within {
-    border-color: #101d36;
-    background: #ffffff;
-  }
-  .ie-country-code {
-    font-size: 15px;
-    font-weight: 800;
-    color: #101d36;
-    padding-right: 10px;
-    border-right: 1px solid #cbd5e1;
-    margin-right: 10px;
-  }
-  .ie-phone-input {
-    flex: 1;
-    border: none;
-    background: transparent;
-    font-size: 15.5px;
-    font-weight: 600;
-    color: #0f172a;
-    outline: none;
-  }
-
-  .ie-otp-wrap {
-    display: none;
-    margin-bottom: 12px;
-  }
-  .ie-otp-wrap.show { display: block; }
-  .ie-otp-input {
-    width: 100%;
-    height: 52px;
-    border: 1.5px solid #0f766e;
-    border-radius: 14px;
-    text-align: center;
-    font-size: 20px;
-    font-weight: 800;
-    letter-spacing: 8px;
-    color: #0f172a;
-    box-sizing: border-box;
-    outline: none;
-  }
-
-  .ie-btn-login-primary {
-    width: 100%;
-    height: 52px;
-    border: none;
-    border-radius: 14px;
-    background: linear-gradient(135deg, #101d36 0%, #1e3a8a 100%);
-    color: #ffffff;
-    font-size: 15px;
-    font-weight: 700;
-    cursor: pointer;
-    box-shadow: 0 8px 20px rgba(16, 29, 54, 0.22);
-  }
-  .ie-btn-login-primary:active { transform: scale(0.985); }
-
-  .ie-divider {
-    display: flex;
-    align-items: center;
-    gap: 10px;
-    margin: 16px 0;
-    font-size: 11.5px;
-    font-weight: 700;
-    color: #94a3b8;
-    text-transform: uppercase;
-  }
-  .ie-divider::before, .ie-divider::after {
-    content: "";
-    flex: 1;
-    height: 1px;
-    background: #e2e8f0;
-  }
-
   .ie-btn-google {
     width: 100%;
     height: 50px;
@@ -3552,14 +3417,18 @@
     justify-content: center;
     gap: 10px;
     cursor: pointer;
+    transition: background 0.15s ease, transform 0.1s ease;
   }
-  .ie-btn-google:active { background: #f8fafc; }
+  .ie-btn-google:active {
+    background: #f8fafc;
+    transform: scale(0.985);
+  }
 
   .ie-login-msg {
     font-size: 12px;
     color: #dc2626;
     font-weight: 600;
-    margin: 8px 0 0;
+    margin: 10px 0 0;
     min-height: 16px;
     text-align: center;
   }
@@ -3576,7 +3445,6 @@
     <h3 class="ie-login-title">Sign in to continue</h3>
     <p class="ie-login-sub">तुमच्या Google खात्याने सुरक्षित लॉगिन करा.</p>
 
-
     <button type="button" class="ie-btn-google" id="ie-btn-google">
       <svg width="20" height="20" viewBox="0 0 24 24">
         <path fill="#EA4335" d="M12 5.04c1.73 0 3.29.6 4.52 1.77l3.38-3.38C17.85 1.52 15.17.4 12 .4 7.31.4 3.28 3.09 1.32 7.01l3.94 3.06C6.19 7.21 8.85 5.04 12 5.04z"/>
@@ -3590,8 +3458,9 @@
     <div class="ie-login-msg" id="ie-login-msg"></div>
   </div>
 </div>
+
 <!-- USER PROFILE BAR (Shows after login) -->
-<div id="ie-profile-bar" style="display:none; position:fixed; top:12px; right:12px; z-index:9998; background:#fff; border:1px solid #e2e8f0; border-radius:999px; padding:6px 12px 6px 6px; box-shadow:0 4px 12px rgba(0,0,0,0.08); align-items:center; gap:8px; cursor:pointer; font-family:sans-serif;">
+<div id="ie-profile-bar" style="display:none; position:fixed; top:12px; right:12px; z-index:9990; background:#fff; border:1px solid #e2e8f0; border-radius:999px; padding:6px 12px 6px 6px; box-shadow:0 4px 12px rgba(0,0,0,0.08); align-items:center; gap:8px; cursor:pointer; font-family:sans-serif;">
   <div id="ie-profile-avatar" style="width:28px; height:28px; border-radius:50%; background:#2563eb; color:#fff; display:flex; align-items:center; justify-content:center; font-weight:700; font-size:13px;">U</div>
   <div style="line-height:1.1;">
     <div id="ie-profile-name-short" style="font-size:12px; font-weight:700; color:#0f172a;">Student</div>
@@ -3622,82 +3491,103 @@
   var KEY_USER = "INSIMPLE_USER_PROFILE";
   var KEY_LOGS = "INSIMPLE_LOGIN_LOGS";
   var loginOverlay = document.getElementById("ie-login-overlay");
-  if (!loginOverlay) return;
-
-  var phoneInput = document.getElementById("ie-phone-input");
-  var otpStep = document.getElementById("ie-otp-step");
-  var otpInput = document.getElementById("ie-otp-input");
-  var btnOtp = document.getElementById("ie-btn-otp");
   var btnGoogle = document.getElementById("ie-btn-google");
   var msgEl = document.getElementById("ie-login-msg");
 
-  var waitingForOtp = false;
+  if (!loginOverlay || !btnGoogle) return;
 
-  // Core Logger: records WHO, WHEN, and HOW
+  // Ensure Firebase compat app is initialized for Google Auth & login_logs
+  if (window.firebase && window.INSIMPLE_FIREBASE_CONFIG) {
+    try {
+      if (!firebase.apps || !firebase.apps.length) {
+        firebase.initializeApp(window.INSIMPLE_FIREBASE_CONFIG);
+      }
+    } catch (e) {
+      console.warn("Firebase compat init warning:", e);
+    }
+  }
+
+  function setScrollLock(locked) {
+    document.documentElement.classList.toggle("ie-lock-scroll", locked);
+    document.body.classList.toggle("ie-lock-scroll", locked);
+  }
+
   function recordLoginLog(userObj, method) {
     var now = new Date();
     var logEntry = {
       uid: userObj.uid || ("u_" + Date.now()),
-      who: userObj.name || userObj.phone || userObj.email || "Student",
-      contact: userObj.phone || userObj.email || "",
-      how: method, // "Mobile OTP" or "Google"
+      who: userObj.name || userObj.email || "Student",
+      contact: userObj.email || "",
+      how: method,
       when: now.toLocaleString("en-IN", { timeZone: "Asia/Kolkata" }),
       timestamp: now.getTime(),
       device: navigator.userAgent.indexOf("Android") > -1 ? "Android" : "Web/Other"
     };
 
-    // 1. Save locally so you can inspect immediately
+    // 1. Save locally
     var logs = [];
     try { logs = JSON.parse(localStorage.getItem(KEY_LOGS) || "[]"); } catch (e) {}
     logs.unshift(logEntry);
     localStorage.setItem(KEY_LOGS, JSON.stringify(logs.slice(0, 100)));
 
-    // 2. Save to Firebase Firestore automatically if initialized in your app
+    // 2. Save to Firebase Firestore
     try {
       if (window.firebase && firebase.firestore) {
-        firebase.firestore().collection("login_logs").add(logEntry);
+        firebase.firestore().collection("login_logs").add(logEntry).catch(function (err) {
+          console.warn("Firestore log error:", err);
+        });
       }
     } catch (e) {
       console.warn("Firebase log skipped:", e);
     }
 
-    // 3. Save current user session
+    // 3. Save session & unlock app scroll
     localStorage.setItem(KEY_USER, JSON.stringify(userObj));
     loginOverlay.classList.add("ie-login-hidden");
+    setScrollLock(false);
   }
 
-  // Show Login Screen if not logged in yet
+  // Show login overlay & lock background scroll if not logged in yet
   if (!localStorage.getItem(KEY_USER)) {
     loginOverlay.classList.remove("ie-login-hidden");
+    setScrollLock(true);
+  } else {
+    loginOverlay.classList.add("ie-login-hidden");
+    setScrollLock(false);
   }
 
-  
-
-  // Google Login Flow (Uses Firebase GoogleAuthProvider if available, else demo fallback)
+  // Google Sign-In handler
   btnGoogle.addEventListener("click", function () {
     msgEl.textContent = "";
     if (window.firebase && firebase.auth) {
-      var provider = new firebase.auth.GoogleAuthProvider();
-      firebase.auth().signInWithPopup(provider)
-        .then(function (result) {
-          var u = result.user;
-          recordLoginLog({
-            uid: u.uid,
-            name: u.displayName || "Google User",
-            email: u.email || ""
-          }, "Google");
-        })
-        .catch(function (err) {
-          msgEl.textContent = err.message || "Google sign-in cancelled.";
-        });
+      try {
+        if (!firebase.apps || !firebase.apps.length) {
+          firebase.initializeApp(window.INSIMPLE_FIREBASE_CONFIG);
+        }
+        var provider = new firebase.auth.GoogleAuthProvider();
+        firebase.auth().signInWithPopup(provider)
+          .then(function (result) {
+            var u = result.user;
+            recordLoginLog({
+              uid: u.uid,
+              name: u.displayName || "Google User",
+              email: u.email || ""
+            }, "Google");
+          })
+          .catch(function (err) {
+            msgEl.textContent = err.message || "Google sign-in cancelled.";
+          });
+      } catch (err) {
+        msgEl.textContent = err.message || "Could not start Google Sign-In.";
+      }
     } else {
       msgEl.textContent = "Firebase Auth is not loaded yet. Please refresh the page or check your internet connection.";
     }
-
   });
 })();
 </script>
-<!-- ===== END INSIMPLE FLAGSHIP LOGIN + ACTIVITY LOGGER ===== -->
+<!-- ===== END INSIMPLE GOOGLE LOGIN + ACTIVITY LOGGER ===== -->
+
 <script>
 (function () {
   var bar = document.getElementById("ie-profile-bar");
@@ -3750,7 +3640,6 @@
     }
   });
 
-  // Check immediately and every 1 second after login happens
   showUserProfile();
   setInterval(showUserProfile, 1000);
 })();
@@ -3758,4 +3647,3 @@
 
 </body>
 </html>
-<script async src="/.netlify/scripts/ar" data-netlify-deploy-id="6b27a3b6c378e21b7e32b7d8" data-netlify-site-id="fdb61c83-36ab-4cc1-ba3b-9ecaebce2ff3" data-agent-runner-id="6b27a1bb68d6a7dc9e2390bf"></script>
