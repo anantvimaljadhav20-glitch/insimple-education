@@ -1,0 +1,3761 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+<!-- This site is hosted on Netlify. Anyone can build and deploy a site
+     like this one for free: https://netlify.new/?utm_campaign=loops&utm_source=ai-legible&utm_medium=owned&utm_content=comment&utm_id=fdb61c83-36ab-4cc1-ba3b-9ecaebce2ff3
+     Netlify hosting facts for this site: static/SSR served via Netlify Edge. -->
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=5.0" />
+  <meta name="theme-color" content="#1e40af" />
+  <meta name="description" content="Insimple Education — Bilingual Marathi & English mock tests, quizzes, notes, and revision platform for MPSC, Combine Group B & C, and Maharashtra Police Bharti." />
+  <title>Insimple Education — MPSC & Police Bharti</title>
+
+  <!--
+  ===================================================================
+  STEP 1: OPTIONAL CLOUD SYNC CONFIG (FOR LIVE ONLINE UPDATES)
+  Paste your Firebase Web App config keys inside the curly braces below.
+  Leave as "PASTE_..." if you are testing offline on your phone first.
+  ===================================================================
+  -->
+  <link rel="manifest" href="manifest.json">
+<meta name="theme-color" content="#1e40af">
+<script>
+  if ('serviceWorker' in navigator) {
+    navigator.serviceWorker.register('sw.js');
+  }
+</script>
+  <script id="insimple-config">
+  window.INSIMPLE_FIREBASE_CONFIG = {
+  "apiKey": "AIzaSyAL6FLoI9FampLGIYL82QkGCmEUXVSoews",
+  "authDomain": "insimple-education.firebaseapp.com",
+  "projectId": "insimple-education",
+  "storageBucket": "insimple-education.firebasestorage.app",
+  "messagingSenderId": "78028886327",
+  "appId": "1:78028886327:web:8c66435846c23592c0cab2"
+};</script>
+<style>
+    :root {
+      --primary: #1e40af;
+      --primary-dark: #1e3a8a;
+      --primary-soft: #eff6ff;
+      --accent: #0f766e;
+      --accent-soft: #f0fdfa;
+      --success: #059669;
+      --success-soft: #ecfdf5;
+      --warning: #d97706;
+      --warning-soft: #fffbeb;
+      --danger: #dc2626;
+      --danger-soft: #fef2f2;
+      --bg: #f1f5f9;
+      --surface: #ffffff;
+      --surface-alt: #f8fafc;
+      --text: #0f172a;
+      --text-muted: #475569;
+      --text-light: #64748b;
+      --border: #e2e8f0;
+      --shadow: 0 1px 3px rgba(15, 23, 42, 0.08), 0 1px 2px rgba(15, 23, 42, 0.04);
+      --shadow-md: 0 8px 20px rgba(15, 23, 42, 0.1);
+      --radius: 14px;
+      --radius-sm: 10px;
+      --nav-h: 64px;
+      --header-h: 60px;
+    }
+
+    html[data-theme="dark"] {
+      --bg: #0b1120;
+      --surface: #111827;
+      --surface-alt: #1e293b;
+      --text: #f1f5f9;
+      --text-muted: #cbd5e1;
+      --text-light: #94a3b8;
+      --border: #334155;
+      --primary-soft: rgba(59, 130, 246, 0.18);
+      --accent-soft: rgba(20, 184, 166, 0.16);
+      --success-soft: rgba(16, 185, 129, 0.16);
+      --warning-soft: rgba(245, 158, 11, 0.16);
+      --danger-soft: rgba(239, 68, 68, 0.16);
+      --shadow: 0 1px 3px rgba(0, 0, 0, 0.35);
+      --shadow-md: 0 10px 25px rgba(0, 0, 0, 0.45);
+    }
+
+    * { box-sizing: border-box; margin: 0; padding: 0; -webkit-tap-highlight-color: transparent; }
+
+    body {
+      font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, "Noto Sans Devanagari", "Kohinoor Devanagari", Arial, sans-serif;
+      background: var(--bg);
+      color: var(--text);
+      line-height: 1.5;
+      min-height: 100vh;
+      overflow-x: hidden;
+      padding-bottom: calc(var(--nav-h) + 18px);
+    }
+
+    a { color: var(--primary); text-decoration: none; }
+    button, input, select, textarea { font: inherit; color: inherit; }
+    button { cursor: pointer; border: none; background: none; }
+
+    /* Top Header */
+    .topbar {
+      position: sticky;
+      top: 0;
+      z-index: 40;
+      height: var(--header-h);
+      background: var(--surface);
+      border-bottom: 1px solid var(--border);
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      padding: 0 14px;
+      gap: 8px;
+      box-shadow: var(--shadow);
+    }
+
+    .brand {
+      display: flex;
+      align-items: center;
+      gap: 9px;
+      min-width: 0;
+      cursor: pointer;
+    }
+
+    .brand-logo {
+      width: 36px;
+      height: 36px;
+      border-radius: 10px;
+      background: linear-gradient(135deg, var(--primary), #3b82f6);
+      color: #fff;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      flex-shrink: 0;
+      box-shadow: 0 3px 8px rgba(30, 64, 175, 0.25);
+    }
+
+    .brand-text { min-width: 0; }
+    .brand-name {
+      font-size: 15px;
+      font-weight: 800;
+      letter-spacing: -0.02em;
+      white-space: nowrap;
+      overflow: hidden;
+      text-overflow: ellipsis;
+      line-height: 1.15;
+    }
+    .brand-sub {
+      font-size: 11px;
+      color: var(--text-light);
+      white-space: nowrap;
+      overflow: hidden;
+      text-overflow: ellipsis;
+    }
+
+    .topbar-actions { display: flex; align-items: center; gap: 6px; flex-shrink: 0; }
+
+    .icon-btn {
+      height: 36px;
+      min-width: 36px;
+      padding: 0 9px;
+      border-radius: 10px;
+      background: var(--surface-alt);
+      border: 1px solid var(--border);
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      gap: 4px;
+      font-size: 12px;
+      font-weight: 700;
+      color: var(--text);
+      transition: transform 0.1s ease, background 0.15s ease;
+    }
+    .icon-btn:active { transform: scale(0.96); }
+
+    .sync-dot {
+      width: 8px;
+      height: 8px;
+      border-radius: 50%;
+      background: #94a3b8;
+      display: inline-block;
+      flex-shrink: 0;
+    }
+    .sync-dot.live { background: #10b981; box-shadow: 0 0 0 3px rgba(16, 185, 129, 0.2); }
+    .sync-dot.local { background: #3b82f6; }
+    .sync-dot.error { background: #ef4444; }
+
+    /* Announcement Banner */
+    .announce-bar {
+      background: var(--primary);
+      color: #ffffff;
+      padding: 9px 14px;
+      font-size: 13px;
+      font-weight: 600;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 10px;
+    }
+    .announce-bar button {
+      color: rgba(255,255,255,0.85);
+      font-size: 18px;
+      line-height: 1;
+      padding: 2px 6px;
+    }
+
+    /* Main Container */
+    .container {
+      max-width: 1040px;
+      margin: 0 auto;
+      padding: 14px 14px 24px;
+    }
+
+    /* Hero */
+    .hero {
+      background: linear-gradient(135deg, var(--primary) 0%, #1d4ed8 55%, #0f766e 100%);
+      color: #fff;
+      border-radius: 18px;
+      padding: 20px 18px;
+      box-shadow: var(--shadow-md);
+      margin-bottom: 16px;
+      position: relative;
+      overflow: hidden;
+    }
+    .hero-badge {
+      display: inline-flex;
+      align-items: center;
+      gap: 6px;
+      background: rgba(255, 255, 255, 0.18);
+      border: 1px solid rgba(255,255,255,0.25);
+      padding: 4px 10px;
+      border-radius: 999px;
+      font-size: 11px;
+      font-weight: 700;
+      margin-bottom: 10px;
+    }
+    .hero h1 { font-size: 21px; font-weight: 800; line-height: 1.25; margin-bottom: 6px; }
+    .hero p { font-size: 13px; opacity: 0.92; margin-bottom: 14px; max-width: 640px; }
+    .hero-cta-row { display: flex; flex-wrap: wrap; gap: 8px; }
+
+    .btn {
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      gap: 6px;
+      min-height: 42px;
+      padding: 0 16px;
+      border-radius: 11px;
+      font-size: 13.5px;
+      font-weight: 700;
+      transition: transform 0.1s ease, opacity 0.15s ease, background 0.15s ease;
+    }
+    .btn:active { transform: scale(0.98); }
+    .btn-primary { background: var(--primary); color: #fff; }
+    .btn-primary:hover { background: var(--primary-dark); }
+    .btn-white { background: #fff; color: var(--primary); }
+    .btn-ghost-white { background: rgba(255,255,255,0.16); color: #fff; border: 1px solid rgba(255,255,255,0.3); }
+    .btn-outline { background: var(--surface); color: var(--text); border: 1px solid var(--border); }
+    .btn-success { background: var(--success); color: #fff; }
+    .btn-danger { background: var(--danger); color: #fff; }
+    .btn-sm { min-height: 36px; padding: 0 12px; font-size: 12.5px; border-radius: 9px; }
+    .btn-block { width: 100%; }
+
+    /* Stats Strip */
+    .stats-grid {
+      display: grid;
+      grid-template-columns: repeat(4, 1fr);
+      gap: 9px;
+      margin-bottom: 16px;
+    }
+    .stat-card {
+      background: var(--surface);
+      border: 1px solid var(--border);
+      border-radius: var(--radius-sm);
+      padding: 12px 10px;
+      text-align: center;
+      box-shadow: var(--shadow);
+    }
+    .stat-val { font-size: 18px; font-weight: 800; color: var(--primary); line-height: 1.2; }
+    .stat-lbl { font-size: 11px; color: var(--text-light); margin-top: 2px; font-weight: 600; }
+
+    /* Section Header */
+    .sec-head {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 10px;
+      margin: 18px 0 10px;
+    }
+    .sec-title { font-size: 16px; font-weight: 800; display: flex; align-items: center; gap: 7px; }
+    .sec-link { font-size: 12.5px; font-weight: 700; color: var(--primary); padding: 4px 6px; }
+
+    /* Filter Chips */
+    .chips {
+      display: flex;
+      gap: 8px;
+      overflow-x: auto;
+      padding-bottom: 6px;
+      margin-bottom: 10px;
+      scrollbar-width: none;
+    }
+    .chips::-webkit-scrollbar { display: none; }
+    .chip {
+      flex-shrink: 0;
+      min-height: 36px;
+      padding: 0 14px;
+      border-radius: 999px;
+      background: var(--surface);
+      border: 1px solid var(--border);
+      font-size: 12.5px;
+      font-weight: 700;
+      color: var(--text-muted);
+    }
+    .chip.active {
+      background: var(--primary);
+      border-color: var(--primary);
+      color: #fff;
+    }
+
+    /* Search Input */
+    .search-box {
+      position: relative;
+      margin-bottom: 12px;
+    }
+    .search-box input {
+      width: 100%;
+      min-height: 44px;
+      padding: 0 14px 0 38px;
+      border-radius: 12px;
+      border: 1px solid var(--border);
+      background: var(--surface);
+      font-size: 14px;
+      outline: none;
+    }
+    .search-box input:focus { border-color: var(--primary); box-shadow: 0 0 0 3px var(--primary-soft); }
+    .search-ico {
+      position: absolute;
+      left: 12px;
+      top: 50%;
+      transform: translateY(-50%);
+      color: var(--text-light);
+      pointer-events: none;
+      display: flex;
+    }
+
+    /* Grid & Cards */
+    .card-grid {
+      display: grid;
+      grid-template-columns: repeat(auto-fill, minmax(280px, 1fr));
+      gap: 12px;
+    }
+    .card {
+      background: var(--surface);
+      border: 1px solid var(--border);
+      border-radius: var(--radius);
+      padding: 15px;
+      box-shadow: var(--shadow);
+      display: flex;
+      flex-direction: column;
+      gap: 10px;
+    }
+    .card-top { display: flex; align-items: flex-start; justify-content: space-between; gap: 8px; }
+    .card-title { font-size: 15px; font-weight: 800; line-height: 1.3; }
+    .card-desc { font-size: 13px; color: var(--text-muted); line-height: 1.45; }
+
+    .badge {
+      display: inline-flex;
+      align-items: center;
+      gap: 4px;
+      padding: 3px 8px;
+      border-radius: 6px;
+      font-size: 11px;
+      font-weight: 800;
+      letter-spacing: 0.01em;
+      white-space: nowrap;
+    }
+    .b-free { background: var(--success-soft); color: var(--success); }
+    .b-pro { background: var(--warning-soft); color: var(--warning); }
+    .b-exam { background: var(--primary-soft); color: var(--primary); }
+    .b-cat { background: var(--accent-soft); color: var(--accent); }
+    .b-danger { background: var(--danger-soft); color: var(--danger); }
+
+    .meta-row {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 8px 12px;
+      font-size: 12px;
+      color: var(--text-light);
+      font-weight: 600;
+    }
+    .meta-item { display: inline-flex; align-items: center; gap: 4px; }
+
+    .card-actions { display: flex; gap: 8px; margin-top: auto; padding-top: 4px; }
+
+    /* Ad Slot */
+    .ad-slot {
+      margin: 16px 0;
+      border: 1px dashed var(--border);
+      background: var(--surface-alt);
+      border-radius: 12px;
+      padding: 12px;
+      text-align: center;
+      font-size: 11.5px;
+      color: var(--text-light);
+    }
+    .ad-slot strong { display: block; color: var(--text-muted); font-size: 12px; margin-bottom: 2px; }
+
+    /* Custom Modules */
+    .custom-mod {
+      border-left: 4px solid var(--primary);
+    }
+
+    /* Current Affairs */
+    .ca-item {
+      border-left: 3px solid var(--accent);
+      padding-left: 12px;
+    }
+    .ca-date { font-size: 11px; font-weight: 700; color: var(--accent); margin-bottom: 2px; }
+
+    /* Plans */
+    .plan-card {
+      position: relative;
+      border: 2px solid var(--border);
+    }
+    .plan-card.popular { border-color: var(--primary); }
+    .plan-price-row { display: flex; align-items: baseline; gap: 8px; }
+    .plan-price { font-size: 26px; font-weight: 900; color: var(--text); }
+    .plan-mrp { font-size: 14px; color: var(--text-light); text-decoration: line-through; }
+    .plan-feats { list-style: none; display: flex; flex-direction: column; gap: 6px; font-size: 13px; color: var(--text-muted); }
+    .plan-feats li { display: flex; align-items: center; gap: 6px; }
+
+    /* Forms */
+    .field { display: flex; flex-direction: column; gap: 5px; margin-bottom: 11px; }
+    .field label { font-size: 12.5px; font-weight: 700; color: var(--text-muted); }
+    .field input, .field select, .field textarea {
+      width: 100%;
+      min-height: 44px;
+      padding: 9px 12px;
+      border-radius: 10px;
+      border: 1px solid var(--border);
+      background: var(--surface);
+      font-size: 14px;
+      outline: none;
+    }
+    .field input:focus, .field select:focus, .field textarea:focus {
+      border-color: var(--primary);
+      box-shadow: 0 0 0 3px var(--primary-soft);
+    }
+
+    /* Segmented Sub-tabs */
+    .subtabs {
+      display: flex;
+      gap: 6px;
+      background: var(--surface);
+      border: 1px solid var(--border);
+      padding: 4px;
+      border-radius: 12px;
+      margin-bottom: 14px;
+      overflow-x: auto;
+    }
+    .subtab {
+      flex: 1;
+      min-width: max-content;
+      min-height: 36px;
+      padding: 0 12px;
+      border-radius: 8px;
+      font-size: 12.5px;
+      font-weight: 700;
+      color: var(--text-muted);
+    }
+    .subtab.active { background: var(--primary); color: #fff; }
+
+    /* Leaderboard */
+    .lb-row {
+      display: flex;
+      align-items: center;
+      gap: 12px;
+      padding: 11px 12px;
+      background: var(--surface);
+      border: 1px solid var(--border);
+      border-radius: 11px;
+      margin-bottom: 8px;
+    }
+    .lb-rank {
+      width: 30px;
+      height: 30px;
+      border-radius: 50%;
+      background: var(--primary-soft);
+      color: var(--primary);
+      font-size: 13px;
+      font-weight: 800;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      flex-shrink: 0;
+    }
+    .lb-row:first-child .lb-rank { background: #fef3c7; color: #b45309; }
+    .lb-info { flex: 1; min-width: 0; }
+    .lb-name { font-size: 14px; font-weight: 700; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+    .lb-sub { font-size: 11.5px; color: var(--text-light); }
+    .lb-score { font-size: 15px; font-weight: 900; color: var(--success); }
+
+    /* CBT Exam Overlay */
+    .exam-overlay {
+      position: fixed;
+      inset: 0;
+      z-index: 90;
+      background: var(--bg);
+      display: flex;
+      flex-direction: column;
+      overflow: hidden;
+    }
+    .exam-header {
+      background: var(--surface);
+      border-bottom: 1px solid var(--border);
+      padding: 10px 14px;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 8px;
+      flex-shrink: 0;
+    }
+    .exam-title { font-size: 14px; font-weight: 800; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+    .timer-pill {
+      display: inline-flex;
+      align-items: center;
+      gap: 5px;
+      padding: 5px 10px;
+      border-radius: 999px;
+      background: var(--primary-soft);
+      color: var(--primary);
+      font-size: 13px;
+      font-weight: 800;
+      font-variant-numeric: tabular-nums;
+      flex-shrink: 0;
+    }
+    .timer-pill.low { background: var(--danger-soft); color: var(--danger); }
+
+    .exam-body {
+      flex: 1;
+      overflow-y: auto;
+      padding: 14px;
+      max-width: 820px;
+      width: 100%;
+      margin: 0 auto;
+    }
+    .q-progress {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 8px;
+      margin-bottom: 12px;
+      font-size: 12.5px;
+      font-weight: 700;
+      color: var(--text-muted);
+    }
+    .q-card {
+      background: var(--surface);
+      border: 1px solid var(--border);
+      border-radius: 14px;
+      padding: 16px;
+      box-shadow: var(--shadow);
+      margin-bottom: 14px;
+    }
+    .q-text { font-size: 15.5px; font-weight: 700; line-height: 1.5; margin-bottom: 14px; }
+    .opt-list { display: flex; flex-direction: column; gap: 10px; }
+    .opt-btn {
+      width: 100%;
+      text-align: left;
+      display: flex;
+      align-items: flex-start;
+      gap: 11px;
+      padding: 12px 13px;
+      border-radius: 12px;
+      border: 1.5px solid var(--border);
+      background: var(--surface-alt);
+      font-size: 14px;
+      font-weight: 600;
+      line-height: 1.4;
+      min-height: 48px;
+    }
+    .opt-btn.selected {
+      border-color: var(--primary);
+      background: var(--primary-soft);
+      color: var(--primary);
+    }
+    .opt-key {
+      width: 26px;
+      height: 26px;
+      border-radius: 7px;
+      background: var(--surface);
+      border: 1px solid var(--border);
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      font-size: 12px;
+      font-weight: 800;
+      flex-shrink: 0;
+    }
+    .opt-btn.selected .opt-key { background: var(--primary); color: #fff; border-color: var(--primary); }
+
+    .opt-btn.correct { border-color: var(--success); background: var(--success-soft); color: var(--text); }
+    .opt-btn.correct .opt-key { background: var(--success); color: #fff; border-color: var(--success); }
+    .opt-btn.wrong { border-color: var(--danger); background: var(--danger-soft); color: var(--text); }
+    .opt-btn.wrong .opt-key { background: var(--danger); color: #fff; border-color: var(--danger); }
+
+    .exam-footer {
+      background: var(--surface);
+      border-top: 1px solid var(--border);
+      padding: 10px 12px;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 8px;
+      flex-shrink: 0;
+    }
+
+    /* Palette Grid */
+    .palette-grid {
+      display: grid;
+      grid-template-columns: repeat(6, 1fr);
+      gap: 8px;
+      margin: 12px 0;
+    }
+    .pal-btn {
+      height: 40px;
+      border-radius: 9px;
+      border: 1px solid var(--border);
+      background: var(--surface-alt);
+      font-weight: 800;
+      font-size: 13px;
+    }
+    .pal-btn.ans { background: var(--success); color: #fff; border-color: var(--success); }
+    .pal-btn.rev { background: var(--warning); color: #fff; border-color: var(--warning); }
+    .pal-btn.cur { outline: 2px solid var(--primary); outline-offset: 2px; }
+
+    /* Bar Chart (pure CSS) */
+    .subj-bar { margin-bottom: 10px; }
+    .subj-bar-top { display: flex; justify-content: space-between; font-size: 12.5px; font-weight: 700; margin-bottom: 4px; }
+    .bar-track { height: 9px; background: var(--surface-alt); border-radius: 999px; overflow: hidden; border: 1px solid var(--border); }
+    .bar-fill { height: 100%; background: var(--primary); border-radius: 999px; }
+
+    /* Explanation Box */
+    .exp-box {
+      margin-top: 12px;
+      padding: 11px 12px;
+      border-radius: 10px;
+      background: var(--accent-soft);
+      border: 1px solid rgba(15, 118, 110, 0.25);
+      font-size: 13px;
+      color: var(--text);
+    }
+    .exp-box strong { color: var(--accent); display: block; margin-bottom: 2px; font-size: 12px; }
+
+    /* Modal */
+    .modal-backdrop {
+      position: fixed;
+      inset: 0;
+      z-index: 100;
+      background: rgba(15, 23, 42, 0.62);
+      display: flex;
+      align-items: flex-end;
+      justify-content: center;
+      padding: 0;
+    }
+    .modal-box {
+      background: var(--surface);
+      width: 100%;
+      max-width: 560px;
+      max-height: 90vh;
+      overflow-y: auto;
+      border-radius: 18px 18px 0 0;
+      padding: 18px 16px 24px;
+      box-shadow: var(--shadow-md);
+    }
+    .modal-head {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 10px;
+      margin-bottom: 12px;
+    }
+    .modal-title { font-size: 16.5px; font-weight: 800; }
+    .modal-close {
+      width: 34px;
+      height: 34px;
+      border-radius: 9px;
+      background: var(--surface-alt);
+      border: 1px solid var(--border);
+      font-size: 18px;
+      font-weight: 700;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+    }
+
+    /* Maintenance Overlay */
+    .maint-screen {
+      position: fixed;
+      inset: 0;
+      z-index: 120;
+      background: var(--bg);
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      padding: 20px;
+      text-align: center;
+    }
+    .maint-card {
+      background: var(--surface);
+      border: 1px solid var(--border);
+      border-radius: 18px;
+      padding: 28px 22px;
+      max-width: 420px;
+      box-shadow: var(--shadow-md);
+    }
+
+    /* Bottom Nav */
+    .bottom-nav {
+      position: fixed;
+      bottom: 0;
+      left: 0;
+      right: 0;
+      z-index: 50;
+      height: var(--nav-h);
+      background: var(--surface);
+      border-top: 1px solid var(--border);
+      display: grid;
+      grid-template-columns: repeat(5, 1fr);
+      box-shadow: 0 -2px 10px rgba(15,23,42,0.06);
+    }
+    .nav-btn {
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      justify-content: center;
+      gap: 3px;
+      font-size: 10.5px;
+      font-weight: 700;
+      color: var(--text-light);
+      padding: 4px 2px;
+    }
+    .nav-btn.active { color: var(--primary); }
+    .nav-btn svg { width: 21px; height: 21px; }
+
+    /* Footer */
+    .site-footer {
+      margin-top: 26px;
+      padding: 16px 14px;
+      border-top: 1px solid var(--border);
+      text-align: center;
+      font-size: 12px;
+      color: var(--text-light);
+    }
+    .footer-links {
+      display: flex;
+      flex-wrap: wrap;
+      justify-content: center;
+      gap: 8px 14px;
+      margin-bottom: 8px;
+    }
+    .footer-links button {
+      font-size: 12px;
+      font-weight: 700;
+      color: var(--text-muted);
+    }
+
+    /* Toast */
+    .toast-wrap {
+      position: fixed;
+      top: 70px;
+      left: 50%;
+      transform: translateX(-50%);
+      z-index: 150;
+      display: flex;
+      flex-direction: column;
+      gap: 6px;
+      width: calc(100% - 28px);
+      max-width: 380px;
+      pointer-events: none;
+    }
+    .toast {
+      background: #0f172a;
+      color: #fff;
+      padding: 10px 14px;
+      border-radius: 11px;
+      font-size: 13px;
+      font-weight: 600;
+      box-shadow: var(--shadow-md);
+      text-align: center;
+    }
+    .toast.success { background: #047857; }
+    .toast.error { background: #b91c1c; }
+
+    .empty-state {
+      background: var(--surface);
+      border: 1px dashed var(--border);
+      border-radius: var(--radius);
+      padding: 28px 16px;
+      text-align: center;
+      color: var(--text-light);
+      font-size: 13.5px;
+    }
+
+    .upi-box {
+      background: var(--surface-alt);
+      border: 1px solid var(--border);
+      border-radius: 12px;
+      padding: 14px;
+      text-align: center;
+      margin: 10px 0;
+    }
+    .upi-id {
+      font-family: ui-monospace, SFMono-Regular, Menlo, monospace;
+      font-size: 14px;
+      font-weight: 800;
+      background: var(--surface);
+      border: 1px solid var(--border);
+      padding: 8px 10px;
+      border-radius: 8px;
+      margin: 8px 0;
+      word-break: break-all;
+    }
+
+    .note-content {
+      white-space: pre-wrap;
+      font-size: 14px;
+      line-height: 1.65;
+      color: var(--text);
+    }
+
+    .pro-banner {
+      background: linear-gradient(135deg, #065f46, #047857);
+      color: #fff;
+      border-radius: 14px;
+      padding: 16px;
+      margin-bottom: 14px;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 10px;
+      flex-wrap: wrap;
+    }
+
+    .hidden { display: none !important; }
+
+    @media (min-width: 680px) {
+      .modal-backdrop { align-items: center; padding: 20px; }
+      .modal-box { border-radius: 18px; padding: 22px; }
+      .hero { padding: 26px 26px; }
+      .hero h1 { font-size: 26px; }
+      body { padding-bottom: 24px; }
+      .bottom-nav {
+        position: sticky;
+        top: var(--header-h);
+        bottom: auto;
+        height: 50px;
+        border-top: none;
+        border-bottom: 1px solid var(--border);
+        max-width: 1040px;
+        margin: 0 auto;
+        background: var(--surface);
+      }
+      .nav-btn { flex-direction: row; font-size: 13px; gap: 6px; }
+      .nav-btn svg { width: 17px; height: 17px; }
+      .stats-grid { gap: 12px; }
+    }
+    @media (max-width: 390px) {
+      .stats-grid { grid-template-columns: repeat(2, 1fr); }
+    }
+  </style>
+</head>
+<body>
+  <header class="topbar">
+    <div class="brand" data-action="nav" data-tab="home">
+      <div class="brand-logo" aria-hidden="true">
+        <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"><path d="M4 19.5A2.5 2.5 0 0 1 6.5 17H20"/><path d="M6.5 2H20v20H6.5A2.5 2.5 0 0 1 4 19.5v-15A2.5 2.5 0 0 1 6.5 2z"/><path d="m9 10 2 2 4-4"/></svg>
+      </div>
+      <div class="brand-text">
+        <div class="brand-name" id="brandName">Insimple Education</div>
+        <div class="brand-sub" id="brandTagline">MPSC • Group B &amp; C • Police Bharti</div>
+      </div>
+    </div>
+    <div class="topbar-actions">
+      <button class="icon-btn" id="syncPill" data-action="manual-sync" title="Check for latest updates">
+        <span class="sync-dot local" id="syncDot"></span>
+        <span id="syncText">Local</span>
+      </button>
+      <button class="icon-btn" id="langBtn" data-action="toggle-lang" aria-label="Switch language">मराठी</button>
+      <button class="icon-btn" id="themeBtn" data-action="toggle-theme" aria-label="Switch dark or light theme">
+        <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M21 12.79A9 9 0 1 1 11.21 3 7 7 0 0 0 21 12.79z"/></svg>
+      </button>
+    </div>
+  </header>
+
+  <div id="announceWrap"></div>
+
+  <nav class="bottom-nav" aria-label="Primary navigation">
+    <button class="nav-btn active" data-action="nav" data-tab="home">
+      <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="m3 9 9-7 9 7v11a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2z"/><polyline points="9 22 9 12 15 12 15 22"/></svg>
+      <span data-i18n="navHome">Home</span>
+    </button>
+    <button class="nav-btn" data-action="nav" data-tab="tests">
+      <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><rect x="3" y="4" width="18" height="18" rx="2"/><path d="M9 10h6M9 14h6M9 18h3"/></svg>
+      <span data-i18n="navTests">Tests</span>
+    </button>
+    <button class="nav-btn" data-action="nav" data-tab="notes">
+      <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M4 19.5A2.5 2.5 0 0 1 6.5 17H20"/><path d="M6.5 2H20v20H6.5A2.5 2.5 0 0 1 4 19.5v-15A2.5 2.5 0 0 1 6.5 2z"/></svg>
+      <span data-i18n="navNotes">Notes</span>
+    </button>
+    <button class="nav-btn" data-action="nav" data-tab="revise">
+      <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M21 12a9 9 0 0 0-9-9 9.75 9.75 0 0 0-6.74 2.74L3 8"/><path d="M3 3v5h5"/><path d="M3 12a9 9 0 0 0 9 9 9.75 9.75 0 0 0 6.74-2.74L21 16"/><path d="M16 16h5v5"/></svg>
+      <span data-i18n="navRevise">Revise</span>
+    </button>
+    <button class="nav-btn" data-action="nav" data-tab="pro">
+      <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><polygon points="12 2 15.09 8.26 22 9.27 17 14.14 18.18 21.02 12 17.77 5.82 21.02 7 14.14 2 9.27 8.91 8.26 12 2"/></svg>
+      <span data-i18n="navPro">Pass Pro</span>
+    </button>
+  </nav>
+
+  <main class="container" id="appMain"></main>
+
+  <footer class="site-footer">
+    <div class="footer-links">
+      <button data-action="open-legal" data-page="about">About Us</button>
+      <button data-action="open-legal" data-page="privacy">Privacy Policy</button>
+      <button data-action="open-legal" data-page="terms">Terms</button>
+      <button data-action="open-legal" data-page="refund">Refund Policy</button>
+      <button data-action="open-legal" data-page="contact">Contact</button>
+    </div>
+    <div id="footerCopy">© 2026 Insimple Education. Exam preparation for Maharashtra aspirants.</div>
+  </footer>
+
+  <div id="overlayRoot"></div>
+  <div id="modalRoot"></div>
+  <div id="maintRoot"></div>
+  <div class="toast-wrap" id="toastWrap"></div>
+
+  <script>
+  (function () {
+    "use strict";
+
+    /* ===== SHARED SYNC KEYS & CHANNEL ===== */
+    var KEY_CATALOG = "INSIMPLE_CATALOG_V2";
+    var KEY_STUDENT = "INSIMPLE_STUDENT_STATE_V2";
+    var KEY_PAYMENTS = "INSIMPLE_PAYMENTS_V2";
+    var KEY_USERS = "INSIMPLE_USERS_V2";
+    var CHANNEL_NAME = "insimple_education_sync_v2";
+    var FB_SDK_VER = "13.5.1";
+    var KEY_TEST_BANKS = "INSIMPLE_TEST_BANKS_V1";
+
+    /* ===== DEFAULT SEED CATALOG (26 VERIFIED BILINGUAL MCQs) ===== */
+    function buildDefaultCatalog() {
+      return {
+        schemaVersion: 2,
+        updatedAt: 1766131200000,
+        branding: {
+          appName: "Insimple Education",
+          taglineEn: "MPSC • Group B & C • Police Bharti",
+          taglineMr: "एमपीएससी • गट ब व क • पोलीस भरती",
+          primaryColor: "#1e40af",
+          announcementEnabled: true,
+          announcementEn: "Free Bilingual Mock Tests for MPSC Group B & C and Police Bharti 2026 are LIVE!",
+          announcementMr: "एमपीएससी गट ब व क आणि पोलीस भरती २०२६ मोफत द्विभाषिक मॉक टेस्ट आता उपलब्ध!",
+          announcementColor: "#1e40af"
+        },
+        settings: {
+          maintenanceMode: false,
+          maintenanceMessage: "We are updating new tests and study notes. Please check back in a few minutes.",
+          supportEmail: "support@insimpleeducation.in",
+          supportPhone: "+91 98000 00000",
+          whatsappNumber: "919800000000",
+          telegramLink: "https://t.me/",
+          upiId: "insimple@upi",
+          upiPayeeName: "Insimple Education",
+          adsEnabled: true,
+          adsenseNote: "Responsive Display Ad Slot — Connect AdSense publisher ID when live."
+        },
+        featureFlags: {
+          bilingualToggle: true,
+          leaderboard: true,
+          currentAffairs: true,
+          passProLock: true,
+          manualUpi: true,
+          coupons: true
+        },
+        questions: [
+          {
+            id: "q1", exam: "mpsc", subject: "Polity", difficulty: "Easy",
+            qEn: "On which date did the Constitution of India come into force?",
+            qMr: "भारतीय राज्यघटना कोणत्या तारखेपासून अंमलात आली?",
+            optionsEn: ["26 November 1949", "26 January 1950", "15 August 1947", "26 January 1949"],
+            optionsMr: ["२६ नोव्हेंबर १९४९", "२६ जानेवारी १९५०", "१५ ऑगस्ट १९४७", "२६ जानेवारी १९४९"],
+            answer: 1,
+            expEn: "The Constitution was adopted on 26 November 1949 and came into force on 26 January 1950 (Republic Day).",
+            expMr: "राज्यघटना २६ नोव्हेंबर १९४९ रोजी स्वीकारली गेली आणि २६ जानेवारी १९५० (प्रजासत्ताक दिन) पासून अंमलात आली."
+          },
+          {
+            id: "q2", exam: "mpsc", subject: "Polity", difficulty: "Medium",
+            qEn: "Which Article did Dr. B. R. Ambedkar call the 'Heart and Soul' of the Indian Constitution?",
+            qMr: "डॉ. बाबासाहेब आंबेडकर यांनी कोणत्या कलमाला भारतीय राज्यघटनेचा 'हृदय आणि आत्मा' म्हटले आहे?",
+            optionsEn: ["Article 14", "Article 19", "Article 32", "Article 21"],
+            optionsMr: ["कलम १४", "कलम १९", "कलम ३२", "कलम २१"],
+            answer: 2,
+            expEn: "Article 32 guarantees the Right to Constitutional Remedies, enabling citizens to approach the Supreme Court directly.",
+            expMr: "कलम ३२ घटनात्मक उपाययोजनांचा अधिकार देते, ज्याद्वारे नागरिक थेट सर्वोच्च न्यायालयात दाद मागू शकतात."
+          },
+          {
+            id: "q3", exam: "groupbc", subject: "Polity", difficulty: "Medium",
+            qEn: "Which Constitutional Amendment lowered the voting age in India from 21 to 18 years?",
+            qMr: "कोणत्या घटनादुरुस्तीने भारतातील मतदानाचे वय २१ वरून १८ वर्षे करण्यात आले?",
+            optionsEn: ["42nd Amendment", "44th Amendment", "61st Amendment", "73rd Amendment"],
+            optionsMr: ["४२ वी घटनादुरुस्ती", "४४ वी घटनादुरुस्ती", "६१ वी घटनादुरुस्ती", "७३ वी घटनादुरुस्ती"],
+            answer: 2,
+            expEn: "The 61st Constitutional Amendment Act, 1988 (enforced in March 1989) reduced the voting age to 18 years.",
+            expMr: "६१ व्या घटनादुरुस्ती कायद्यान्वये (१९८८, अंमलबजावणी १९८९) मतदानाचे वय १८ वर्षे केले गेले."
+          },
+          {
+            id: "q4", exam: "mpsc", subject: "Polity", difficulty: "Easy",
+            qEn: "Which Amendment gave constitutional status to Panchayati Raj institutions in India?",
+            qMr: "भारतात पंचायत राज संस्थांना घटनात्मक दर्जा कोणत्या घटनादुरुस्तीने मिळाला?",
+            optionsEn: ["73rd Amendment, 1992", "74th Amendment, 1992", "52nd Amendment, 1985", "86th Amendment, 2002"],
+            optionsMr: ["७३ वी घटनादुरुस्ती, १९९२", "७४ वी घटनादुरुस्ती, १९९२", "५२ वी घटनादुरुस्ती, १९८५", "८६ वी घटनादुरुस्ती, २००२"],
+            answer: 0,
+            expEn: "The 73rd Amendment (1992) added Part IX and the 11th Schedule for Panchayati Raj; the 74th covers urban local bodies.",
+            expMr: "७३ व्या घटनादुरुस्तीने (१९९२) पंचायत राजसाठी भाग ९ आणि ११ वे परिशिष्ट जोडले; ७४ वी दुरुस्ती नागरी स्थानिक स्वराज्य संस्थांशी संबंधित आहे."
+          },
+          {
+            id: "q5", exam: "police", subject: "Polity", difficulty: "Easy",
+            qEn: "In which year was the Right to Information (RTI) Act enacted in India?",
+            qMr: "भारतात माहितीचा अधिकार (RTI) कायदा कोणत्या वर्षी लागू झाला?",
+            optionsEn: ["2002", "2005", "2007", "2010"],
+            optionsMr: ["२००२", "२००५", "२००७", "२०१०"],
+            answer: 1,
+            expEn: "The RTI Act, 2005 came into full force on 12 October 2005.",
+            expMr: "माहितीचा अधिकार कायदा २००५, १२ ऑक्टोबर २००५ रोजी पूर्णपणे लागू झाला."
+          },
+          {
+            id: "q6", exam: "groupbc", subject: "History", difficulty: "Easy",
+            qEn: "Who was the first Chief Minister of Maharashtra after its formation on 1 May 1960?",
+            qMr: "१ मे १९६० रोजी महाराष्ट्र राज्याच्या स्थापनेनंतर पहिले मुख्यमंत्री कोण होते?",
+            optionsEn: ["Vasantrao Naik", "Yashwantrao Chavan", "Marotrao Kannamwar", "Shankarrao Chavan"],
+            optionsMr: ["वसंतराव नाईक", "यशवंतराव चव्हाण", "मारोतराव कन्नमवार", "शंकरराव चव्हाण"],
+            answer: 1,
+            expEn: "Yashwantrao Chavan served as the first Chief Minister of Maharashtra (1960–1962).",
+            expMr: "यशवंतराव चव्हाण हे महाराष्ट्राचे पहिले मुख्यमंत्री (१९६०–१९६२) होते."
+          },
+          {
+            id: "q7", exam: "mpsc", subject: "History", difficulty: "Easy",
+            qEn: "Who founded the Satyashodhak Samaj in Pune in 1873?",
+            qMr: "१८७३ मध्ये पुण्यात सत्यशोधक समाजाची स्थापना कोणी केली?",
+            optionsEn: ["Gopal Ganesh Agarkar", "Mahatma Jyotirao Phule", "Mahadev Govind Ranade", "Rajarshi Shahu Maharaj"],
+            optionsMr: ["गोपाळ गणेश आगरकर", "महात्मा जोतीराव फुले", "महादेव गोविंद रानडे", "राजर्षी शाहू महाराज"],
+            answer: 1,
+            expEn: "Mahatma Jyotirao Phule founded Satyashodhak Samaj on 24 September 1873 to promote equality and social justice.",
+            expMr: "महात्मा जोतीराव फुले यांनी २४ सप्टेंबर १८७३ रोजी समता आणि सामाजिक न्यायासाठी सत्यशोधक समाजाची स्थापना केली."
+          },
+          {
+            id: "q8", exam: "police", subject: "History", difficulty: "Easy",
+            qEn: "Who opened the first school for girls in Pune in 1848 and is revered as India's first woman teacher?",
+            qMr: "१८४८ मध्ये पुण्यात मुलींची पहिली शाळा सुरू करून भारतातील पहिल्या महिला शिक्षिका कोण ठरल्या?",
+            optionsEn: ["Pandita Ramabai", "Savitribai Phule", "Tarabai Shinde", "Anandibai Joshi"],
+            optionsMr: ["पंडिता रमाबाई", "सावित्रीबाई फुले", "ताराबाई शिंदे", "आनंदीबाई जोशी"],
+            answer: 1,
+            expEn: "Savitribai Phule, alongside Mahatma Phule, started the first girls' school at Bhide Wada in Pune in 1848.",
+            expMr: "महात्मा फुले यांच्यासोबत सावित्रीबाई फुले यांनी १८४८ मध्ये पुण्यातील भिडे वाड्यात मुलींची पहिली शाळा सुरू केली."
+          },
+          {
+            id: "q9", exam: "groupbc", subject: "History", difficulty: "Easy",
+            qEn: "Who wrote the famous book 'Gita Rahasya' while imprisoned in Mandalay?",
+            qMr: "मंडालेच्या तुरुंगात असताना 'गीता रहस्य' हा प्रसिद्ध ग्रंथ कोणी लिहिला?",
+            optionsEn: ["Swami Vivekananda", "Lokmanya Bal Gangadhar Tilak", "Mahatma Gandhi", "Gopal Krishna Gokhale"],
+            optionsMr: ["स्वामी विवेकानंद", "लोकमान्य बाळ गंगाधर टिळक", "महात्मा गांधी", "गोपाळ कृष्ण गोखले"],
+            answer: 1,
+            expEn: "Lokmanya Tilak authored 'Gita Rahasya' in Marathi during his 6-year imprisonment in Mandalay (Burma).",
+            expMr: "लोकमान्य टिळकांनी मंडाले (म्यानमार) येथील ६ वर्षांच्या कारावासात 'गीता रहस्य' हा ग्रंथ लिहिला."
+          },
+          {
+            id: "q10", exam: "police", subject: "Geography", difficulty: "Easy",
+            qEn: "Which is the highest peak in Maharashtra?",
+            qMr: "महाराष्ट्रातील सर्वोच्च शिखर कोणते आहे?",
+            optionsEn: ["Salher", "Mahabaleshwar", "Kalsubai", "Harishchandragad"],
+            optionsMr: ["साल्हेर", "महाबळेश्वर", "कळसूबाई", "हरिश्चंद्रगड"],
+            answer: 2,
+            expEn: "Kalsubai (1,646 m) in Ahilyanagar district is the highest peak in Maharashtra.",
+            expMr: "अहिल्यानगर जिल्ह्यातील कळसूबाई (१,६४६ मीटर) हे महाराष्ट्रातील सर्वोच्च शिखर आहे."
+          },
+          {
+            id: "q11", exam: "groupbc", subject: "Geography", difficulty: "Easy",
+            qEn: "Which river is widely called 'Dakshin Ganga' (Ganga of the South)?",
+            qMr: "कोणत्या नदीला 'दक्षिण गंगा' (वृद्ध गंगा) म्हणून ओळखले जाते?",
+            optionsEn: ["Krishna", "Tapi", "Godavari", "Narmada"],
+            optionsMr: ["कृष्णा", "तापी", "गोदावरी", "नर्मदा"],
+            answer: 2,
+            expEn: "Originating at Trimbakeshwar (Nashik), the Godavari is peninsular India's longest river and is called Dakshin Ganga.",
+            expMr: "त्र्यंबकेश्वर (नाशिक) येथे उगम पावणारी गोदावरी ही दक्षिण भारतातील सर्वात लांब नदी असून तिला दक्षिण गंगा म्हणतात."
+          },
+          {
+            id: "q12", exam: "mpsc", subject: "Geography", difficulty: "Medium",
+            qEn: "Lonar Lake in Buldhana district of Maharashtra was formed due to:",
+            qMr: "बुलढाणा जिल्ह्यातील लोणार सरोवर कशामुळे तयार झाले आहे?",
+            optionsEn: ["Glacial erosion", "Meteorite impact", "River meandering", "Sand dune barrier"],
+            optionsMr: ["हिमनदीची झीज", "उल्कापात", "नदीचे वळण", "वाळूचे बांध"],
+            answer: 1,
+            expEn: "Lonar Crater Lake is a saline, alkaline lake formed by a hyper-velocity meteorite impact on the Deccan basalt plateau.",
+            expMr: "लोणार सरोवर हे दख्खनच्या बेसॉल्ट पठारावर उल्कापातामुळे तयार झालेले खाऱ्या पाण्याचे सरोवर आहे."
+          },
+          {
+            id: "q13", exam: "groupbc", subject: "Geography", difficulty: "Easy",
+            qEn: "How many administrative divisions (Prashaskiya Vibhag) does Maharashtra currently have?",
+            qMr: "महाराष्ट्रात सध्या एकूण किती प्रशासकीय विभाग आहेत?",
+            optionsEn: ["4", "5", "6", "7"],
+            optionsMr: ["४", "५", "६", "७"],
+            answer: 2,
+            expEn: "Maharashtra has 6 administrative divisions: Konkan, Pune, Nashik, Chhatrapati Sambhajinagar, Amravati, and Nagpur.",
+            expMr: "महाराष्ट्रात ६ प्रशासकीय विभाग आहेत: कोकण, पुणे, नाशिक, छत्रपती संभाजीनगर, अमरावती आणि नागपूर."
+          },
+          {
+            id: "q14", exam: "mpsc", subject: "Economics", difficulty: "Easy",
+            qEn: "When was the Reserve Bank of India (RBI) established?",
+            qMr: "भारतीय रिझर्व्ह बँकेची (RBI) स्थापना केव्हा झाली?",
+            optionsEn: ["1 April 1935", "1 January 1949", "15 August 1947", "1 April 1950"],
+            optionsMr: ["१ एप्रिल १९३५", "१ जानेवारी १९४९", "१५ ऑगस्ट १९४७", "१ एप्रिल १९५०"],
+            answer: 0,
+            expEn: "RBI was established on 1 April 1935 under the RBI Act, 1934, and was nationalised on 1 January 1949.",
+            expMr: "RBI ची स्थापना १ एप्रिल १९३५ रोजी झाली आणि तिचे राष्ट्रीयीकरण १ जानेवारी १९४९ रोजी झाले."
+          },
+          {
+            id: "q15", exam: "groupbc", subject: "Science", difficulty: "Easy",
+            qEn: "Scurvy is caused by the deficiency of which vitamin?",
+            qMr: "स्कर्व्ही (Scurvy) हा रोग कोणत्या जीवनसत्त्वाच्या अभावामुळे होतो?",
+            optionsEn: ["Vitamin A", "Vitamin B1", "Vitamin C", "Vitamin D"],
+            optionsMr: ["जीवनसत्त्व अ", "जीवनसत्त्व ब१", "जीवनसत्त्व क", "जीवनसत्त्व ड"],
+            answer: 2,
+            expEn: "Vitamin C (ascorbic acid) deficiency causes scurvy (bleeding gums, weakness).",
+            expMr: "जीवनसत्त्व क (ॲस्कॉर्बिक आम्ल) च्या कमतरतेमुळे स्कर्व्ही हा रोग होतो."
+          },
+          {
+            id: "q16", exam: "police", subject: "Science", difficulty: "Easy",
+            qEn: "What is the SI unit of Electric Current?",
+            qMr: "विद्युतधारेचे (Electric Current) एस.आय. (SI) एकक कोणते आहे?",
+            optionsEn: ["Volt", "Ohm", "Ampere", "Watt"],
+            optionsMr: ["व्होल्ट", "ओहम", "अँपिअर", "वॅट"],
+            answer: 2,
+            expEn: "Ampere (A) measures electric current; Volt measures potential difference, Ohm measures resistance, Watt measures power.",
+            expMr: "अँपिअर हे विद्युतधारेचे एकक आहे; व्होल्ट (विभवांतर), ओहम (रोध) आणि वॅट (शक्ती) यांची एकके आहेत."
+          },
+          {
+            id: "q17", exam: "police", subject: "Maths", difficulty: "Easy",
+            qEn: "A 150 m long train passes an electric pole in 15 seconds. What is its speed in km/h?",
+            qMr: "१५० मीटर लांबीची आगगाडी एका विजेच्या खांबाला १५ सेकंदात ओलांडते, तर तिचा ताशी वेग किती किमी/तास असेल?",
+            optionsEn: ["30 km/h", "36 km/h", "45 km/h", "54 km/h"],
+            optionsMr: ["३० किमी/तास", "३६ किमी/तास", "४५ किमी/तास", "५४ किमी/तास"],
+            answer: 1,
+            expEn: "Speed = 150 ÷ 15 = 10 m/s. Convert to km/h: 10 × (18/5) = 36 km/h.",
+            expMr: "वेग = १५० ÷ १५ = १० मी/से. किमी/तास मध्ये: १० × (१८/५) = ३६ किमी/तास."
+          },
+          {
+            id: "q18", exam: "groupbc", subject: "Maths", difficulty: "Easy",
+            qEn: "Find the Simple Interest on ₹4,000 at 5% per annum for 3 years.",
+            qMr: "₹४,००० मुदलाचे द.सा.द.शे. ५% दराने ३ वर्षांचे सरळव्याज किती होईल?",
+            optionsEn: ["₹500", "₹600", "₹650", "₹750"],
+            optionsMr: ["₹५००", "₹६००", "₹६५०", "₹७५०"],
+            answer: 1,
+            expEn: "SI = (P × R × T) / 100 = (4000 × 5 × 3) / 100 = ₹600.",
+            expMr: "सरळव्याज = (मुदल × दर × काळ) / १०० = (४००० × ५ × ३) / १०० = ₹६००."
+          },
+          {
+            id: "q19", exam: "police", subject: "Maths", difficulty: "Easy",
+            qEn: "An item bought for ₹500 is sold for ₹600. What is the profit percentage?",
+            qMr: "₹५०० ला खरेदी केलेली वस्तू ₹६०० ला विकली, तर शेकडा नफा किती?",
+            optionsEn: ["10%", "16.66%", "20%", "25%"],
+            optionsMr: ["१०%", "१६.६६%", "२०%", "२५%"],
+            answer: 2,
+            expEn: "Profit = 600 - 500 = ₹100. Profit % = (100 / 500) × 100 = 20%.",
+            expMr: "नफा = ६०० - ५०० = ₹१००. शेकडा नफा = (१०० / ५००) × १०० = २०%."
+          },
+          {
+            id: "q20", exam: "groupbc", subject: "Reasoning", difficulty: "Easy",
+            qEn: "Find the next number in the series: 2, 6, 12, 20, 30, ?",
+            qMr: "पुढील संख्यामालिकेतील प्रश्नचिन्हाच्या जागी कोणती संख्या येईल? २, ६, १२, २०, ३०, ?",
+            optionsEn: ["38", "40", "42", "44"],
+            optionsMr: ["३८", "४०", "४२", "४४"],
+            answer: 2,
+            expEn: "Differences increase by 2 each step: +4, +6, +8, +10, +12. So 30 + 12 = 42.",
+            expMr: "क्रमाने फरक +४, +६, +८, +१० असा वाढत जातो. म्हणून ३० + १२ = ४२."
+          },
+          {
+            id: "q21", exam: "police", subject: "Reasoning", difficulty: "Easy",
+            qEn: "If CAT = 24 (C=3, A=1, T=20), then DOG = ?",
+            qMr: "जर CAT = २४ (C=३, A=१, T=२०) असे लिहिले जाते, तर DOG = किती?",
+            optionsEn: ["24", "26", "28", "30"],
+            optionsMr: ["२४", "२६", "२८", "३०"],
+            answer: 1,
+            expEn: "D=4, O=15, G=7. Sum = 4 + 15 + 7 = 26.",
+            expMr: "D=४, O=१५, G=७. बेरीज = ४ + १५ + ७ = २६."
+          },
+          {
+            id: "q22", exam: "police", subject: "Marathi Grammar", difficulty: "Medium",
+            qEn: "Identify the Prayog (voice): 'रामाने रावणाला मारले.'",
+            qMr: "'रामाने रावणाला मारले.' या वाक्यातील प्रयोग ओळखा.",
+            optionsEn: ["कर्तरी प्रयोग", "कर्मणी प्रयोग", "भावे प्रयोग", "मिश्र प्रयोग"],
+            optionsMr: ["कर्तरी प्रयोग", "कर्मणी प्रयोग", "भावे प्रयोग", "मिश्र प्रयोग"],
+            answer: 2,
+            expEn: "Both subject ('रामाने') and object ('रावणाला') take vibhakti pratyay, and the verb 'मारले' stays third-person singular neuter — this is भावे प्रयोग (सकर्मक भावे).",
+            expMr: "कर्ता (रामाने) आणि कर्म (रावणाला) दोन्ही सप्रत्ययी असून क्रियापद (मारले) तृतीयपुरुषी नपुंसकलिंगी एकवचनी आहे — म्हणून हा सकर्मक भावे प्रयोग आहे."
+          },
+          {
+            id: "q23", exam: "police", subject: "Marathi Grammar", difficulty: "Easy",
+            qEn: "Which of the following is NOT a synonym for 'कमळ' (Lotus)?",
+            qMr: "'कमळ' या शब्दाचा समानार्थी शब्द खालीलपैकी कोणता नाही?",
+            optionsEn: ["पंकज", "राजीव", "अंबुज", "जलद"],
+            optionsMr: ["पंकज", "राजीव", "अंबुज", "जलद"],
+            answer: 3,
+            expEn: "'जलद' means cloud (ढग), whereas पंकज, राजीव, अंबुज, and जलज all mean lotus (कमळ).",
+            expMr: "'जलद' म्हणजे ढग. पंकज, राजीव, अंबुज आणि जलज हे सर्व कमळ या शब्दाचे समानार्थी शब्द आहेत."
+          },
+          {
+            id: "q24", exam: "police", subject: "Marathi Grammar", difficulty: "Easy",
+            qEn: "Identify the tense (काळ): 'मी दररोज अभ्यास करतो.'",
+            qMr: "'मी दररोज अभ्यास करतो.' या वाक्यातील काळ ओळखा.",
+            optionsEn: ["साधा वर्तमानकाळ", "चालू वर्तमानकाळ", "पूर्ण वर्तमानकाळ", "रीती भूतकाळ"],
+            optionsMr: ["साधा वर्तमानकाळ", "चालू वर्तमानकाळ", "पूर्ण वर्तमानकाळ", "रीती भूतकाळ"],
+            answer: 0,
+            expEn: "'करतो' shows a simple/habitual present action — साधा वर्तमानकाळ.",
+            expMr: "'करतो' हे क्रियापद साधा वर्तमानकाळ दर्शवते."
+          },
+          {
+            id: "q25", exam: "police", subject: "Marathi Grammar", difficulty: "Medium",
+            qEn: "Identify the Samas (compound): 'आजीवन' (जीवनापर्यंत).",
+            qMr: "'आजीवन' (जीवनापर्यंत) या शब्दाचा समास ओळखा.",
+            optionsEn: ["अव्ययीभाव समास", "तत्पुरुष समास", "द्वंद्व समास", "बहुव्रीही समास"],
+            optionsMr: ["अव्ययीभाव समास", "तत्पुरुष समास", "द्वंद्व समास", "बहुव्रीही समास"],
+            answer: 0,
+            expEn: "Since the prefix 'आ' (first word) is prominent and forms an indeclinable adverbial word, 'आजीवन' is अव्ययीभाव समास.",
+            expMr: "पहिले पद 'आ' हे अव्यय असून ते प्रधान असल्याने 'आजीवन' हा अव्ययीभाव समास आहे."
+          },
+          {
+            id: "q26", exam: "police", subject: "GK", difficulty: "Easy",
+            qEn: "Where is the headquarters of the Maharashtra Police force located?",
+            qMr: "महाराष्ट्र पोलीस दलाचे मुख्यालय कोठे आहे?",
+            optionsEn: ["Pune", "Nagpur", "Mumbai", "Nashik"],
+            optionsMr: ["पुणे", "नागपूर", "मुंबई", "नाशिक"],
+            answer: 2,
+            expEn: "The Maharashtra Police headquarters (DGP Office) is located in Colaba, Mumbai.",
+            expMr: "महाराष्ट्र पोलीस दलाचे मुख्यालय (पोलीस महासंचालक कार्यालय) कुलाबा, मुंबई येथे आहे."
+          }
+        ],
+        tests: [
+          {
+            id: "t_police_free", exam: "police", isPro: false, published: true,
+            titleEn: "Police Bharti Rapid Mock Test 1",
+            titleMr: "पोलीस भरती जलद सराव चाचणी १",
+            descEn: "Marathi grammar, maths, reasoning & Maharashtra GK. No negative marking.",
+            descMr: "मराठी व्याकरण, अंकगणित, बुद्धिमत्ता आणि महाराष्ट्र सामान्य ज्ञान. निगेटिव्ह मार्किंग नाही.",
+            durationMin: 15, marksCorrect: 1, marksWrong: 0,
+            questionIds: ["q5","q8","q10","q16","q17","q19","q21","q22","q23","q24","q25","q26"]
+          },
+          {
+            id: "t_groupbc_free", exam: "groupbc", isPro: false, published: true,
+            titleEn: "MPSC Group B & C Prelims Mini-Mock",
+            titleMr: "एमपीएससी गट ब व क पूर्व मिनी-मॉक",
+            descEn: "Official 1/4 negative marking (-0.25) across Polity, History, Geography, Maths & Science.",
+            descMr: "अधिकृत १/४ निगेटिव्ह मार्किंग (-०.२५) राज्यशास्त्र, इतिहास, भूगोल, गणित आणि विज्ञानासह.",
+            durationMin: 12, marksCorrect: 1, marksWrong: 0.25,
+            questionIds: ["q3","q6","q9","q11","q13","q15","q18","q20"]
+          },
+          {
+            id: "t_mpsc_pro", exam: "mpsc", isPro: true, published: true,
+            titleEn: "MPSC Rajyaseva GS Power Test",
+            titleMr: "एमपीएससी राज्यसेवा GS पॉवर टेस्ट",
+            descEn: "2 marks per question with 1/4 negative marking (-0.50). High-yield Constitution, History & Economy.",
+            descMr: "प्रत्येक प्रश्नाला २ गुण, १/४ निगेटिव्ह मार्किंग (-०.५०). राज्यघटना, इतिहास आणि अर्थशास्त्र.",
+            durationMin: 15, marksCorrect: 2, marksWrong: 0.5,
+            questionIds: ["q1","q2","q3","q4","q7","q12","q14","q15"]
+          },
+          {
+            id: "t_marathi_free", exam: "police", isPro: false, published: true,
+            titleEn: "Marathi Grammar Drill (व्याकरण सराव)",
+            titleMr: "मराठी व्याकरण विशेष सराव चाचणी",
+            descEn: "Sharpen Prayog, Samas, Kaal & Vocabulary — essential for Police Bharti & MPSC Mains.",
+            descMr: "प्रयोग, समास, काळ आणि शब्दसंग्रह यावरील अचूक सराव चाचणी.",
+            durationMin: 8, marksCorrect: 1, marksWrong: 0,
+            questionIds: ["q22","q23","q24","q25"]
+          }
+        ],
+        notes: [
+          {
+            id: "n1", exam: "mpsc", subject: "Polity", isPro: false, published: true,
+            titleEn: "Must-Know Articles of Indian Constitution",
+            titleMr: "भारतीय राज्यघटनेतील महत्त्वाची कलमे",
+            pdfUrl: "",
+            contentEn: "QUICK REVISION SHEET\n• Art. 14: Equality before law\n• Art. 17: Abolition of untouchability\n• Art. 19: Six fundamental freedoms\n• Art. 21: Protection of life and personal liberty\n• Art. 21A: Free & compulsory education (6–14 yrs, 86th Amendment)\n• Art. 32: Right to Constitutional Remedies (Heart & Soul)\n• Art. 44: Uniform Civil Code (DPSP)\n• Art. 51A: Fundamental Duties (42nd Amendment, 1976)\n• Art. 61: Impeachment of President\n• Art. 352 / 356 / 360: National, State, Financial Emergency.",
+            contentMr: "जलद उजळणी तक्ता\n• कलम १४: कायद्यासमोर समानता\n• कलम १७: अस्पृश्यता निवारण\n• कलम १९: सहा मूलभूत स्वातंत्र्ये\n• कलम २१: जीवित व व्यक्तिगत स्वातंत्र्य\n• कलम २१A: मोफत व सक्तीचे शिक्षण (६ ते १४ वर्षे, ८६ वी दुरुस्ती)\n• कलम ३२: घटनात्मक उपाययोजनांचा अधिकार (हृदय व आत्मा)\n• कलम ४४: समान नागरी कायदा\n• कलम ५१A: मूलभूत कर्तव्ये (४२ वी घटनादुरुस्ती, १९७६)\n• कलम ६१: राष्ट्रपतींवरील महाभियोग\n• कलम ३५२ / ३५६ / ३६०: राष्ट्रीय, राज्य आणि आर्थिक आणीबाणी."
+          },
+          {
+            id: "n2", exam: "police", subject: "Maharashtra GK", isPro: false, published: true,
+            titleEn: "Maharashtra Administrative Divisions & Peaks",
+            titleMr: "महाराष्ट्राचे ६ प्रशासकीय विभाग व प्रमुख शिखरे",
+            pdfUrl: "",
+            contentEn: "6 ADMINISTRATIVE DIVISIONS (36 Districts):\n1. Konkan (7)  2. Pune (5)  3. Nashik (5)\n4. Chhatrapati Sambhajinagar (8)  5. Amravati (5)  6. Nagpur (6)\n\nTOP 5 PEAKS IN MAHARASHTRA:\n• Kalsubai — 1,646 m (Ahilyanagar)\n• Salher — 1,567 m (Nashik)\n• Mahabaleshwar — 1,438 m (Satara)\n• Harishchandragad — 1,424 m (Ahilyanagar)\n• Saptashrungi — 1,416 m (Nashik)\n\nEXAM PATTERN REMINDER:\nPolice Bharti written paper: 100 Qs | 100 Marks | 90 Min | No Negative Marking | Minimum 40% to qualify.",
+            contentMr: "६ प्रशासकीय विभाग (३६ जिल्हे):\n१. कोकण (७)  २. पुणे (५)  ३. नाशिक (५)\n४. छत्रपती संभाजीनगर (८)  ५. अमरावती (५)  ६. नागपूर (६)\n\nप्रमुख ५ शिखरे:\n• कळसूबाई — १,६४६ मी (अहिल्यानगर)\n• साल्हेर — १,५६७ मी (नाशिक)\n• महाबळेश्वर — १,४३८ मी (सातारा)\n• हरिश्चंद्रगड — १,४२४ मी (अहिल्यानगर)\n• सप्तशृंगी — १,४१६ मी (नाशिक)\n\nपरीक्षा स्वरूप:\nपोलीस भरती लेखी परीक्षा: १०० प्रश्न | १०० गुण | ९० मिनिटे | निगेटिव्ह मार्किंग नाही | किमान ४०% पात्रता."
+          },
+          {
+            id: "n3", exam: "groupbc", subject: "Maths", isPro: true, published: true,
+            titleEn: "Fast Arithmetic Formulas (Shortcuts)",
+            titleMr: "अंकगणित जलद सूत्रे (शॉर्टकट्स)",
+            pdfUrl: "",
+            contentEn: "SPEED & TRAIN:\n• km/h → m/s: multiply by 5/18\n• m/s → km/h: multiply by 18/5\n\nPERCENTAGE & PROFIT/LOSS:\n• Profit % = (Profit ÷ Cost Price) × 100\n• Loss % = (Loss ÷ Cost Price) × 100\n• Successive % change: A + B + (AB ÷ 100)\n\nSIMPLE INTEREST:\n• SI = (P × R × T) ÷ 100\n• Amount = P + SI\n\nNEGATIVE MARKING TIP (MPSC):\nWith 1/4 negative marking, eliminating 2 options gives positive expected value (+0.375 on a 1-mark Q). Leave completely blind guesses blank.",
+            contentMr: "वेग व आगगाडी:\n• किमी/तास → मी/से: ५/१८ ने गुणा\n• मी/से → किमी/तास: १८/५ ने गुणा\n\nशेकडेवारी व नफा-तोटा:\n• शेकडा नफा = (नफा ÷ खरेदी किंमत) × १००\n• शेकडा तोटा = (तोटा ÷ खरेदी किंमत) × १००\n• सलग शेकडा बदल: A + B + (AB ÷ १००)\n\nसरळव्याज:\n• सरळव्याज = (मुदल × दर × काळ) ÷ १००\n\nनिगेटिव्ह मार्किंग टिप:\n१/४ निगेटिव्ह मार्किंगमध्ये जर २ पर्याय खात्रीने बाद करता आले तर अंदाज घेणे फायदेशीर ठरते; पूर्णपणे अज्ञात प्रश्न सोडून द्यावा."
+          }
+        ],
+        currentAffairs: [
+          {
+            id: "ca1", date: "Dec 2026", exam: "mpsc",
+            titleEn: "MPSC Combined Prelims Prep Focus",
+            titleMr: "एमपीएससी संयुक्त पूर्व परीक्षा सराव सूचना",
+            bodyEn: "Focus on PYQs from Maharashtra History, Polity Amendments (42nd, 44th, 61st, 73rd, 74th, 86th), and Economics basics.",
+            bodyMr: "महाराष्ट्र इतिहास, महत्त्वाच्या घटनादुरुस्त्या (४२, ४४, ६१, ७३, ७४, ८६) आणि मूलभूत अर्थशास्त्राचे मागील प्रश्न अवश्य सोडवा."
+          },
+          {
+            id: "ca2", date: "Dec 2026", exam: "police",
+            titleEn: "Police Bharti Merit Calculation Formula",
+            titleMr: "पोलीस भरती अंतिम गुणवत्ता यादी सूत्र",
+            bodyEn: "Final merit for Police Constable (Shipai) = 50 Marks PET + 100 Marks Written Exam (Total 150 Marks). Minimum 50% in PET & 40% in Written required.",
+            bodyMr: "पोलीस शिपाई अंतिम मेरिट = ५० गुण मैदानी चाचणी + १०० गुण लेखी परीक्षा (एकूण १५० गुण). मैदानीत किमान ५०% व लेखीत ४०% आवश्यक."
+          }
+        ],
+        customModules: [
+          {
+            id: "cm1", type: "tip", enabled: true, order: 1,
+            badgeEn: "STUDY TIP", badgeMr: "अभ्यास टिप",
+            titleEn: "Daily 20-Minute Mistakes Revision",
+            titleMr: "रोज २० मिनिटे चुकांची उजळणी",
+            descEn: "Every wrong MCQ from your mock tests is automatically saved in the Revise tab so you never repeat the same mistake.",
+            descMr: "तुमच्या टेस्टमधील प्रत्येक चुकीचा प्रश्न आपोआप 'उजळणी' विभागात सेव्ह होतो, त्यामुळे तीच चूक पुन्हा होत नाही.",
+            ctaEn: "Open Revise", ctaMr: "उजळणी उघडा",
+            url: "#revise"
+          }
+        ],
+        plans: [
+          {
+            id: "p_monthly", nameEn: "Monthly Starter Pass", nameMr: "मासिक स्टार्टर पास",
+            price: 99, mrp: 199, durationDays: 30, popular: false, active: true,
+            featuresEn: ["Unlock all Pass Pro Mock Tests", "Ad-free clean experience", "All Maths & GS Short Notes"],
+            featuresMr: ["सर्व पास प्रो मॉक टेस्ट अनलॉक", "जाहिरातमुक्त स्वच्छ अनुभव", "सर्व गणित व GS शॉर्ट नोट्स"]
+          },
+          {
+            id: "p_annual", nameEn: "Pass Pro Annual (Best Value)", nameMr: "पास प्रो वार्षिक (सर्वोत्तम)",
+            price: 299, mrp: 799, durationDays: 365, popular: true, active: true,
+            featuresEn: ["365 Days full MPSC + Group B/C + Police Bharti", "Zero Ads + All Future Mock Tests", "Priority Doubt & PDF Updates", "Bilingual Explanations"],
+            featuresMr: ["३६५ दिवस पूर्ण एमपीएससी + गट ब/क + पोलीस भरती", "जाहिरातमुक्त + सर्व नवीन टेस्ट", "प्राधान्य नोट्स व PDF अपडेट्स", "द्विभाषिक स्पष्टीकरणे"]
+          }
+        ],
+        coupons: [
+          { code: "INSIMPLE20", type: "percent", value: 20, active: true, desc: "20% Launch Discount" },
+          { code: "POLICE50", type: "flat", value: 50, active: true, desc: "₹50 Off for Aspirants" }
+        ],
+        unlockCodes: []
+      };
+    }
+
+    function defaultStudentState() {
+      return {
+        deviceId: "dev_" + Math.random().toString(36).slice(2, 10) + Date.now().toString(36),
+        name: "Aspirant",
+        lang: "en",
+        theme: "light",
+        targetExam: "all",
+        bookmarksQ: [],
+        bookmarksN: [],
+        mistakes: [],
+        attempts: [],
+        pro: { active: false, planId: null, expiresAt: 0 },
+        lastLookupKey: "",
+        lastUtr: "",
+        bannerDismissed: ""
+      };
+    }
+
+    function defaultLeaderboardSeed() {
+      return [
+        { id: "lb1", name: "Pratiksha Deshmukh", exam: "mpsc", score: 15.5, total: 16, date: "Dec 2026" },
+        { id: "lb2", name: "Sanket Patil", exam: "police", score: 11, total: 12, date: "Dec 2026" },
+        { id: "lb3", name: "Snehal Kulkarni", exam: "groupbc", score: 7.5, total: 8, date: "Dec 2026" },
+        { id: "lb4", name: "Rohan Jadhav", exam: "police", score: 10, total: 12, date: "Dec 2026" }
+      ];
+    }
+
+    /* ===== UTILITIES ===== */
+    function safeParse(str, fallback) {
+      try {
+        var v = JSON.parse(str);
+        return v === null || v === undefined ? fallback : v;
+      } catch (e) { return fallback; }
+    }
+    function loadLS(key, fallback) {
+      try {
+        var raw = localStorage.getItem(key);
+        return raw ? safeParse(raw, fallback) : fallback;
+      } catch (e) { return fallback; }
+    }
+    function saveLS(key, val) {
+      try { localStorage.setItem(key, JSON.stringify(val)); } catch (e) {}
+    }
+    function esc(s) {
+      return String(s === null || s === undefined ? "" : s)
+        .replace(/&/g, "&amp;")
+        .replace(/</g, "&lt;")
+        .replace(/>/g, "&gt;")
+        .replace(/"/g, "&quot;")
+        .replace(/'/g, "&#39;");
+    }
+    function safeUrl(u) {
+      var s = String(u || "").trim();
+      if (!s) return "";
+      if (s[0] === "#") return s;
+      if (/^(https?:|mailto:|tel:)/i.test(s)) return s;
+      return "";
+    }
+    function hasValidFirebaseConfig(cfg) {
+      if (!cfg || !cfg.apiKey || !cfg.projectId) return false;
+      if (String(cfg.apiKey).indexOf("PASTE_") === 0) return false;
+      if (String(cfg.projectId).indexOf("PASTE_") === 0) return false;
+      return true;
+    }
+    function fmtTime(sec) {
+      var s = Math.max(0, Math.floor(sec));
+      var m = Math.floor(s / 60);
+      var r = s % 60;
+      return (m < 10 ? "0" : "") + m + ":" + (r < 10 ? "0" : "") + r;
+    }
+    function examLabel(code) {
+      if (code === "mpsc") return "MPSC Rajyaseva";
+      if (code === "groupbc") return "Group B & C";
+      if (code === "police") return "Police Bharti";
+      return "All Exams";
+    }
+    function toast(msg, kind) {
+      var wrap = document.getElementById("toastWrap");
+      if (!wrap) return;
+      var el = document.createElement("div");
+      el.className = "toast" + (kind ? " " + kind : "");
+      el.textContent = msg;
+      wrap.appendChild(el);
+      setTimeout(function () {
+        if (el.parentNode) el.parentNode.removeChild(el);
+      }, 2800);
+    }
+
+    /* ===== I18N STRINGS ===== */
+    var I18N = {
+      en: {
+        navHome: "Home", navTests: "Tests", navNotes: "Notes", navRevise: "Revise", navPro: "Pass Pro",
+        heroBadge: "Maharashtra Exam Prep 2026",
+        heroTitle: "Crack MPSC, Group B & C and Police Bharti with Confidence",
+        heroSub: "Bilingual Marathi & English mock tests, official negative marking, instant explanations, and automatic mistakes revision.",
+        startFree: "Start Free Mock",
+        viewNotes: "Study Notes",
+        attempts: "Attempts", avgAcc: "Avg Accuracy", mistakes: "Mistakes", saved: "Bookmarks",
+        featuredTests: "Featured Mock Tests", seeAll: "See All",
+        currentAffairs: "Exam Updates & Highlights",
+        start: "Start Test", unlock: "Unlock Pro", readNote: "Read Note",
+        noTests: "No tests match your filter yet.",
+        noNotes: "No study notes match your filter yet.",
+        searchTests: "Search mock tests...", searchNotes: "Search notes & topics...",
+        allExams: "All", proTitle: "Unlock Full Pass Pro",
+        proSub: "Get unlimited access to every mock test, PDF note, and an ad-free exam interface.",
+        applyCoupon: "Apply", checkout: "Proceed to Pay",
+        alreadyHaveCode: "Already have an unlock code?", redeem: "Redeem",
+        free: "FREE", pro: "PRO"
+      },
+      mr: {
+        navHome: "मुख्यपृष्ठ", navTests: "चाचण्या", navNotes: "नोट्स", navRevise: "उजळणी", navPro: "पास प्रो",
+        heroBadge: "महाराष्ट्र परीक्षा तयारी २०२६",
+        heroTitle: "एमपीएससी, गट ब व क आणि पोलीस भरतीमध्ये यशस्वी व्हा",
+        heroSub: "द्विभाषिक (मराठी व इंग्रजी) मॉक टेस्ट, अधिकृत निगेटिव्ह मार्किंग, त्वरित स्पष्टीकरण आणि चुकांची आपोआप उजळणी.",
+        startFree: "मोफत टेस्ट सुरू करा",
+        viewNotes: "अभ्यास नोट्स",
+        attempts: "सोडवलेल्या", avgAcc: "अचूकता", mistakes: "चुका", saved: "बुकमार्क",
+        featuredTests: "प्रमुख मॉक टेस्ट", seeAll: "सर्व पहा",
+        currentAffairs: "परीक्षा अपडेट्स व ठळक मुद्दे",
+        start: "टेस्ट सुरू करा", unlock: "प्रो अनलॉक", readNote: "नोट्स वाचा",
+        noTests: "या फिल्टरसाठी कोणतीही टेस्ट आढळली नाही.",
+        noNotes: "या फिल्टरसाठी कोणत्याही नोट्स आढळल्या नाहीत.",
+        searchTests: "टेस्ट शोधा...", searchNotes: "नोट्स व विषय शोधा...",
+        allExams: "सर्व", proTitle: "संपूर्ण पास प्रो अनलॉक करा",
+        proSub: "सर्व मॉक टेस्ट, PDF नोट्स आणि जाहिरातमुक्त अभ्यास अनुभव मिळवा.",
+        applyCoupon: "लागू करा", checkout: "पेमेंट पुढे जा",
+        alreadyHaveCode: "अनलॉक कोड आधीच आहे का?", redeem: "वापरा",
+        free: "मोफत", pro: "प्रो"
+      }
+    };
+
+    function t(key) {
+      var l = state.lang === "mr" ? "mr" : "en";
+      return (I18N[l] && I18N[l][key]) || I18N.en[key] || key;
+    }
+    function pick(obj, enKey, mrKey) {
+      if (!obj) return "";
+      if (state.lang === "mr" && obj[mrKey]) return obj[mrKey];
+      return obj[enKey] || obj[mrKey] || "";
+    }
+
+    /* ===== APP STATE ===== */
+    var catalog = loadLS(KEY_CATALOG, null);
+    if (!catalog || !catalog.questions || !catalog.tests) {
+      catalog = buildDefaultCatalog();
+      saveLS(KEY_CATALOG, catalog);
+    }
+
+    var state = loadLS(KEY_STUDENT, null);
+    if (!state || !state.deviceId) {
+      state = defaultStudentState();
+      saveLS(KEY_STUDENT, state);
+    }
+    if (!Array.isArray(state.bookmarksQ)) state.bookmarksQ = [];
+    if (!Array.isArray(state.bookmarksN)) state.bookmarksN = [];
+    if (!Array.isArray(state.mistakes)) state.mistakes = [];
+    if (!Array.isArray(state.attempts)) state.attempts = [];
+    if (!state.pro) state.pro = { active: false, planId: null, expiresAt: 0 };
+
+    // Auto-expire Pro pass
+    if (state.pro.active && state.pro.expiresAt && Date.now() > state.pro.expiresAt) {
+      state.pro.active = false;
+      saveLS(KEY_STUDENT, state);
+    }
+
+    var ui = {
+      tab: "home",
+      testFilter: "all",
+      testSearch: "",
+      noteFilter: "all",
+      noteSearch: "",
+      reviseTab: "mistakes",
+      selectedPlanId: null,
+      couponCode: "",
+      appliedCoupon: null,
+      syncMode: "local",
+      syncLabel: "Local"
+    };
+
+    var examSession = null; // active CBT exam
+    var timerHandle = null;
+    var fb = { ready: false, db: null, fns: null, unsubCatalog: null, initPromise: null };
+
+    /* ===== TEST BANKS (test_banks/{testId}) CACHE ===== */
+    // Questions fetched from test_banks are cached so mistakes, bookmarks and
+    // offline re-attempts keep working even though they are not in catalog.questions.
+    var testBanks = loadLS(KEY_TEST_BANKS, {});
+    if (!testBanks || typeof testBanks !== "object" || Array.isArray(testBanks)) testBanks = {};
+    var bankQIndex = {};
+    function rebuildBankIndex() {
+      bankQIndex = {};
+      Object.keys(testBanks).forEach(function (tid) {
+        var entry = testBanks[tid];
+        (entry && Array.isArray(entry.questions) ? entry.questions : []).forEach(function (q) {
+          if (q && q.id && !bankQIndex[q.id]) bankQIndex[q.id] = q;
+        });
+      });
+    }
+    rebuildBankIndex();
+    function persistTestBanks() {
+      var ids = Object.keys(testBanks).sort(function (a, b) {
+        return ((testBanks[b] && testBanks[b].fetchedAt) || 0) - ((testBanks[a] && testBanks[a].fetchedAt) || 0);
+      });
+      // Best effort: if storage is full, keep only the most recently opened banks.
+      while (ids.length) {
+        var subset = {};
+        ids.forEach(function (id) { subset[id] = testBanks[id]; });
+        try { localStorage.setItem(KEY_TEST_BANKS, JSON.stringify(subset)); return; } catch (e) { ids.pop(); }
+      }
+      try { localStorage.removeItem(KEY_TEST_BANKS); } catch (e) {}
+    }
+    var loadingTestId = null;
+
+    var bc = null;
+    try {
+      if (typeof BroadcastChannel !== "undefined") {
+        bc = new BroadcastChannel(CHANNEL_NAME);
+        bc.onmessage = function (ev) {
+          var msg = ev.data || {};
+          if (msg.type === "CATALOG_UPDATED") {
+            var latest = loadLS(KEY_CATALOG, null);
+            if (latest && latest.questions && latest.tests) {
+              catalog = latest;
+              applyBranding();
+              render();
+              toast("Content updated live!");
+            }
+          } else if (msg.type === "PAYMENT_UPDATED" && msg.lookupKey && msg.lookupKey === state.lastLookupKey) {
+            if (msg.status === "approved") {
+              activatePro(msg.planId, msg.expiresAt);
+              toast("Pass Pro activated!", "success");
+              render();
+            }
+          }
+        };
+      }
+    } catch (e) {}
+
+    window.addEventListener("storage", function (ev) {
+      if (ev.key === KEY_CATALOG && ev.newValue) {
+        var latest = safeParse(ev.newValue, null);
+        if (latest && latest.questions && latest.tests) {
+          catalog = latest;
+          applyBranding();
+          render();
+        }
+      }
+    });
+
+    function isProActive() {
+      if (!catalog.featureFlags || catalog.featureFlags.passProLock === false) return true;
+      return Boolean(state.pro && state.pro.active && (!state.pro.expiresAt || state.pro.expiresAt > Date.now()));
+    }
+
+    function activatePro(planId, expiresAt) {
+      var plan = (catalog.plans || []).find(function (p) { return p.id === planId; });
+      var days = plan ? (Number(plan.durationDays) || 30) : 30;
+      state.pro = {
+        active: true,
+        planId: planId || "manual",
+        expiresAt: expiresAt || (Date.now() + days * 86400000)
+      };
+      saveLS(KEY_STUDENT, state);
+    }
+
+    function applyBranding() {
+      var b = catalog.branding || {};
+      var color = /^#[0-9a-f]{3,6}$/i.test(b.primaryColor || "") ? b.primaryColor : "#1e40af";
+      document.documentElement.style.setProperty("--primary", color);
+      var appName = b.appName || "Insimple Education";
+      document.title = appName + " — MPSC & Police Bharti";
+      var nameEl = document.getElementById("brandName");
+      var tagEl = document.getElementById("brandTagline");
+      if (nameEl) nameEl.textContent = appName;
+      if (tagEl) tagEl.textContent = pick(b, "taglineEn", "taglineMr") || "MPSC • Group B & C • Police Bharti";
+      var fc = document.getElementById("footerCopy");
+      if (fc) fc.textContent = "© 2026 " + appName + ". Exam preparation for Maharashtra aspirants.";
+
+      document.documentElement.setAttribute("data-theme", state.theme === "dark" ? "dark" : "light");
+
+      var langBtn = document.getElementById("langBtn");
+      if (langBtn) {
+        langBtn.style.display = (catalog.featureFlags && catalog.featureFlags.bilingualToggle === false) ? "none" : "inline-flex";
+        langBtn.textContent = state.lang === "mr" ? "EN" : "मराठी";
+      }
+
+      // Sync pill
+      var dot = document.getElementById("syncDot");
+      var txt = document.getElementById("syncText");
+      if (dot) dot.className = "sync-dot " + (ui.syncMode === "live" ? "live" : ui.syncMode === "error" ? "error" : "local");
+      if (txt) txt.textContent = ui.syncLabel;
+
+      // Announcement banner
+      var aw = document.getElementById("announceWrap");
+      if (aw) {
+        var annText = pick(b, "announcementEn", "announcementMr");
+        if (b.announcementEnabled && annText && state.bannerDismissed !== annText) {
+          var bgc = /^#[0-9a-f]{3,6}$/i.test(b.announcementColor || "") ? b.announcementColor : color;
+          aw.innerHTML = '<div class="announce-bar" style="background:' + esc(bgc) + '"><span>' + esc(annText) + '</span><button data-action="dismiss-banner" aria-label="Dismiss announcement">×</button></div>';
+        } else {
+          aw.innerHTML = "";
+        }
+      }
+
+      // Maintenance mode overlay
+      var mr = document.getElementById("maintRoot");
+      if (mr) {
+        if (catalog.settings && catalog.settings.maintenanceMode) {
+          mr.innerHTML = '<div class="maint-screen"><div class="maint-card">' +
+            '<div style="font-size:36px;margin-bottom:8px;">&#128295;</div>' +
+            '<h2 style="font-size:19px;font-weight:800;margin-bottom:8px;">Scheduled Maintenance</h2>' +
+            '<p style="font-size:14px;color:var(--text-muted);margin-bottom:14px;">' + esc(catalog.settings.maintenanceMessage || "Updating content. Back shortly!") + '</p>' +
+            '<div style="font-size:12.5px;color:var(--text-light);">Contact: ' + esc(catalog.settings.supportEmail || "") + '</div>' +
+            '</div></div>';
+        } else {
+          mr.innerHTML = "";
+        }
+      }
+
+      // Nav labels
+      document.querySelectorAll("[data-i18n]").forEach(function (el) {
+        el.textContent = t(el.getAttribute("data-i18n"));
+      });
+    }
+
+    function setSyncStatus(mode, label) {
+      ui.syncMode = mode;
+      ui.syncLabel = label;
+      applyBranding();
+    }
+
+    /* ===== SYNC TIER 2: STATIC ./data.json FALLBACK (HTTP/HTTPS) ===== */
+    function fetchStaticDataJson() {
+      if (location.protocol === "file:") return;
+      if (hasValidFirebaseConfig(window.INSIMPLE_FIREBASE_CONFIG)) return;
+      fetch("./data.json?_=" + Date.now(), { cache: "no-store" })
+        .then(function (r) { if (!r.ok) throw new Error("no data.json"); return r.json(); })
+        .then(function (data) {
+          if (data && data.questions && data.tests) {
+            if (!catalog.updatedAt || (data.updatedAt || 0) >= (catalog.updatedAt || 0)) {
+              catalog = data;
+              saveLS(KEY_CATALOG, catalog);
+              setSyncStatus("live", "Live");
+              render();
+            }
+          }
+        })
+        .catch(function () {});
+    }
+
+    /* ===== SYNC TIER 3: FIREBASE CLOUD FIRESTORE (v13.5.1 DYNAMIC ESM) ===== */
+    async function initFirebaseSync() {
+      var cfg = window.INSIMPLE_FIREBASE_CONFIG;
+      if (!hasValidFirebaseConfig(cfg)) {
+        fetchStaticDataJson();
+        return;
+      }
+      try {
+        setSyncStatus("local", "Sync...");
+        var appMod = await import("https://www.gstatic.com/firebasejs/" + FB_SDK_VER + "/firebase-app.js");
+        var fsMod = await import("https://www.gstatic.com/firebasejs/" + FB_SDK_VER + "/firebase-firestore.js");
+        var app = appMod.getApps && appMod.getApps().length ? appMod.getApp() : appMod.initializeApp(cfg);
+        var db = fsMod.getFirestore(app);
+        fb.db = db;
+        fb.fns = fsMod;
+        fb.ready = true;
+
+        var catRef = fsMod.doc(db, "public_catalog", "main");
+        fb.unsubCatalog = fsMod.onSnapshot(catRef, function (snap) {
+          if (snap.exists()) {
+            var remote = snap.data();
+            if (remote && remote.questions && remote.tests) {
+              catalog = remote;
+              saveLS(KEY_CATALOG, catalog);
+              setSyncStatus("live", "Live");
+              render();
+            }
+          } else {
+            setSyncStatus("live", "Live");
+          }
+        }, function () {
+          setSyncStatus("error", "Offline");
+        });
+      } catch (e) {
+        setSyncStatus("error", "Offline");
+        fetchStaticDataJson();
+      }
+    }
+
+    async function manualRefresh() {
+      if (fb.ready && fb.db && fb.fns) {
+        try {
+          var snap = await fb.fns.getDoc(fb.fns.doc(fb.db, "public_catalog", "main"));
+          if (snap.exists()) {
+            catalog = snap.data();
+            saveLS(KEY_CATALOG, catalog);
+            setSyncStatus("live", "Live");
+            render();
+            toast("Synced latest tests & notes!", "success");
+          } else {
+            toast("Connected. No cloud catalog pushed yet.");
+          }
+        } catch (e) {
+          setSyncStatus("error", "Offline");
+          toast("Could not reach cloud right now.", "error");
+        }
+      } else {
+        var latest = loadLS(KEY_CATALOG, null);
+        if (latest && latest.questions && latest.tests) {
+          catalog = latest;
+          applyBranding();
+          render();
+        }
+        fetchStaticDataJson();
+        toast("Refreshed from local storage.");
+      }
+    }
+
+    /* ===== RENDER HELPERS ===== */
+    function renderAdSlot() {
+      if (isProActive() || !catalog.settings || !catalog.settings.adsEnabled) return "";
+      return '<div class="ad-slot"><strong>Advertisement • जाहिरात</strong>' + esc(catalog.settings.adsenseNote || "Upgrade to Pass Pro for an ad-free study experience.") + '</div>';
+    }
+
+    function getQuestionById(id) {
+      return (catalog.questions || []).find(function (q) { return q.id === id; }) || bankQIndex[id] || null;
+    }
+
+    function expectedQuestionCount(test) {
+      var n = Number(test && (test.questionCount || test.totalQuestions || test.numQuestions || test.qCount));
+      return n > 0 ? n : 0;
+    }
+
+    function computeStats() {
+      var att = state.attempts || [];
+      var avg = 0;
+      if (att.length) {
+        var sum = att.reduce(function (acc, a) { return acc + (Number(a.accuracy) || 0); }, 0);
+        avg = Math.round(sum / att.length);
+      }
+      return {
+        attempts: att.length,
+        avg: avg,
+        mistakes: (state.mistakes || []).length,
+        saved: (state.bookmarksQ || []).length + (state.bookmarksN || []).length
+      };
+    }
+
+    function renderTestCard(test) {
+      var locked = test.isPro && !isProActive();
+      var qCount = (test.questionIds || []).filter(function (id) { return !!getQuestionById(id); }).length;
+      var bankEntry = testBanks[test.id];
+      if (bankEntry && Array.isArray(bankEntry.questions)) qCount = Math.max(qCount, bankEntry.questions.length);
+      qCount = Math.max(qCount, expectedQuestionCount(test));
+      var negTxt = test.marksWrong > 0 ? "-" + test.marksWrong + " neg" : (state.lang === "mr" ? "निगेटिव्ह नाही" : "No negative");
+      return '<article class="card">' +
+        '<div class="card-top">' +
+          '<span class="badge b-exam">' + esc(examLabel(test.exam)) + '</span>' +
+          '<span class="badge ' + (test.isPro ? "b-pro" : "b-free") + '">' + (test.isPro ? t("pro") : t("free")) + '</span>' +
+        '</div>' +
+        '<div class="card-title">' + esc(pick(test, "titleEn", "titleMr")) + '</div>' +
+        '<div class="card-desc">' + esc(pick(test, "descEn", "descMr")) + '</div>' +
+        '<div class="meta-row">' +
+          '<span class="meta-item">&#128221; ' + qCount + ' Qs</span>' +
+          '<span class="meta-item">&#9201; ' + esc(test.durationMin) + ' min</span>' +
+          '<span class="meta-item">&#9878; +' + esc(test.marksCorrect) + ' / ' + esc(negTxt) + '</span>' +
+        '</div>' +
+        '<div class="card-actions">' +
+          (locked
+            ? '<button class="btn btn-outline btn-block" data-action="nav" data-tab="pro">&#128274; ' + t("unlock") + '</button>'
+            : '<button class="btn btn-primary btn-block" data-action="start-test" data-id="' + esc(test.id) + '">' + t("start") + '</button>') +
+        '</div>' +
+      '</article>';
+    }
+
+    function renderNoteCard(note) {
+      var locked = note.isPro && !isProActive();
+      var saved = state.bookmarksN.indexOf(note.id) !== -1;
+      return '<article class="card">' +
+        '<div class="card-top">' +
+          '<div style="display:flex;gap:6px;flex-wrap:wrap;">' +
+            '<span class="badge b-exam">' + esc(examLabel(note.exam)) + '</span>' +
+            '<span class="badge b-cat">' + esc(note.subject || "Notes") + '</span>' +
+          '</div>' +
+          '<span class="badge ' + (note.isPro ? "b-pro" : "b-free") + '">' + (note.isPro ? t("pro") : t("free")) + '</span>' +
+        '</div>' +
+        '<div class="card-title">' + esc(pick(note, "titleEn", "titleMr")) + '</div>' +
+        '<div class="card-actions">' +
+          (locked
+            ? '<button class="btn btn-outline btn-block" data-action="nav" data-tab="pro">&#128274; ' + t("unlock") + '</button>'
+            : '<button class="btn btn-primary" style="flex:1;" data-action="read-note" data-id="' + esc(note.id) + '">' + t("readNote") + '</button>' +
+              '<button class="btn btn-outline btn-sm" data-action="toggle-note-bm" data-id="' + esc(note.id) + '" aria-label="Bookmark note">' + (saved ? "&#9733;" : "&#9734;") + '</button>') +
+        '</div>' +
+      '</article>';
+    }
+
+    function renderCustomModules() {
+      var mods = (catalog.customModules || []).filter(function (m) { return m.enabled !== false; })
+        .sort(function (a, b) { return (a.order || 0) - (b.order || 0); });
+      if (!mods.length) return "";
+      var html = '<div class="sec-head"><h2 class="sec-title">' + (state.lang === "mr" ? "खास विभाग" : "Featured Modules") + '</h2></div><div class="card-grid">';
+      mods.forEach(function (m) {
+        var u = safeUrl(m.url);
+        var ctaHtml = "";
+        if (u === "#revise" || u === "#tests" || u === "#notes" || u === "#pro") {
+          ctaHtml = '<button class="btn btn-outline btn-sm" data-action="nav" data-tab="' + esc(u.slice(1)) + '">' + esc(pick(m, "ctaEn", "ctaMr") || "Open") + '</button>';
+        } else if (u) {
+          ctaHtml = '<a class="btn btn-outline btn-sm" href="' + esc(u) + '" target="_blank" rel="noopener noreferrer">' + esc(pick(m, "ctaEn", "ctaMr") || "Open") + ' &#8599;</a>';
+        }
+        html += '<article class="card custom-mod">' +
+          '<div class="card-top"><span class="badge b-cat">' + esc(pick(m, "badgeEn", "badgeMr") || m.type || "NEW") + '</span></div>' +
+          '<div class="card-title">' + esc(pick(m, "titleEn", "titleMr")) + '</div>' +
+          '<div class="card-desc">' + esc(pick(m, "descEn", "descMr")) + '</div>' +
+          (ctaHtml ? '<div class="card-actions">' + ctaHtml + '</div>' : '') +
+        '</article>';
+      });
+      return html + '</div>';
+    }
+
+    /* ===== TAB VIEWS ===== */
+    function renderHome() {
+      var st = computeStats();
+      var pubTests = (catalog.tests || []).filter(function (x) { return x.published !== false; });
+      var featured = pubTests.slice(0, 4);
+      var cas = (catalog.currentAffairs || []).slice(0, 4);
+
+      var html = '';
+      if (isProActive() && state.pro.active && catalog.featureFlags.passProLock !== false) {
+        var exp = state.pro.expiresAt ? new Date(state.pro.expiresAt).toLocaleDateString("en-IN") : "Active";
+        html += '<div class="pro-banner"><div><strong>&#9733; Pass Pro Active</strong><div style="font-size:12px;opacity:.9;">Valid until ' + esc(exp) + ' • Ad-free unlocked</div></div><span class="badge" style="background:rgba(255,255,255,.22);color:#fff;">PRO</span></div>';
+      }
+
+      html += '<section class="hero">' +
+        '<span class="hero-badge">&#127942; ' + t("heroBadge") + '</span>' +
+        '<h1>' + t("heroTitle") + '</h1>' +
+        '<p>' + t("heroSub") + '</p>' +
+        '<div class="hero-cta-row">' +
+          '<button class="btn btn-white" data-action="nav" data-tab="tests">' + t("startFree") + '</button>' +
+          '<button class="btn btn-ghost-white" data-action="nav" data-tab="notes">' + t("viewNotes") + '</button>' +
+        '</div>' +
+      '</section>';
+
+      html += '<div class="stats-grid">' +
+        '<div class="stat-card"><div class="stat-val">' + st.attempts + '</div><div class="stat-lbl">' + t("attempts") + '</div></div>' +
+        '<div class="stat-card"><div class="stat-val">' + st.avg + '%</div><div class="stat-lbl">' + t("avgAcc") + '</div></div>' +
+        '<div class="stat-card"><div class="stat-val">' + st.mistakes + '</div><div class="stat-lbl">' + t("mistakes") + '</div></div>' +
+        '<div class="stat-card"><div class="stat-val">' + st.saved + '</div><div class="stat-lbl">' + t("saved") + '</div></div>' +
+      '</div>';
+
+      html += renderCustomModules();
+
+      html += '<div class="sec-head"><h2 class="sec-title">' + t("featuredTests") + '</h2><button class="sec-link" data-action="nav" data-tab="tests">' + t("seeAll") + ' →</button></div>';
+      html += '<div class="card-grid">' + featured.map(renderTestCard).join("") + '</div>';
+
+      html += renderAdSlot();
+
+      if (catalog.featureFlags.currentAffairs !== false && cas.length) {
+        html += '<div class="sec-head"><h2 class="sec-title">' + t("currentAffairs") + '</h2></div><div class="card-grid">';
+        cas.forEach(function (c) {
+          html += '<article class="card ca-item">' +
+            '<div class="ca-date">' + esc(c.date || "Update") + ' • ' + esc(examLabel(c.exam)) + '</div>' +
+            '<div class="card-title">' + esc(pick(c, "titleEn", "titleMr")) + '</div>' +
+            '<div class="card-desc">' + esc(pick(c, "bodyEn", "bodyMr")) + '</div>' +
+          '</article>';
+        });
+        html += '</div>';
+      }
+      return html;
+    }
+
+    function renderTests() {
+      var list = (catalog.tests || []).filter(function (x) {
+        if (x.published === false) return false;
+        if (ui.testFilter === "free" && x.isPro) return false;
+        if (ui.testFilter === "pro" && !x.isPro) return false;
+        if (["mpsc","groupbc","police"].indexOf(ui.testFilter) !== -1 && x.exam !== ui.testFilter) return false;
+        if (ui.testSearch.trim()) {
+          var q = ui.testSearch.toLowerCase();
+          var hay = ((x.titleEn || "") + " " + (x.titleMr || "") + " " + (x.descEn || "") + " " + (x.descMr || "")).toLowerCase();
+          if (hay.indexOf(q) === -1) return false;
+        }
+        return true;
+      });
+      var filters = [
+        ["all", t("allExams")], ["mpsc", "MPSC"], ["groupbc", "Group B & C"],
+        ["police", "Police Bharti"], ["free", t("free")], ["pro", t("pro")]
+      ];
+      return '<div class="sec-head" style="margin-top:4px;"><h2 class="sec-title">' + t("navTests") + ' (' + list.length + ')</h2></div>' +
+        '<div class="chips">' + filters.map(function (f) {
+          return '<button class="chip' + (ui.testFilter === f[0] ? " active" : "") + '" data-action="filter-tests" data-val="' + f[0] + '">' + esc(f[1]) + '</button>';
+        }).join("") + '</div>' +
+        '<div class="search-box"><span class="search-ico">&#128269;</span><input id="testSearchInput" type="search" placeholder="' + esc(t("searchTests")) + '" value="' + esc(ui.testSearch) + '" /></div>' +
+        (list.length ? '<div class="card-grid">' + list.map(renderTestCard).join("") + '</div>' : '<div class="empty-state">' + esc(t("noTests")) + '</div>') +
+        renderAdSlot();
+    }
+
+    function renderNotes() {
+      var list = (catalog.notes || []).filter(function (x) {
+        if (x.published === false) return false;
+        if (ui.noteFilter !== "all" && x.exam !== ui.noteFilter) return false;
+        if (ui.noteSearch.trim()) {
+          var q = ui.noteSearch.toLowerCase();
+          var hay = ((x.titleEn || "") + " " + (x.titleMr || "") + " " + (x.subject || "")).toLowerCase();
+          if (hay.indexOf(q) === -1) return false;
+        }
+        return true;
+      });
+      var filters = [["all", t("allExams")], ["mpsc", "MPSC"], ["groupbc", "Group B & C"], ["police", "Police Bharti"]];
+      return '<div class="sec-head" style="margin-top:4px;"><h2 class="sec-title">' + t("navNotes") + ' (' + list.length + ')</h2></div>' +
+        '<div class="chips">' + filters.map(function (f) {
+          return '<button class="chip' + (ui.noteFilter === f[0] ? " active" : "") + '" data-action="filter-notes" data-val="' + f[0] + '">' + esc(f[1]) + '</button>';
+        }).join("") + '</div>' +
+        '<div class="search-box"><span class="search-ico">&#128269;</span><input id="noteSearchInput" type="search" placeholder="' + esc(t("searchNotes")) + '" value="' + esc(ui.noteSearch) + '" /></div>' +
+        (list.length ? '<div class="card-grid">' + list.map(renderNoteCard).join("") + '</div>' : '<div class="empty-state">' + esc(t("noNotes")) + '</div>') +
+        renderAdSlot();
+    }
+
+    function renderRevise() {
+      var html = '<div class="subtabs">' +
+        '<button class="subtab' + (ui.reviseTab === "mistakes" ? " active" : "") + '" data-action="revise-tab" data-val="mistakes">Mistakes (' + state.mistakes.length + ')</button>' +
+        '<button class="subtab' + (ui.reviseTab === "bookmarks" ? " active" : "") + '" data-action="revise-tab" data-val="bookmarks">Bookmarks</button>' +
+        '<button class="subtab' + (ui.reviseTab === "history" ? " active" : "") + '" data-action="revise-tab" data-val="history">History</button>' +
+        (catalog.featureFlags.leaderboard !== false ? '<button class="subtab' + (ui.reviseTab === "board" ? " active" : "") + '" data-action="revise-tab" data-val="board">Leaderboard</button>' : '') +
+      '</div>';
+
+      if (ui.reviseTab === "mistakes") {
+        var mQs = state.mistakes.map(getQuestionById).filter(Boolean);
+        if (!mQs.length) {
+          html += '<div class="empty-state">Zero mistakes saved right now! Wrong answers from mock tests appear here automatically for quick revision.</div>';
+        } else {
+          html += '<div style="margin-bottom:12px;"><button class="btn btn-primary btn-sm" data-action="practice-mistakes">Practice All Mistakes (' + mQs.length + ')</button></div>';
+          html += mQs.map(function (q) {
+            var opts = state.lang === "mr" && q.optionsMr ? q.optionsMr : q.optionsEn;
+            return '<div class="card" style="margin-bottom:10px;">' +
+              '<div class="card-top"><span class="badge b-danger">' + esc(q.subject || "MCQ") + '</span><button class="btn btn-outline btn-sm" data-action="clear-mistake" data-id="' + esc(q.id) + '">Mark Learned</button></div>' +
+              '<div class="card-title">' + esc(pick(q, "qEn", "qMr")) + '</div>' +
+              '<div class="exp-box"><strong>Correct Answer: ' + esc(opts[q.answer] || "") + '</strong>' + esc(pick(q, "expEn", "expMr")) + '</div>' +
+            '</div>';
+          }).join("");
+        }
+      } else if (ui.reviseTab === "bookmarks") {
+        var bQs = state.bookmarksQ.map(getQuestionById).filter(Boolean);
+        var bNs = state.bookmarksN.map(function (id) { return (catalog.notes || []).find(function (n) { return n.id === id; }); }).filter(Boolean);
+        if (!bQs.length && !bNs.length) {
+          html += '<div class="empty-state">No bookmarks yet. Tap the star icon inside any test question or study note to save it here.</div>';
+        } else {
+          if (bNs.length) {
+            html += '<h3 style="font-size:14px;font-weight:800;margin:8px 0;">Saved Notes</h3><div class="card-grid" style="margin-bottom:14px;">' + bNs.map(renderNoteCard).join("") + '</div>';
+          }
+          if (bQs.length) {
+            html += '<h3 style="font-size:14px;font-weight:800;margin:8px 0;">Saved Questions</h3>' + bQs.map(function (q) {
+              var opts = state.lang === "mr" && q.optionsMr ? q.optionsMr : q.optionsEn;
+              return '<div class="card" style="margin-bottom:10px;">' +
+                '<div class="card-top"><span class="badge b-exam">' + esc(q.subject) + '</span><button class="btn btn-outline btn-sm" data-action="toggle-q-bm" data-id="' + esc(q.id) + '">Remove</button></div>' +
+                '<div class="card-title">' + esc(pick(q, "qEn", "qMr")) + '</div>' +
+                '<div class="exp-box"><strong>Ans: ' + esc(opts[q.answer] || "") + '</strong>' + esc(pick(q, "expEn", "expMr")) + '</div>' +
+              '</div>';
+            }).join("");
+          }
+        }
+      } else if (ui.reviseTab === "history") {
+        if (!state.attempts.length) {
+          html += '<div class="empty-state">No mock test attempts yet. Complete a test to track your progress and accuracy here!</div>';
+        } else {
+          html += state.attempts.slice().reverse().map(function (a) {
+            return '<div class="card" style="margin-bottom:10px;">' +
+              '<div class="card-top"><div class="card-title">' + esc(a.title) + '</div><span class="badge b-free">' + esc(a.accuracy) + '% acc</span></div>' +
+              '<div class="meta-row"><span>Score: ' + esc(a.score) + ' / ' + esc(a.maxScore) + '</span><span>&#10004; ' + a.correct + '</span><span>&#10006; ' + a.wrong + '</span><span>&#9197; ' + a.skipped + '</span><span>' + esc(a.date) + '</span></div>' +
+            '</div>';
+          }).join("");
+        }
+      } else if (ui.reviseTab === "board") {
+        var entries = defaultLeaderboardSeed().slice();
+        state.attempts.forEach(function (a) {
+          entries.push({ id: "me_" + a.id, name: state.name + " (You)", exam: a.exam || "all", score: a.score, total: a.maxScore, date: a.date });
+        });
+        entries.sort(function (a, b) {
+          var pa = a.total ? a.score / a.total : 0;
+          var pb = b.total ? b.score / b.total : 0;
+          return pb - pa || b.score - a.score;
+        });
+        html += '<div class="card" style="margin-bottom:12px;"><div class="field" style="margin:0;"><label>Your Display Name</label><div style="display:flex;gap:8px;"><input id="studentNameInput" value="' + esc(state.name) + '" placeholder="Enter your name" /><button class="btn btn-primary btn-sm" data-action="save-name">Save</button></div></div></div>';
+        html += entries.slice(0, 12).map(function (e, idx) {
+          return '<div class="lb-row"><div class="lb-rank">' + (idx + 1) + '</div><div class="lb-info"><div class="lb-name">' + esc(e.name) + '</div><div class="lb-sub">' + esc(examLabel(e.exam)) + ' • ' + esc(e.date) + '</div></div><div class="lb-score">' + esc(e.score) + '/' + esc(e.total) + '</div></div>';
+        }).join("");
+      }
+      return html;
+    }
+
+    function computeDiscountedPrice(plan) {
+      if (!plan) return 0;
+      var price = Number(plan.price) || 0;
+      var c = ui.appliedCoupon;
+      if (!c) return price;
+      if (c.type === "percent") return Math.max(0, Math.round(price * (1 - Number(c.value) / 100)));
+      return Math.max(0, Math.round(price - Number(c.value)));
+    }
+
+    function renderPro() {
+      var plans = (catalog.plans || []).filter(function (p) { return p.active !== false; });
+      var html = '';
+      if (isProActive() && state.pro.active && catalog.featureFlags.passProLock !== false) {
+        var exp = state.pro.expiresAt ? new Date(state.pro.expiresAt).toLocaleDateString("en-IN") : "Active";
+        html += '<div class="pro-banner"><div><strong style="font-size:16px;">&#9733; You have Pass Pro!</strong><div style="font-size:13px;opacity:.92;">Valid until ' + esc(exp) + ' — all mock tests and study notes are unlocked.</div></div></div>';
+      } else {
+        html += '<section class="hero" style="background:linear-gradient(135deg,#0f172a,#1e40af);"><span class="hero-badge">&#11088; PASS PRO</span><h1>' + t("proTitle") + '</h1><p>' + t("proSub") + '</p></section>';
+      }
+
+      if (catalog.featureFlags.coupons !== false) {
+        html += '<div class="card" style="margin-bottom:14px;">' +
+          '<div class="field" style="margin-bottom:0;"><label>Have a Coupon Code? (Try: INSIMPLE20 or POLICE50)</label>' +
+          '<div style="display:flex;gap:8px;"><input id="couponInput" placeholder="Enter coupon code" value="' + esc(ui.couponCode) + '" style="text-transform:uppercase;" />' +
+          '<button class="btn btn-primary btn-sm" data-action="apply-coupon">' + t("applyCoupon") + '</button></div>' +
+          (ui.appliedCoupon ? '<div style="font-size:12px;color:var(--success);font-weight:700;margin-top:6px;">Applied: ' + esc(ui.appliedCoupon.code) + ' (' + esc(ui.appliedCoupon.desc || "Discount active") + ') <button data-action="remove-coupon" style="color:var(--danger);font-weight:800;margin-left:6px;">Remove</button></div>' : '') +
+        '</div></div>';
+      }
+
+      html += '<div class="card-grid">';
+      plans.forEach(function (p) {
+        var finalPrice = computeDiscountedPrice(p);
+        var feats = state.lang === "mr" && p.featuresMr ? p.featuresMr : (p.featuresEn || []);
+        html += '<article class="card plan-card' + (p.popular ? " popular" : "") + '">' +
+          '<div class="card-top"><div class="card-title">' + esc(pick(p, "nameEn", "nameMr")) + '</div>' + (p.popular ? '<span class="badge b-exam">BEST VALUE</span>' : '') + '</div>' +
+          '<div class="plan-price-row"><span class="plan-price">₹' + finalPrice + '</span>' + ((p.mrp && p.mrp > finalPrice) ? '<span class="plan-mrp">₹' + esc(p.mrp) + '</span>' : '') + '<span style="font-size:12px;color:var(--text-light);">/ ' + esc(p.durationDays) + ' days</span></div>' +
+          '<ul class="plan-feats">' + feats.map(function (f) { return '<li><span style="color:var(--success);">&#10004;</span> ' + esc(f) + '</li>'; }).join("") + '</ul>' +
+          '<div class="card-actions"><button class="btn btn-primary btn-block" data-action="open-checkout" data-id="' + esc(p.id) + '">' + t("checkout") + ' — ₹' + finalPrice + '</button></div>' +
+        '</article>';
+      });
+      html += '</div>';
+
+      if (state.lastLookupKey) {
+        html += '<div class="card" style="margin-top:14px;">' +
+          '<div class="card-title">&#128269; Pending Payment Verification</div>' +
+          '<div class="card-desc">Last UTR: <strong>' + esc(state.lastUtr) + '</strong> • Code: <code>' + esc(state.lastLookupKey.slice(0, 10)) + '...</code></div>' +
+          '<div class="card-actions"><button class="btn btn-outline btn-sm" data-action="check-utr-status">Check Approval Status</button></div>' +
+        '</div>';
+      }
+
+      html += '<div class="card" style="margin-top:14px;"><div class="field" style="margin-bottom:0;"><label>' + t("alreadyHaveCode") + '</label>' +
+        '<div style="display:flex;gap:8px;"><input id="unlockCodeInput" placeholder="PRO-XXXXXX" style="text-transform:uppercase;" /><button class="btn btn-success btn-sm" data-action="redeem-code">' + t("redeem") + '</button></div></div></div>';
+      return html;
+    }
+
+    function render() {
+      applyBranding();
+      document.querySelectorAll(".nav-btn").forEach(function (btn) {
+        btn.classList.toggle("active", btn.getAttribute("data-tab") === ui.tab);
+      });
+      var main = document.getElementById("appMain");
+      if (!main) return;
+      if (ui.tab === "home") main.innerHTML = renderHome();
+      else if (ui.tab === "tests") main.innerHTML = renderTests();
+      else if (ui.tab === "notes") main.innerHTML = renderNotes();
+      else if (ui.tab === "revise") main.innerHTML = renderRevise();
+      else if (ui.tab === "pro") main.innerHTML = renderPro();
+    }
+
+    /* ===== MODALS ===== */
+    function closeModal() {
+      var mr = document.getElementById("modalRoot");
+      if (mr) mr.innerHTML = "";
+    }
+    function openModal(title, bodyHtml) {
+      var mr = document.getElementById("modalRoot");
+      if (!mr) return;
+      mr.innerHTML = '<div class="modal-backdrop" data-action="close-modal-bg"><div class="modal-box" role="dialog" aria-modal="true">' +
+        '<div class="modal-head"><div class="modal-title">' + esc(title) + '</div><button class="modal-close" data-action="close-modal" aria-label="Close">×</button></div>' +
+        bodyHtml + '</div></div>';
+    }
+
+    function openNoteReader(id) {
+      var n = (catalog.notes || []).find(function (x) { return x.id === id; });
+      if (!n) return;
+      var pdf = safeUrl(n.pdfUrl);
+      var body = '<div style="display:flex;gap:6px;margin-bottom:10px;flex-wrap:wrap;"><span class="badge b-exam">' + esc(examLabel(n.exam)) + '</span><span class="badge b-cat">' + esc(n.subject) + '</span></div>' +
+        '<div class="note-content">' + esc(pick(n, "contentEn", "contentMr")) + '</div>' +
+        (pdf ? '<div style="margin-top:16px;"><a class="btn btn-primary btn-block" href="' + esc(pdf) + '" target="_blank" rel="noopener noreferrer">Open Attached PDF &#8599;</a></div>' : '') +
+        '<div style="margin-top:12px;"><button class="btn btn-outline btn-block" data-action="toggle-note-bm" data-id="' + esc(n.id) + '">' + (state.bookmarksN.indexOf(n.id) !== -1 ? "&#9733; Saved in Bookmarks" : "&#9734; Save to Bookmarks") + '</button></div>';
+      openModal(pick(n, "titleEn", "titleMr"), body);
+    }
+
+    function openCheckoutModal(planId) {
+      var plan = (catalog.plans || []).find(function (p) { return p.id === planId; });
+      if (!plan) return;
+      ui.selectedPlanId = plan.id;
+      var amt = computeDiscountedPrice(plan);
+      var upiId = (catalog.settings && catalog.settings.upiId) || "insimple@upi";
+      var payee = (catalog.settings && catalog.settings.upiPayeeName) || "Insimple Education";
+      var body = '<div style="font-size:13.5px;color:var(--text-muted);margin-bottom:8px;">Plan: <strong>' + esc(pick(plan, "nameEn", "nameMr")) + '</strong> • Amount Payable: <strong style="color:var(--success);font-size:16px;">₹' + amt + '</strong></div>' +
+        '<div class="upi-box">' +
+          '<div style="font-size:12px;font-weight:700;color:var(--text-muted);">Step 1: Pay via PhonePe / GPay / Paytm UPI</div>' +
+          '<div class="upi-id">' + esc(upiId) + '</div>' +
+          '<div style="font-size:12px;color:var(--text-light);margin-bottom:8px;">Payee: ' + esc(payee) + '</div>' +
+          '<button class="btn btn-outline btn-sm" data-action="copy-upi" data-val="' + esc(upiId) + '">Copy UPI ID</button>' +
+        '</div>' +
+        '<form id="utrForm">' +
+          '<div class="field"><label>Step 2: Enter Your Name</label><input id="payName" required value="' + esc(state.name) + '" placeholder="Full name" /></div>' +
+          '<div class="field"><label>WhatsApp / Email (for confirmation)</label><input id="payContact" required placeholder="e.g. 98xxxxxxxx or email" /></div>' +
+          '<div class="field"><label>12-Digit UPI Reference / UTR Number</label><input id="payUtr" required minlength="6" maxlength="30" placeholder="e.g. 435612987654" /></div>' +
+          '<button class="btn btn-success btn-block" type="submit">Submit Payment Proof</button>' +
+        '</form>' +
+        '<div style="font-size:11.5px;color:var(--text-light);margin-top:8px;">Once verified by the team, your Pass Pro activates automatically or via unlock code.</div>';
+      openModal("Manual UPI Checkout", body);
+    }
+
+    async function handleSubmitUtr(form) {
+      var plan = (catalog.plans || []).find(function (p) { return p.id === ui.selectedPlanId; });
+      if (!plan) return;
+      var name = (form.querySelector("#payName").value || "").trim();
+      var contact = (form.querySelector("#payContact").value || "").trim();
+      var utr = (form.querySelector("#payUtr").value || "").trim();
+      if (utr.length < 6) { toast("Enter a valid UTR number (min 6 chars).", "error"); return; }
+      var amt = computeDiscountedPrice(plan);
+      var lookupKey = "lk_" + Math.random().toString(36).slice(2, 12) + Date.now().toString(36);
+      var req = {
+        id: "pr_" + Date.now().toString(36) + Math.random().toString(36).slice(2, 6),
+        lookupKey: lookupKey,
+        studentName: name,
+        contact: contact,
+        planId: plan.id,
+        planName: plan.nameEn,
+        amount: amt,
+        utr: utr,
+        status: "pending",
+        createdAt: Date.now()
+      };
+
+      // Save locally for same-browser testing
+      var list = loadLS(KEY_PAYMENTS, []);
+      if (!Array.isArray(list)) list = [];
+      list.unshift(req);
+      saveLS(KEY_PAYMENTS, list);
+
+      state.name = name || state.name;
+      state.lastLookupKey = lookupKey;
+      state.lastUtr = utr;
+      saveLS(KEY_STUDENT, state);
+
+      if (bc) bc.postMessage({ type: "PAYMENT_SUBMITTED", req: req });
+
+      // Push to Firestore if connected
+      if (fb.ready && fb.db && fb.fns) {
+        try {
+          await fb.fns.setDoc(fb.fns.doc(fb.db, "payment_requests", req.id), req);
+          toast("Payment request submitted to cloud!", "success");
+        } catch (e) {
+          toast("Saved locally. Cloud submission failed — send UTR on WhatsApp too.", "error");
+        }
+      } else {
+        toast("Payment proof submitted! Pending verification.", "success");
+      }
+      closeModal();
+      render();
+    }
+
+    async function checkUtrStatus() {
+      if (!state.lastLookupKey) { toast("No pending payment found."); return; }
+      // Check cloud first
+      if (fb.ready && fb.db && fb.fns) {
+        try {
+          var snap = await fb.fns.getDoc(fb.fns.doc(fb.db, "payment_status", state.lastLookupKey));
+          if (snap.exists()) {
+            var d = snap.data();
+            if (d.status === "approved") {
+              activatePro(d.planId, d.expiresAt);
+              toast("Pass Pro APPROVED & Activated!", "success");
+              render();
+              return;
+            } else if (d.status === "rejected") {
+              toast("Request rejected: " + (d.reason || "Check UTR & contact support."), "error");
+              return;
+            }
+          }
+        } catch (e) {}
+      }
+      // Check local
+      var list = loadLS(KEY_PAYMENTS, []);
+      var found = Array.isArray(list) ? list.find(function (x) { return x.lookupKey === state.lastLookupKey; }) : null;
+      if (found && found.status === "approved") {
+        activatePro(found.planId, found.expiresAt);
+        toast("Pass Pro APPROVED & Activated!", "success");
+        render();
+      } else if (found && found.status === "rejected") {
+        toast("Request rejected: " + (found.reason || "Contact support."), "error");
+      } else {
+        toast("Still pending verification. Check again shortly.");
+      }
+    }
+
+    function openLegalModal(page) {
+      var s = catalog.settings || {};
+      var appName = (catalog.branding && catalog.branding.appName) || "Insimple Education";
+      var map = {
+        about: ["About " + appName, appName + " provides structured, bilingual (Marathi & English) mock tests, PYQ-aligned practice quizzes, and concise revision notes tailored for MPSC Rajyaseva, MPSC Combine Group B & C, and Maharashtra Police Bharti aspirants."],
+        privacy: ["Privacy Policy", "Your mock test history, bookmarks, and mistakes notebook are stored locally on your device for speed and offline access. We do not sell personal contact data. Payment verification records contain only the name, contact, and UTR reference you submit."],
+        terms: ["Terms of Service", "Practice content is designed strictly for educational exam preparation. Candidates should always verify official exam schedules, cut-offs, and syllabus updates on mpsc.gov.in and mahapolice.gov.in."],
+        refund: ["Refund Policy", "Please try our free mock tests before purchasing Pass Pro. Digital Pass Pro activations are non-refundable once unlocked; if a duplicate UPI payment occurs, email us with your UTR within 7 days for resolution."],
+        contact: ["Contact & Support", "Email: " + (s.supportEmail || "support@insimpleeducation.in") + "\nPhone: " + (s.supportPhone || "+91 98000 00000") + "\nUPI Support: Keep your 12-digit UTR ready when reporting payment issues."]
+      };
+      var entry = map[page] || map.about;
+      openModal(entry[0], '<div class="note-content">' + esc(entry[1]) + '</div>');
+    }
+
+    /* ===== CBT MOCK EXAM ENGINE ===== */
+    function startTest(testId) {
+      var test = (catalog.tests || []).find(function (x) { return x.id === testId; });
+      if (!test) return;
+      if (test.isPro && !isProActive()) { ui.tab = "pro"; render(); return; }
+      if (loadingTestId) return; // a test bank is already being fetched
+      // 1. Old tests: questions live in catalog.questions (public_catalog/main)
+      var qs = (test.questionIds || []).map(getQuestionById).filter(Boolean);
+      var expected = expectedQuestionCount(test);
+      // 2. New tests: fetch test_banks/{testId} when flagged, short, or empty
+      var needsBank = test.usesTestBank === true || (expected > 0 && qs.length < expected) || !qs.length;
+      if (!needsBank || !hasValidFirebaseConfig(window.INSIMPLE_FIREBASE_CONFIG)) {
+        launchTest(test, qs);
+        return;
+      }
+      loadingTestId = test.id;
+      toast(state.lang === "mr" ? "चाचणी लोड होत आहे..." : "Loading test...");
+      fetchTestBank(test.id).then(function (bankQs) {
+        launchTest(test, mergeQuestions(qs, bankQs));
+      }).catch(function () {
+        // Offline or not found: fall back to the last cached copy, then to local questions
+        var cached = testBanks[test.id] && Array.isArray(testBanks[test.id].questions) ? testBanks[test.id].questions : [];
+        var merged = mergeQuestions(qs, cached);
+        if (!merged.length) { toast(state.lang === "mr" ? "चाचणी लोड करता आली नाही. पुन्हा प्रयत्न करा." : "Could not load this test. Check your connection and try again.", "error"); return; }
+        launchTest(test, merged);
+      }).then(function () { loadingTestId = null; }, function () { loadingTestId = null; });
+    }
+
+    function mergeQuestions(baseQs, extraQs) {
+      var seen = {};
+      var out = [];
+      (baseQs || []).concat(extraQs || []).forEach(function (q) {
+        if (!q || typeof q !== "object") return;
+        var key = q.id || ("idx_" + out.length);
+        if (seen[key]) return;
+        seen[key] = true;
+        out.push(q);
+      });
+      return out;
+    }
+
+    function isValidMcq(q) {
+      return q && typeof q === "object" && (q.qEn || q.qMr) &&
+        (Array.isArray(q.optionsEn) || Array.isArray(q.optionsMr)) &&
+        q.answer !== undefined && q.answer !== null;
+    }
+
+    async function fetchTestBank(testId) {
+      if (!fb.ready && fb.initPromise) { try { await fb.initPromise; } catch (e) {} }
+      if (!fb.ready || !fb.db || !fb.fns) throw new Error("firestore unavailable");
+      var timeout = new Promise(function (_, reject) { setTimeout(function () { reject(new Error("timeout")); }, 15000); });
+      var snap = await Promise.race([fb.fns.getDoc(fb.fns.doc(fb.db, "test_banks", testId)), timeout]);
+      if (!snap.exists()) throw new Error("no test bank");
+      var data = snap.data() || {};
+      var list = (Array.isArray(data.questions) ? data.questions : []).filter(isValidMcq).map(function (q, i) {
+        if (q.id) return q;
+        var copy = {};
+        Object.keys(q).forEach(function (k) { copy[k] = q[k]; });
+        copy.id = testId + "_q" + (i + 1);
+        return copy;
+      });
+      if (!list.length) throw new Error("empty test bank");
+      testBanks[testId] = { questions: list, fetchedAt: Date.now() };
+      rebuildBankIndex();
+      persistTestBanks();
+      return list;
+    }
+
+    function launchTest(test, qs) {
+      if (!qs.length) { toast("No questions assigned to this test yet.", "error"); return; }
+      openExamSession({
+        id: test.id,
+        exam: test.exam,
+        title: pick(test, "titleEn", "titleMr"),
+        marksCorrect: Number(test.marksCorrect) || 1,
+        marksWrong: Number(test.marksWrong) || 0,
+        durationSec: (Number(test.durationMin) || 10) * 60,
+        questions: qs
+      });
+    }
+
+    function practiceMistakes() {
+      var qs = state.mistakes.map(getQuestionById).filter(Boolean);
+      if (!qs.length) return;
+      openExamSession({
+        id: "mistakes_drill",
+        exam: "all",
+        title: state.lang === "mr" ? "चुकांची उजळणी चाचणी" : "Mistakes Revision Drill",
+        marksCorrect: 1,
+        marksWrong: 0,
+        durationSec: Math.max(300, qs.length * 60),
+        questions: qs
+      });
+    }
+
+    function openExamSession(cfg) {
+      examSession = {
+        cfg: cfg,
+        idx: 0,
+        answers: {},
+        review: {},
+        lang: state.lang,
+        timeLeft: cfg.durationSec,
+        startedAt: Date.now(),
+        submitted: false,
+        result: null,
+        reviewFilter: "all"
+      };
+      if (timerHandle) clearInterval(timerHandle);
+      timerHandle = setInterval(function () {
+        if (!examSession || examSession.submitted) return;
+        examSession.timeLeft--;
+        var tEl = document.getElementById("examTimer");
+        if (tEl) {
+          tEl.textContent = fmtTime(examSession.timeLeft);
+          if (examSession.timeLeft <= 60) tEl.classList.add("low");
+        }
+        if (examSession.timeLeft <= 0) {
+          submitExam();
+        }
+      }, 1000);
+      renderExamOverlay();
+    }
+
+    function closeExamOverlay() {
+      if (timerHandle) { clearInterval(timerHandle); timerHandle = null; }
+      examSession = null;
+      var root = document.getElementById("overlayRoot");
+      if (root) root.innerHTML = "";
+      render();
+    }
+
+    function submitExam() {
+      if (!examSession || examSession.submitted) return;
+      examSession.submitted = true;
+      if (timerHandle) { clearInterval(timerHandle); timerHandle = null; }
+      var qs = examSession.cfg.questions;
+      var correct = 0, wrong = 0, skipped = 0;
+      var bySubj = {};
+      var newMistakes = state.mistakes.slice();
+
+      qs.forEach(function (q, i) {
+        var ans = examSession.answers[i];
+        var subj = q.subject || "General";
+        if (!bySubj[subj]) bySubj[subj] = { total: 0, correct: 0 };
+        bySubj[subj].total++;
+        if (ans === undefined) {
+          skipped++;
+        } else if (ans === q.answer) {
+          correct++;
+          bySubj[subj].correct++;
+          // Remove from mistakes if answered right during drill
+          if (examSession.cfg.id === "mistakes_drill") {
+            newMistakes = newMistakes.filter(function (id) { return id !== q.id; });
+          }
+        } else {
+          wrong++;
+          if (newMistakes.indexOf(q.id) === -1) newMistakes.push(q.id);
+        }
+      });
+
+      var rawScore = correct * examSession.cfg.marksCorrect - wrong * examSession.cfg.marksWrong;
+      var score = Math.round(rawScore * 100) / 100;
+      var maxScore = qs.length * examSession.cfg.marksCorrect;
+      var attempted = correct + wrong;
+      var accuracy = attempted ? Math.round((correct / attempted) * 100) : 0;
+      var timeTaken = Math.max(1, Math.round((Date.now() - examSession.startedAt) / 1000));
+
+      examSession.result = { score: score, maxScore: maxScore, correct: correct, wrong: wrong, skipped: skipped, accuracy: accuracy, timeTaken: timeTaken, bySubj: bySubj };
+      state.mistakes = newMistakes;
+      state.attempts.push({
+        id: "at_" + Date.now().toString(36),
+        testId: examSession.cfg.id,
+        exam: examSession.cfg.exam,
+        title: examSession.cfg.title,
+        score: score, maxScore: maxScore,
+        correct: correct, wrong: wrong, skipped: skipped,
+        accuracy: accuracy,
+        date: new Date().toLocaleDateString("en-IN")
+      });
+      saveLS(KEY_STUDENT, state);
+      renderExamOverlay();
+    }
+
+    function renderExamOverlay() {
+      var root = document.getElementById("overlayRoot");
+      if (!root || !examSession) return;
+
+      if (examSession.submitted) {
+        var r = examSession.result;
+        var subjHtml = Object.keys(r.bySubj).map(function (s) {
+          var d = r.bySubj[s];
+          var pct = Math.round((d.correct / d.total) * 100);
+          return '<div class="subj-bar"><div class="subj-bar-top"><span>' + esc(s) + '</span><span>' + d.correct + '/' + d.total + ' (' + pct + '%)</span></div><div class="bar-track"><div class="bar-fill" style="width:' + pct + '%;"></div></div></div>';
+        }).join("");
+
+        var keys = ["A", "B", "C", "D"];
+        var revHtml = examSession.cfg.questions.map(function (q, i) {
+          var userAns = examSession.answers[i];
+          var isCorr = userAns === q.answer;
+          var statusTag = userAns === undefined ? '<span class="badge">Skipped</span>' : (isCorr ? '<span class="badge b-free">Correct</span>' : '<span class="badge b-danger">Wrong</span>');
+          var qTxt = examSession.lang === "mr" && q.qMr ? q.qMr : q.qEn;
+          var opts = examSession.lang === "mr" && q.optionsMr ? q.optionsMr : q.optionsEn;
+          var exp = examSession.lang === "mr" && q.expMr ? q.expMr : q.expEn;
+          return '<div class="q-card">' +
+            '<div class="q-progress"><span>Q' + (i + 1) + ' • ' + esc(q.subject) + '</span>' + statusTag + '</div>' +
+            '<div class="q-text">' + esc(qTxt) + '</div>' +
+            '<div class="opt-list">' + opts.map(function (o, oi) {
+              var cls = oi === q.answer ? " correct" : (oi === userAns && userAns !== q.answer ? " wrong" : "");
+              return '<div class="opt-btn' + cls + '"><span class="opt-key">' + keys[oi] + '</span><span>' + esc(o) + '</span></div>';
+            }).join("") + '</div>' +
+            '<div class="exp-box"><strong>Explanation</strong>' + esc(exp) + '</div>' +
+          '</div>';
+        }).join("");
+
+        root.innerHTML = '<div class="exam-overlay">' +
+          '<div class="exam-header"><div class="exam-title">Result: ' + esc(examSession.cfg.title) + '</div>' +
+          '<button class="btn btn-outline btn-sm" data-action="close-exam">Done</button></div>' +
+          '<div class="exam-body">' +
+            '<div class="card" style="margin-bottom:14px;text-align:center;">' +
+              '<div style="font-size:12px;font-weight:700;color:var(--text-light);">FINAL SCORE</div>' +
+              '<div style="font-size:32px;font-weight:900;color:var(--primary);">' + r.score + ' <span style="font-size:16px;color:var(--text-light);">/ ' + r.maxScore + '</span></div>' +
+              '<div class="stats-grid" style="margin:12px 0 0;">' +
+                '<div class="stat-card"><div class="stat-val" style="color:var(--success);">' + r.correct + '</div><div class="stat-lbl">Correct</div></div>' +
+                '<div class="stat-card"><div class="stat-val" style="color:var(--danger);">' + r.wrong + '</div><div class="stat-lbl">Wrong</div></div>' +
+                '<div class="stat-card"><div class="stat-val" style="color:var(--text-muted);">' + r.skipped + '</div><div class="stat-lbl">Skipped</div></div>' +
+                '<div class="stat-card"><div class="stat-val">' + r.accuracy + '%</div><div class="stat-lbl">Accuracy</div></div>' +
+              '</div>' +
+              '<div style="font-size:12px;color:var(--text-light);margin-top:10px;">Time taken: ' + fmtTime(r.timeTaken) + '</div>' +
+            '</div>' +
+            '<div class="card" style="margin-bottom:14px;"><div class="card-title">Subject Breakdown</div>' + subjHtml + '</div>' +
+            '<h3 style="font-size:15px;font-weight:800;margin-bottom:10px;">Detailed Solutions</h3>' +
+            revHtml +
+            '<button class="btn btn-primary btn-block" data-action="close-exam" style="margin-bottom:18px;">Back to App</button>' +
+          '</div></div>';
+        return;
+      }
+
+      var q = examSession.cfg.questions[examSession.idx];
+      var qTxt = examSession.lang === "mr" && q.qMr ? q.qMr : q.qEn;
+      var opts = examSession.lang === "mr" && q.optionsMr ? q.optionsMr : q.optionsEn;
+      var sel = examSession.answers[examSession.idx];
+      var isBm = state.bookmarksQ.indexOf(q.id) !== -1;
+      var isRev = !!examSession.review[examSession.idx];
+      var keys = ["A", "B", "C", "D"];
+      var total = examSession.cfg.questions.length;
+
+      root.innerHTML = '<div class="exam-overlay">' +
+        '<div class="exam-header">' +
+          '<button class="icon-btn" data-action="confirm-exit-exam" title="Exit">&#10005;</button>' +
+          '<div class="exam-title" style="flex:1;">' + esc(examSession.cfg.title) + '</div>' +
+          '<div class="timer-pill' + (examSession.timeLeft <= 60 ? " low" : "") + '" id="examTimer">' + fmtTime(examSession.timeLeft) + '</div>' +
+        '</div>' +
+        '<div class="exam-body">' +
+          '<div class="q-progress">' +
+            '<span>Q ' + (examSession.idx + 1) + ' / ' + total + ' • ' + esc(q.subject) + '</span>' +
+            '<div style="display:flex;gap:6px;">' +
+              '<button class="icon-btn" style="height:30px;font-size:11.5px;" data-action="exam-lang">' + (examSession.lang === "mr" ? "EN" : "मराठी") + '</button>' +
+              '<button class="icon-btn" style="height:30px;font-size:11.5px;" data-action="exam-palette">Grid</button>' +
+              '<button class="icon-btn" style="height:30px;" data-action="toggle-q-bm" data-id="' + esc(q.id) + '">' + (isBm ? "&#9733;" : "&#9734;") + '</button>' +
+            '</div>' +
+          '</div>' +
+          '<div class="q-card">' +
+            '<div class="q-text">' + esc(qTxt) + '</div>' +
+            '<div class="opt-list">' + opts.map(function (o, oi) {
+              return '<button class="opt-btn' + (sel === oi ? " selected" : "") + '" data-action="exam-pick" data-opt="' + oi + '"><span class="opt-key">' + keys[oi] + '</span><span>' + esc(o) + '</span></button>';
+            }).join("") + '</div>' +
+            '<div style="display:flex;gap:8px;margin-top:14px;flex-wrap:wrap;">' +
+              '<button class="btn btn-outline btn-sm" data-action="exam-review">' + (isRev ? "Unmark Review" : "Mark for Review") + '</button>' +
+              '<button class="btn btn-outline btn-sm" data-action="exam-clear">Clear Answer</button>' +
+            '</div>' +
+          '</div>' +
+        '</div>' +
+        '<div class="exam-footer">' +
+          '<button class="btn btn-outline btn-sm" data-action="exam-prev"' + (examSession.idx === 0 ? " disabled style='opacity:.45;'" : "") + '>← Prev</button>' +
+          '<button class="btn btn-success btn-sm" data-action="confirm-submit-exam">Submit</button>' +
+          '<button class="btn btn-primary btn-sm" data-action="exam-next">' + (examSession.idx === total - 1 ? "Review & Finish" : "Next →") + '</button>' +
+        '</div>' +
+      '</div>';
+    }
+
+    function openPaletteModal() {
+      if (!examSession) return;
+      var btns = examSession.cfg.questions.map(function (q, i) {
+        var cls = "pal-btn";
+        if (examSession.review[i]) cls += " rev";
+        else if (examSession.answers[i] !== undefined) cls += " ans";
+        if (i === examSession.idx) cls += " cur";
+        return '<button class="' + cls + '" data-action="exam-jump" data-idx="' + i + '">' + (i + 1) + '</button>';
+      }).join("");
+      openModal("Question Palette", '<div class="palette-grid">' + btns + '</div><div class="meta-row" style="justify-content:center;"><span style="color:var(--success);">&#9632; Answered</span><span style="color:var(--warning);">&#9632; Review</span><span>&#9633; Unanswered</span></div>');
+    }
+
+    /* ===== DELEGATED EVENT LISTENERS ===== */
+    document.addEventListener("click", function (ev) {
+      var target = ev.target.closest("[data-action]");
+      if (!target) return;
+      var action = target.getAttribute("data-action");
+
+      if (action === "nav") {
+        ui.tab = target.getAttribute("data-tab") || "home";
+        window.scrollTo({ top: 0, behavior: "smooth" });
+        render();
+      } else if (action === "toggle-lang") {
+        state.lang = state.lang === "mr" ? "en" : "mr";
+        saveLS(KEY_STUDENT, state);
+        render();
+      } else if (action === "toggle-theme") {
+        state.theme = state.theme === "dark" ? "light" : "dark";
+        saveLS(KEY_STUDENT, state);
+        applyBranding();
+      } else if (action === "manual-sync") {
+        manualRefresh();
+      } else if (action === "dismiss-banner") {
+        state.bannerDismissed = pick(catalog.branding, "announcementEn", "announcementMr");
+        saveLS(KEY_STUDENT, state);
+        applyBranding();
+      } else if (action === "filter-tests") {
+        ui.testFilter = target.getAttribute("data-val") || "all";
+        render();
+      } else if (action === "filter-notes") {
+        ui.noteFilter = target.getAttribute("data-val") || "all";
+        render();
+      } else if (action === "revise-tab") {
+        ui.reviseTab = target.getAttribute("data-val") || "mistakes";
+        render();
+      } else if (action === "start-test") {
+        startTest(target.getAttribute("data-id"));
+      } else if (action === "practice-mistakes") {
+        practiceMistakes();
+      } else if (action === "read-note") {
+        openNoteReader(target.getAttribute("data-id"));
+      } else if (action === "toggle-note-bm") {
+        var nid = target.getAttribute("data-id");
+        var idx = state.bookmarksN.indexOf(nid);
+        if (idx === -1) { state.bookmarksN.push(nid); toast("Note bookmarked!"); }
+        else { state.bookmarksN.splice(idx, 1); toast("Removed bookmark."); }
+        saveLS(KEY_STUDENT, state);
+        render();
+        if (document.getElementById("modalRoot").innerHTML) openNoteReader(nid);
+      } else if (action === "toggle-q-bm") {
+        var qid = target.getAttribute("data-id");
+        var qi = state.bookmarksQ.indexOf(qid);
+        if (qi === -1) { state.bookmarksQ.push(qid); toast("Question saved!"); }
+        else { state.bookmarksQ.splice(qi, 1); toast("Removed bookmark."); }
+        saveLS(KEY_STUDENT, state);
+        if (examSession) renderExamOverlay(); else render();
+      } else if (action === "clear-mistake") {
+        var mid = target.getAttribute("data-id");
+        state.mistakes = state.mistakes.filter(function (id) { return id !== mid; });
+        saveLS(KEY_STUDENT, state);
+        toast("Marked as learned!", "success");
+        render();
+      } else if (action === "save-name") {
+        var inp = document.getElementById("studentNameInput");
+        if (inp && inp.value.trim()) {
+          state.name = inp.value.trim().slice(0, 40);
+          saveLS(KEY_STUDENT, state);
+          toast("Display name updated!", "success");
+          render();
+        }
+      } else if (action === "apply-coupon") {
+        var cInp = document.getElementById("couponInput");
+        var code = (cInp ? cInp.value : "").trim().toUpperCase();
+        ui.couponCode = code;
+        var found = (catalog.coupons || []).find(function (c) { return c.active !== false && String(c.code).toUpperCase() === code; });
+        if (found) { ui.appliedCoupon = found; toast("Coupon applied: " + found.code, "success"); }
+        else { ui.appliedCoupon = null; toast("Invalid or expired coupon.", "error"); }
+        render();
+      } else if (action === "remove-coupon") {
+        ui.appliedCoupon = null; ui.couponCode = ""; render();
+      } else if (action === "open-checkout") {
+        openCheckoutModal(target.getAttribute("data-id"));
+      } else if (action === "copy-upi") {
+        var v = target.getAttribute("data-val") || "";
+        if (navigator.clipboard && navigator.clipboard.writeText) {
+          navigator.clipboard.writeText(v).then(function () { toast("UPI ID copied!", "success"); }).catch(function () { toast("UPI: " + v); });
+        } else {
+          toast("UPI: " + v);
+        }
+      } else if (action === "check-utr-status") {
+        checkUtrStatus();
+      } else if (action === "redeem-code") {
+        var uInp = document.getElementById("unlockCodeInput");
+        var uc = (uInp ? uInp.value : "").trim().toUpperCase();
+        var match = (catalog.unlockCodes || []).find(function (x) { return String(x.code).toUpperCase() === uc && !x.disabled; });
+        if (match) {
+          activatePro(match.planId || "p_annual", Date.now() + (Number(match.days) || 30) * 86400000);
+          toast("Pass Pro unlocked successfully!", "success");
+          render();
+        } else {
+          toast("Unlock code not found or expired.", "error");
+        }
+      } else if (action === "open-legal") {
+        openLegalModal(target.getAttribute("data-page"));
+      } else if (action === "close-modal") {
+        closeModal();
+      } else if (action === "close-modal-bg") {
+        if (ev.target === target) closeModal();
+      } else if (action === "exam-pick" && examSession) {
+        examSession.answers[examSession.idx] = Number(target.getAttribute("data-opt"));
+        renderExamOverlay();
+      } else if (action === "exam-clear" && examSession) {
+        delete examSession.answers[examSession.idx];
+        renderExamOverlay();
+      } else if (action === "exam-review" && examSession) {
+        examSession.review[examSession.idx] = !examSession.review[examSession.idx];
+        renderExamOverlay();
+      } else if (action === "exam-lang" && examSession) {
+        examSession.lang = examSession.lang === "mr" ? "en" : "mr";
+        renderExamOverlay();
+      } else if (action === "exam-prev" && examSession && examSession.idx > 0) {
+        examSession.idx--; renderExamOverlay();
+      } else if (action === "exam-next" && examSession) {
+        if (examSession.idx < examSession.cfg.questions.length - 1) { examSession.idx++; renderExamOverlay(); }
+        else openPaletteModal();
+      } else if (action === "exam-palette") {
+        openPaletteModal();
+      } else if (action === "exam-jump" && examSession) {
+        examSession.idx = Number(target.getAttribute("data-idx"));
+        closeModal();
+        renderExamOverlay();
+      } else if (action === "confirm-submit-exam" && examSession) {
+        var ansCount = Object.keys(examSession.answers).length;
+        var total = examSession.cfg.questions.length;
+        openModal("Submit Mock Test?", '<p style="font-size:14px;color:var(--text-muted);margin-bottom:14px;">You answered <strong>' + ansCount + ' of ' + total + '</strong> questions. Ready to see your score and detailed solutions?</p><div style="display:flex;gap:8px;"><button class="btn btn-outline" style="flex:1;" data-action="close-modal">Keep Solving</button><button class="btn btn-success" style="flex:1;" data-action="do-submit-exam">Submit Now</button></div>');
+      } else if (action === "do-submit-exam") {
+        closeModal(); submitExam();
+      } else if (action === "confirm-exit-exam") {
+        openModal("Exit Test?", '<p style="font-size:14px;color:var(--text-muted);margin-bottom:14px;">Your current attempt progress will be lost if you exit before submitting.</p><div style="display:flex;gap:8px;"><button class="btn btn-outline" style="flex:1;" data-action="close-modal">Resume Test</button><button class="btn btn-danger" style="flex:1;" data-action="close-exam">Exit</button></div>');
+      } else if (action === "close-exam") {
+        closeModal(); closeExamOverlay();
+      }
+    });
+
+    document.addEventListener("input", function (ev) {
+      if (ev.target.id === "testSearchInput") {
+        ui.testSearch = ev.target.value;
+        var pos = ev.target.selectionStart;
+        render();
+        var el = document.getElementById("testSearchInput");
+        if (el) { el.focus(); el.setSelectionRange(pos, pos); }
+      } else if (ev.target.id === "noteSearchInput") {
+        ui.noteSearch = ev.target.value;
+        var npos = ev.target.selectionStart;
+        render();
+        var nel = document.getElementById("noteSearchInput");
+        if (nel) { nel.focus(); nel.setSelectionRange(npos, npos); }
+      }
+    });
+
+    document.addEventListener("submit", function (ev) {
+      if (ev.target.id === "utrForm") {
+        ev.preventDefault();
+        handleSubmitUtr(ev.target);
+      }
+    });
+
+    /* ===== BOOT ===== */
+    render();
+    fb.initPromise = initFirebaseSync();
+  })();
+  </script>
+<!-- ===== INSIMPLE FLAGSHIP SPLASH + INTERACTIVE ONBOARDING (COMPLETE) ===== -->
+<style>
+  #ie-onboard-overlay {
+    position: fixed;
+    inset: 0;
+    width: 100vw;
+    height: 100dvh;
+    z-index: 9999;
+    background: #0b132b;
+    color: #ffffff;
+    font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, "Noto Sans Devanagari", sans-serif;
+    overflow: hidden;
+    overscroll-behavior: none;
+    -webkit-user-select: none;
+    user-select: none;
+    -webkit-tap-highlight-color: transparent;
+  }
+  #ie-onboard-overlay.ie-hidden {
+    opacity: 0;
+    pointer-events: none;
+    transition: opacity 0.4s ease;
+  }
+  #ie-onboard-overlay.ie-gone { display: none !important; }
+
+  .ie-screen {
+    position: absolute;
+    inset: 0;
+    display: none;
+    flex-direction: column;
+    overflow: hidden;
+  }
+  .ie-screen.ie-active { display: flex; }
+
+  /* ===== ANIMATIONS ===== */
+  @keyframes ie-pop-in {
+    0% { opacity: 0; transform: scale(0.68) translateY(18px); }
+    100% { opacity: 1; transform: scale(1) translateY(0); }
+  }
+  @keyframes ie-aura {
+    0%, 100% { transform: scale(0.92); opacity: 0.55; }
+    50% { transform: scale(1.18); opacity: 0.95; }
+  }
+  @keyframes ie-fade-up {
+    0% { opacity: 0; transform: translateY(14px); }
+    100% { opacity: 1; transform: translateY(0); }
+  }
+  @keyframes ie-float {
+    0%, 100% { transform: translateY(0px); }
+    50% { transform: translateY(-7px); }
+  }
+  @keyframes ie-float-rev {
+    0%, 100% { transform: translateY(0px); }
+    50% { transform: translateY(6px); }
+  }
+  @keyframes ie-fill-bar {
+    0% { transform: scaleX(0.05); }
+    100% { transform: scaleX(1); }
+  }
+  @keyframes ie-twinkle {
+    0%, 100% { opacity: 0.25; transform: scale(0.75); }
+    50% { opacity: 1; transform: scale(1.2); }
+  }
+  @keyframes ie-check-pop {
+    0%, 100% { transform: scale(1); }
+    50% { transform: scale(1.09); }
+  }
+  @keyframes ie-bar-breathe {
+    0%, 100% { transform: scaleY(0.9); }
+    50% { transform: scaleY(1.05); }
+  }
+  @keyframes ie-name-shimmer {
+    0% { background-position: 100% 0; }
+    100% { background-position: -160% 0; }
+  }
+  @keyframes ie-dot-pulse {
+    0%, 100% { transform: scale(1); box-shadow: 0 0 0 0 rgba(217, 164, 65, 0.5); }
+    50% { transform: scale(1.2); box-shadow: 0 0 0 6px rgba(217, 164, 65, 0); }
+  }
+
+  /* ===== SCREEN 1: DEEP NAVY + GOLD SPLASH ===== */
+  #ie-scr-splash {
+    background: radial-gradient(circle at 50% 30%, #1e3a8a 0%, #101d36 52%, #070d1a 100%);
+    align-items: center;
+    justify-content: center;
+    text-align: center;
+    padding: 24px;
+  }
+  .ie-splash-glow {
+    position: relative;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    margin-bottom: 26px;
+    animation: ie-pop-in 0.75s cubic-bezier(0.22, 1, 0.36, 1) forwards;
+  }
+  .ie-splash-glow::before {
+    content: "";
+    position: absolute;
+    width: 156px;
+    height: 156px;
+    border-radius: 46px;
+    background: radial-gradient(circle, rgba(217, 164, 65, 0.38) 0%, rgba(94, 234, 212, 0.16) 60%, transparent 100%);
+    filter: blur(24px);
+    animation: ie-aura 2.4s ease-in-out infinite;
+  }
+  .ie-logo-badge {
+    position: relative;
+    width: 92px;
+    height: 92px;
+    border-radius: 28px;
+    background: linear-gradient(145deg, #f3c86a 0%, #d9a441 100%);
+    color: #0b132b;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    box-shadow: 0 22px 44px rgba(0, 0, 0, 0.45), inset 0 1px 0 rgba(255, 255, 255, 0.6);
+    font-size: 38px;
+    font-weight: 900;
+    letter-spacing: -1.5px;
+  }
+  .ie-splash-title {
+    font-size: 28px;
+    font-weight: 800;
+    letter-spacing: -0.4px;
+    margin: 0;
+    opacity: 0;
+    animation: ie-fade-up 0.6s ease 0.25s forwards;
+  }
+  .ie-splash-sub {
+    font-size: 13px;
+    color: rgba(255, 255, 255, 0.72);
+    margin-top: 6px;
+    letter-spacing: 0.5px;
+    opacity: 0;
+    animation: ie-fade-up 0.6s ease 0.45s forwards;
+  }
+  .ie-splash-mr {
+    font-size: 15.5px;
+    font-weight: 700;
+    color: #f3c86a;
+    margin-top: 14px;
+    padding: 6px 16px;
+    border-radius: 999px;
+    background: rgba(217, 164, 65, 0.12);
+    border: 1px solid rgba(217, 164, 65, 0.35);
+    opacity: 0;
+    animation: ie-fade-up 0.6s ease 0.65s forwards;
+  }
+  .ie-loader {
+    width: 148px;
+    height: 4px;
+    border-radius: 999px;
+    background: rgba(255, 255, 255, 0.14);
+    overflow: hidden;
+    margin-top: 38px;
+    opacity: 0;
+    animation: ie-fade-up 0.5s ease 0.8s forwards;
+  }
+  .ie-loader-bar {
+    width: 100%;
+    height: 100%;
+    border-radius: 999px;
+    background: linear-gradient(90deg, #d9a441, #5eead4);
+    transform-origin: left;
+    transform: scaleX(0);
+    animation: ie-fill-bar 3s cubic-bezier(0.22, 1, 0.36, 1) forwards;
+  }
+
+  /* ===== SCREEN 2: ONBOARDING ===== */
+  #ie-scr-welcome {
+    background: #f8fafc;
+    color: #0f172a;
+    justify-content: space-between;
+  }
+  .ie-top-bar {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    padding: 18px 22px 6px;
+    z-index: 2;
+  }
+
+  /* Soft-Corner White Box with Animated App Name (Upper Left) */
+  .ie-brand-mini {
+    display: inline-flex;
+    align-items: center;
+    gap: 8px;
+    padding: 7px 14px;
+    border-radius: 12px;
+    background: #ffffff;
+    border: 1px solid #e2e8f0;
+    box-shadow: 0 4px 14px rgba(16, 29, 54, 0.08);
+    font-size: 13.5px;
+    font-weight: 800;
+    letter-spacing: -0.2px;
+  }
+  .ie-brand-mini-text {
+    background: linear-gradient(
+      110deg,
+      #101d36 25%,
+      #d9a441 48%,
+      #0f766e 56%,
+      #101d36 75%
+    );
+    background-size: 260% 100%;
+    -webkit-background-clip: text;
+    background-clip: text;
+    color: transparent;
+    animation: ie-name-shimmer 3.2s linear infinite;
+  }
+  .ie-brand-mini-dot {
+    width: 10px;
+    height: 10px;
+    border-radius: 50%;
+    background: linear-gradient(135deg, #d9a441, #0f766e);
+    animation: ie-dot-pulse 2s ease-in-out infinite;
+  }
+
+  .ie-skip-btn {
+    background: #eef2f6;
+    border: 1px solid #e2e8f0;
+    color: #334155;
+    font-size: 12.5px;
+    font-weight: 700;
+    padding: 6px 14px;
+    border-radius: 999px;
+    cursor: pointer;
+    transition: background 0.15s;
+  }
+  .ie-skip-btn:active { background: #e2e8f0; }
+
+  .ie-carousel-viewport {
+    flex: 1;
+    width: 100%;
+    overflow: hidden;
+    position: relative;
+    display: block;
+    touch-action: pan-y;
+  }
+  .ie-carousel-track {
+    display: flex;
+    width: 300%;
+    height: 100%;
+    transition: transform 0.36s cubic-bezier(0.22, 1, 0.36, 1);
+    will-change: transform;
+  }
+  .ie-carousel-track.ie-dragging { transition: none; }
+
+  .ie-slide {
+    flex: 0 0 33.3333%;
+    width: 33.3333%;
+    height: 100%;
+    padding: 8px 24px 10px;
+    box-sizing: border-box;
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    justify-content: center;
+    text-align: center;
+  }
+
+  .ie-svg-stage {
+    width: 100%;
+    max-width: 288px;
+    height: 236px;
+    border-radius: 30px;
+    background: linear-gradient(160deg, #eff4ff 0%, #f0fdfa 55%, #fffbf0 100%);
+    border: 1px solid #e2e8f0;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    margin-bottom: 26px;
+    box-shadow: 0 18px 36px rgba(16, 29, 54, 0.08);
+    overflow: hidden;
+    position: relative;
+  }
+
+  /* Interactive Bilingual Demo Toggle on Slide 2 */
+  .ie-lang-toggle {
+    position: relative;
+    display: inline-flex;
+    background: #101d36;
+    border-radius: 999px;
+    padding: 4px;
+    margin-bottom: 12px;
+    cursor: pointer;
+    box-shadow: 0 8px 18px rgba(16, 29, 54, 0.18);
+  }
+  .ie-lang-pill {
+    padding: 6px 18px;
+    border-radius: 999px;
+    font-size: 12.5px;
+    font-weight: 800;
+    color: rgba(255, 255, 255, 0.72);
+    transition: all 0.25s ease;
+  }
+  .ie-lang-pill.active {
+    background: #d9a441;
+    color: #0b132b;
+  }
+  .ie-demo-card {
+    width: 224px;
+    background: #ffffff;
+    border: 1px solid #e2e8f0;
+    border-radius: 16px;
+    padding: 13px 14px;
+    text-align: left;
+    box-shadow: 0 10px 22px rgba(16, 29, 54, 0.07);
+  }
+  .ie-demo-tag {
+    display: inline-block;
+    font-size: 10px;
+    font-weight: 800;
+    color: #0f766e;
+    background: #ccfbf1;
+    padding: 2px 8px;
+    border-radius: 999px;
+    margin-bottom: 6px;
+  }
+  .ie-demo-q {
+    font-size: 12px;
+    font-weight: 700;
+    color: #0f172a;
+    line-height: 1.4;
+    margin-bottom: 8px;
+  }
+  .ie-demo-ans {
+    font-size: 11px;
+    font-weight: 700;
+    color: #166534;
+    background: #dcfce7;
+    padding: 6px 9px;
+    border-radius: 8px;
+  }
+
+  .ie-float { animation: ie-float 3s ease-in-out infinite; }
+  .ie-float-rev { animation: ie-float-rev 3.4s ease-in-out infinite; }
+  .ie-twinkle { animation: ie-twinkle 2.2s ease-in-out infinite; transform-box: fill-box; transform-origin: center; }
+  .ie-check-pop { animation: ie-check-pop 2.1s ease-in-out infinite; transform-box: fill-box; transform-origin: center; }
+  .ie-bar-anim { animation: ie-bar-breathe 2.4s ease-in-out infinite; transform-box: fill-box; transform-origin: bottom; }
+
+  .ie-pill {
+    display: inline-flex;
+    align-items: center;
+    padding: 5px 12px;
+    border-radius: 999px;
+    background: #f1f5f9;
+    color: #101d36;
+    border: 1px solid #e2e8f0;
+    font-size: 11px;
+    font-weight: 700;
+    letter-spacing: 0.5px;
+    text-transform: uppercase;
+    margin-bottom: 10px;
+  }
+  .ie-slide-title {
+    font-size: 22.5px;
+    font-weight: 800;
+    color: #101d36;
+    margin: 0 0 8px;
+    line-height: 1.3;
+    letter-spacing: -0.3px;
+  }
+  .ie-slide-desc {
+    font-size: 14px;
+    color: #475569;
+    line-height: 1.55;
+    max-width: 304px;
+    margin: 0;
+  }
+
+  .ie-bottom-bar {
+    padding: 12px 24px 28px;
+    display: flex;
+    flex-direction: column;
+    gap: 16px;
+    background: #f8fafc;
+  }
+  .ie-dots {
+    display: flex;
+    justify-content: center;
+    gap: 8px;
+  }
+  .ie-dot {
+    width: 8px;
+    height: 8px;
+    border-radius: 999px;
+    background: #cbd5e1;
+    transition: width 0.28s, background 0.28s;
+    cursor: pointer;
+  }
+  .ie-dot.ie-active-dot {
+    width: 28px;
+    background: #101d36;
+  }
+  .ie-btn-primary {
+    width: 100%;
+    height: 52px;
+    border: none;
+    border-radius: 16px;
+    background: linear-gradient(135deg, #101d36 0%, #1e3a8a 100%);
+    color: #ffffff;
+    font-size: 15.5px;
+    font-weight: 700;
+    cursor: pointer;
+    box-shadow: 0 10px 24px rgba(16, 29, 54, 0.24);
+    transition: transform 0.12s, background 0.2s;
+  }
+  .ie-btn-primary.ie-gold-btn {
+    background: linear-gradient(135deg, #e5b34f 0%, #d9a441 100%);
+    color: #0b132b;
+    box-shadow: 0 10px 24px rgba(217, 164, 65, 0.3);
+  }
+  .ie-btn-primary:active { transform: scale(0.985); }
+</style>
+
+<div id="ie-onboard-overlay">
+  <!-- SCREEN 1: SPLASH -->
+  <div class="ie-screen ie-active" id="ie-scr-splash">
+    <div class="ie-splash-glow">
+      <div class="ie-logo-badge">IE</div>
+    </div>
+    <h1 class="ie-splash-title">Insimple Education</h1>
+    <div class="ie-splash-sub">MPSC • Group B &amp; C • Police Bharti</div>
+    <div class="ie-splash-mr">ध्येय तुमचं, तयारी आमची!</div>
+    <div class="ie-loader"><div class="ie-loader-bar"></div></div>
+  </div>
+
+  <!-- SCREEN 2: 3 INTERACTIVE ONBOARDING SLIDES -->
+  <div class="ie-screen" id="ie-scr-welcome">
+    <div class="ie-top-bar">
+      <div class="ie-brand-mini">
+        <span class="ie-brand-mini-dot"></span>
+        <span class="ie-brand-mini-text">Insimple Education</span>
+      </div>
+      <button type="button" class="ie-skip-btn" id="ie-btn-skip">Skip</button>
+    </div>
+
+    <div class="ie-carousel-viewport" id="ie-viewport">
+      <div class="ie-carousel-track" id="ie-track">
+
+        <!-- SLIDE 1: NOTES & MCQs -->
+        <div class="ie-slide">
+          <div class="ie-svg-stage">
+            <svg width="240" height="200" viewBox="0 0 240 200" fill="none">
+              <path class="ie-twinkle" d="M38 48 L42 58 L52 62 L42 66 L38 76 L34 66 L24 62 L34 58 Z" fill="#0f766e"/>
+              <path class="ie-twinkle" style="animation-delay:.7s" d="M198 36 L201 43 L208 46 L201 49 L198 56 L195 49 L188 46 L195 43 Z" fill="#d9a441"/>
+              <!-- Stack of Books -->
+              <g class="ie-float-rev">
+                <rect x="26" y="138" width="96" height="22" rx="6" fill="#101d36"/>
+                <rect x="34" y="145" width="76" height="8" rx="3" fill="#eff6ff"/>
+                <rect x="32" y="114" width="90" height="22" rx="6" fill="#0f766e"/>
+                <rect x="40" y="121" width="70" height="8" rx="3" fill="#f0fdfa"/>
+                <rect x="28" y="90" width="94" height="22" rx="6" fill="#1e40af"/>
+                <rect x="36" y="97" width="74" height="8" rx="3" fill="#dbeafe"/>
+              </g>
+              <!-- Phone with Checkmark -->
+              <g class="ie-float">
+                <rect x="116" y="34" width="84" height="130" rx="16" fill="#0b132b"/>
+                <rect x="122" y="42" width="72" height="114" rx="11" fill="#ffffff"/>
+                <circle class="ie-check-pop" cx="158" cy="84" r="21" fill="#dcfce7"/>
+                <circle class="ie-check-pop" cx="158" cy="84" r="16" fill="#16a34a"/>
+                <path d="M151 84 L156 89 L166 78" stroke="white" stroke-width="3.5" stroke-linecap="round" stroke-linejoin="round"/>
+                <rect x="134" y="118" width="48" height="7" rx="3.5" fill="#101d36" opacity="0.18"/>
+                <rect x="134" y="132" width="36" height="7" rx="3.5" fill="#d9a441" opacity="0.55"/>
+              </g>
+              <!-- Graduation Cap -->
+              <g class="ie-float" style="animation-delay:.4s">
+                <polygon points="74,44 106,57 74,70 42,57" fill="#101d36"/>
+                <path d="M54 63 V76 C54 81 94 81 94 76 V63" fill="#1e3a8a"/>
+                <line x1="106" y1="57" x2="106" y2="75" stroke="#d9a441" stroke-width="2.5" stroke-linecap="round"/>
+                <circle cx="106" cy="76" r="3" fill="#d9a441"/>
+              </g>
+            </svg>
+          </div>
+          <span class="ie-pill">Study Notes &amp; MCQs</span>
+          <h2 class="ie-slide-title">Notes &amp; MCQs, All in One Place</h2>
+          <p class="ie-slide-desc">MPSC, Group B &amp; C आणि Police Bharti साठी सोप्या मराठी व इंग्रजी नोट्स आणि सराव प्रश्न.</p>
+        </div>
+
+        <!-- SLIDE 2: INTERACTIVE BILINGUAL TOGGLE -->
+        <div class="ie-slide">
+          <div class="ie-svg-stage" style="flex-direction:column;">
+            <div class="ie-lang-toggle" id="ie-lang-demo">
+              <span class="ie-lang-pill active" id="ie-pill-mr">मराठी</span>
+              <span class="ie-lang-pill" id="ie-pill-en">English</span>
+            </div>
+            <div class="ie-demo-card">
+              <span class="ie-demo-tag" id="ie-demo-tag">राज्यशास्त्र • Polity</span>
+              <div class="ie-demo-q" id="ie-demo-q">भारतीय संविधानाचे कलम 32 कशाशी संबंधित आहे?</div>
+              <div class="ie-demo-ans" id="ie-demo-ans">✓ घटनात्मक उपाययोजनांचा हक्क</div>
+            </div>
+          </div>
+          <span class="ie-pill">Tap Toggle Above</span>
+          <h2 class="ie-slide-title">Study in Marathi or English</h2>
+          <p class="ie-slide-desc">एका टॅपवर भाषा बदला — कोणताही प्रश्न किंवा स्पष्टीकरण तुमच्या आवडत्या भाषेत वाचा.</p>
+        </div>
+
+        <!-- SLIDE 3: DAILY PRACTICE & ANALYTICS -->
+        <div class="ie-slide">
+          <div class="ie-svg-stage">
+            <svg width="240" height="200" viewBox="0 0 240 200" fill="none">
+              <path class="ie-twinkle" d="M46 44 L49 51 L56 54 L49 57 L46 64 L43 57 L36 54 L43 51 Z" fill="#d9a441"/>
+              <!-- Card -->
+              <rect x="30" y="38" width="176" height="128" rx="18" fill="#ffffff" stroke="#e2e8f0" stroke-width="2"/>
+              <rect x="48" y="56" width="72" height="8" rx="4" fill="#101d36"/>
+              <rect x="134" y="52" width="54" height="16" rx="8" fill="#dcfce7"/>
+              <text x="161" y="64" text-anchor="middle" fill="#166534" font-size="9.5" font-weight="800">+34%</text>
+              <!-- Rising Bars -->
+              <rect class="ie-bar-anim" x="52" y="114" width="22" height="36" rx="5" fill="#93c5fd"/>
+              <rect class="ie-bar-anim" style="animation-delay:.25s" x="86" y="98" width="22" height="52" rx="5" fill="#1e40af"/>
+              <rect class="ie-bar-anim" style="animation-delay:.5s" x="120" y="84" width="22" height="66" rx="5" fill="#101d36"/>
+              <rect class="ie-bar-anim" style="animation-delay:.75s" x="154" y="74" width="22" height="76" rx="5" fill="#0f766e"/>
+              <!-- Trophy Accent -->
+              <g class="ie-float">
+                <circle cx="192" cy="148" r="22" fill="#fffbeb" stroke="#d9a441" stroke-width="2.5"/>
+                <path d="M184 141 H200 V148 C200 152.5 196.5 156 192 156 C187.5 156 184 152.5 184 148 Z" fill="#d9a441"/>
+                <rect x="189" y="156" width="6" height="4.5" rx="1" fill="#b45309"/>
+              </g>
+            </svg>
+          </div>
+          <span class="ie-pill">Daily Practice</span>
+          <h2 class="ie-slide-title">Daily Practice &amp; Mock Tests</h2>
+          <p class="ie-slide-desc">रोजचा सराव, Live Timer आणि Auto Mistakes Revision मुळे तुमची तयारी राहील नेहमी पुढे.</p>
+        </div>
+
+      </div>
+    </div>
+
+    <div class="ie-bottom-bar">
+      <div class="ie-dots" id="ie-dots">
+        <span class="ie-dot ie-active-dot" data-idx="0"></span>
+        <span class="ie-dot" data-idx="1"></span>
+        <span class="ie-dot" data-idx="2"></span>
+      </div>
+      <button type="button" class="ie-btn-primary" id="ie-btn-next">Next →</button>
+    </div>
+  </div>
+</div>
+
+<script>
+(function () {
+  var KEY_DONE = "INSIMPLE_ONBOARDED_V9";
+  // To re-test onboarding anytime in browser console: localStorage.removeItem("INSIMPLE_ONBOARDED_V9")
+  var overlay = document.getElementById("ie-onboard-overlay");
+  if (!overlay) return;
+
+  var scrSplash = document.getElementById("ie-scr-splash");
+  var scrWelcome = document.getElementById("ie-scr-welcome");
+  var track = document.getElementById("ie-track");
+  var dots = document.querySelectorAll("#ie-dots .ie-dot");
+  var btnNext = document.getElementById("ie-btn-next");
+  var btnSkip = document.getElementById("ie-btn-skip");
+  var viewport = document.getElementById("ie-viewport");
+
+  var current = 0;
+  var total = 3;
+
+  function goToSlide(index) {
+    if (index < 0) index = 0;
+    if (index >= total) index = total - 1;
+    current = index;
+    track.classList.remove("ie-dragging");
+    track.style.transform = "translateX(-" + (current * 33.3333) + "%)";
+    dots.forEach(function (d, i) {
+      d.classList.toggle("ie-active-dot", i === current);
+    });
+    if (current === total - 1) {
+      btnNext.textContent = "Get Started →";
+      btnNext.classList.add("ie-gold-btn");
+    } else {
+      btnNext.textContent = "Next →";
+      btnNext.classList.remove("ie-gold-btn");
+    }
+  }
+
+  function finish() {
+    localStorage.setItem(KEY_DONE, "1");
+    overlay.classList.add("ie-hidden");
+    setTimeout(function () { overlay.classList.add("ie-gone"); }, 400);
+  }
+
+  var startX = 0;
+  var currentX = 0;
+  var isDragging = false;
+  var vw = 360;
+
+  viewport.addEventListener("touchstart", function (e) {
+    startX = e.touches[0].clientX;
+    currentX = startX;
+    vw = viewport.offsetWidth || 360;
+    isDragging = true;
+    track.classList.add("ie-dragging");
+  }, { passive: true });
+
+  viewport.addEventListener("touchmove", function (e) {
+    if (!isDragging) return;
+    currentX = e.touches[0].clientX;
+    var deltaPx = currentX - startX;
+    var basePercent = -(current * 33.3333);
+    var deltaPercent = (deltaPx / (vw * total)) * 100;
+    track.style.transform = "translateX(" + (basePercent + deltaPercent) + "%)";
+  }, { passive: true });
+
+  viewport.addEventListener("touchend", function () {
+    if (!isDragging) return;
+    isDragging = false;
+    var diff = startX - currentX;
+    if (diff > 45 && current < total - 1) goToSlide(current + 1);
+    else if (diff < -45 && current > 0) goToSlide(current - 1);
+    else goToSlide(current);
+  }, { passive: true });
+
+  dots.forEach(function (dot) {
+    dot.addEventListener("click", function () {
+      goToSlide(parseInt(dot.getAttribute("data-idx"), 10));
+    });
+  });
+
+  var langDemo = document.getElementById("ie-lang-demo");
+  var isMarathi = true;
+  if (langDemo) {
+    langDemo.addEventListener("click", function (e) {
+      e.stopPropagation();
+      isMarathi = !isMarathi;
+      document.getElementById("ie-pill-mr").classList.toggle("active", isMarathi);
+      document.getElementById("ie-pill-en").classList.toggle("active", !isMarathi);
+      document.getElementById("ie-demo-tag").textContent = isMarathi ? "राज्यशास्त्र • Polity" : "Polity • Constitution";
+      document.getElementById("ie-demo-q").textContent = isMarathi
+        ? "भारतीय संविधानाचे कलम 32 कशाशी संबंधित आहे?"
+        : "Article 32 of the Indian Constitution deals with?";
+      document.getElementById("ie-demo-ans").textContent = isMarathi
+        ? "✓ घटनात्मक उपाययोजनांचा हक्क"
+        : "✓ Right to Constitutional Remedies";
+    });
+  }
+
+  btnSkip.addEventListener("click", finish);
+  btnNext.addEventListener("click", function () {
+    if (current < total - 1) goToSlide(current + 1);
+    else finish();
+  });
+
+  var isDone = localStorage.getItem(KEY_DONE) === "1";
+  setTimeout(function () {
+    if (isDone) {
+      overlay.classList.add("ie-hidden");
+      setTimeout(function () { overlay.classList.add("ie-gone"); }, 400);
+    } else {
+      scrSplash.classList.remove("ie-active");
+      scrWelcome.classList.add("ie-active");
+    }
+  }, isDone ? 1000 : 3200);
+})();
+</script>
+<!-- ===== END INSIMPLE FLAGSHIP SPLASH + INTERACTIVE ONBOARDING ===== -->
+<!-- ===== INSIMPLE FLAGSHIP LOGIN + ACTIVITY LOGGER ===== -->
+<style>
+  #ie-login-overlay {
+    position: fixed;
+    inset: 0;
+    width: 100vw;
+    height: 100dvh;
+    z-index: 9998;
+    background: radial-gradient(circle at 50% 0%, #1e3a8a 0%, #101d36 42%, #070d1a 100%);
+    color: #ffffff;
+    font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, "Noto Sans Devanagari", sans-serif;
+    display: flex;
+    flex-direction: column;
+    justify-content: flex-end;
+    overflow: hidden;
+  }
+  #ie-login-overlay.ie-login-hidden {
+    display: none !important;
+  }
+
+  .ie-login-hero {
+    flex: 1;
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    justify-content: center;
+    text-align: center;
+    padding: 24px;
+  }
+  .ie-login-badge {
+    width: 68px;
+    height: 68px;
+    border-radius: 20px;
+    background: linear-gradient(145deg, #f3c86a 0%, #d9a441 100%);
+    color: #0b132b;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    font-size: 28px;
+    font-weight: 900;
+    margin-bottom: 14px;
+    box-shadow: 0 14px 30px rgba(0, 0, 0, 0.35);
+  }
+  .ie-login-hero h2 {
+    margin: 0;
+    font-size: 24px;
+    font-weight: 800;
+    letter-spacing: -0.3px;
+  }
+  .ie-login-hero p {
+    margin: 6px 0 0;
+    font-size: 13.5px;
+    color: rgba(255, 255, 255, 0.78);
+    max-width: 280px;
+    line-height: 1.45;
+  }
+
+  .ie-login-sheet {
+    background: #ffffff;
+    color: #0f172a;
+    border-radius: 28px 28px 0 0;
+    padding: 24px 22px 28px;
+    box-shadow: 0 -16px 40px rgba(0, 0, 0, 0.28);
+  }
+  .ie-login-title {
+    font-size: 19px;
+    font-weight: 800;
+    color: #101d36;
+    margin: 0 0 4px;
+  }
+  .ie-login-sub {
+    font-size: 13px;
+    color: #64748b;
+    margin: 0 0 18px;
+  }
+
+  .ie-phone-wrap {
+    display: flex;
+    align-items: center;
+    background: #f8fafc;
+    border: 1.5px solid #cbd5e1;
+    border-radius: 14px;
+    padding: 0 14px;
+    height: 52px;
+    margin-bottom: 12px;
+    transition: border-color 0.2s;
+  }
+  .ie-phone-wrap:focus-within {
+    border-color: #101d36;
+    background: #ffffff;
+  }
+  .ie-country-code {
+    font-size: 15px;
+    font-weight: 800;
+    color: #101d36;
+    padding-right: 10px;
+    border-right: 1px solid #cbd5e1;
+    margin-right: 10px;
+  }
+  .ie-phone-input {
+    flex: 1;
+    border: none;
+    background: transparent;
+    font-size: 15.5px;
+    font-weight: 600;
+    color: #0f172a;
+    outline: none;
+  }
+
+  .ie-otp-wrap {
+    display: none;
+    margin-bottom: 12px;
+  }
+  .ie-otp-wrap.show { display: block; }
+  .ie-otp-input {
+    width: 100%;
+    height: 52px;
+    border: 1.5px solid #0f766e;
+    border-radius: 14px;
+    text-align: center;
+    font-size: 20px;
+    font-weight: 800;
+    letter-spacing: 8px;
+    color: #0f172a;
+    box-sizing: border-box;
+    outline: none;
+  }
+
+  .ie-btn-login-primary {
+    width: 100%;
+    height: 52px;
+    border: none;
+    border-radius: 14px;
+    background: linear-gradient(135deg, #101d36 0%, #1e3a8a 100%);
+    color: #ffffff;
+    font-size: 15px;
+    font-weight: 700;
+    cursor: pointer;
+    box-shadow: 0 8px 20px rgba(16, 29, 54, 0.22);
+  }
+  .ie-btn-login-primary:active { transform: scale(0.985); }
+
+  .ie-divider {
+    display: flex;
+    align-items: center;
+    gap: 10px;
+    margin: 16px 0;
+    font-size: 11.5px;
+    font-weight: 700;
+    color: #94a3b8;
+    text-transform: uppercase;
+  }
+  .ie-divider::before, .ie-divider::after {
+    content: "";
+    flex: 1;
+    height: 1px;
+    background: #e2e8f0;
+  }
+
+  .ie-btn-google {
+    width: 100%;
+    height: 50px;
+    border: 1.5px solid #e2e8f0;
+    border-radius: 14px;
+    background: #ffffff;
+    color: #0f172a;
+    font-size: 14.5px;
+    font-weight: 700;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    gap: 10px;
+    cursor: pointer;
+  }
+  .ie-btn-google:active { background: #f8fafc; }
+
+  .ie-login-msg {
+    font-size: 12px;
+    color: #dc2626;
+    font-weight: 600;
+    margin: 8px 0 0;
+    min-height: 16px;
+    text-align: center;
+  }
+</style>
+
+<div id="ie-login-overlay" class="ie-login-hidden">
+  <div class="ie-login-hero">
+    <div class="ie-login-badge">IE</div>
+    <h2>Welcome Back</h2>
+    <p>लॉगिन करा आणि तुमची MPSC, Group B &amp; C आणि Police Bharti ची तयारी पुढे सुरू करा.</p>
+  </div>
+
+  <div class="ie-login-sheet">
+    <h3 class="ie-login-title">Sign in to continue</h3>
+    <p class="ie-login-sub">तुमच्या Google खात्याने सुरक्षित लॉगिन करा.</p>
+
+
+    <button type="button" class="ie-btn-google" id="ie-btn-google">
+      <svg width="20" height="20" viewBox="0 0 24 24">
+        <path fill="#EA4335" d="M12 5.04c1.73 0 3.29.6 4.52 1.77l3.38-3.38C17.85 1.52 15.17.4 12 .4 7.31.4 3.28 3.09 1.32 7.01l3.94 3.06C6.19 7.21 8.85 5.04 12 5.04z"/>
+        <path fill="#4285F4" d="M23.49 12.27c0-.79-.07-1.54-.19-2.27H12v4.51h6.47c-.29 1.48-1.14 2.73-2.4 3.58l3.87 3.01c2.26-2.09 3.55-5.17 3.55-8.83z"/>
+        <path fill="#FBBC05" d="M5.26 14.93A7.18 7.18 0 0 1 4.88 12c0-1.02.18-2 .5-2.93L1.44 6.01A11.56 11.56 0 0 0 .4 12c0 1.94.46 3.77 1.28 5.39l3.58-2.46z"/>
+        <path fill="#34A853" d="M12 23.6c3.24 0 5.95-1.08 7.93-2.91l-3.87-3.01c-1.08.72-2.45 1.16-4.06 1.16-3.15 0-5.81-2.13-6.76-4.99L1.32 16.91C3.28 20.89 7.31 23.6 12 23.6z"/>
+      </svg>
+      Continue with Google
+    </button>
+
+    <div class="ie-login-msg" id="ie-login-msg"></div>
+  </div>
+</div>
+<!-- USER PROFILE BAR (Shows after login) -->
+<div id="ie-profile-bar" style="display:none; position:fixed; top:12px; right:12px; z-index:9998; background:#fff; border:1px solid #e2e8f0; border-radius:999px; padding:6px 12px 6px 6px; box-shadow:0 4px 12px rgba(0,0,0,0.08); align-items:center; gap:8px; cursor:pointer; font-family:sans-serif;">
+  <div id="ie-profile-avatar" style="width:28px; height:28px; border-radius:50%; background:#2563eb; color:#fff; display:flex; align-items:center; justify-content:center; font-weight:700; font-size:13px;">U</div>
+  <div style="line-height:1.1;">
+    <div id="ie-profile-name-short" style="font-size:12px; font-weight:700; color:#0f172a;">Student</div>
+    <div style="font-size:10px; color:#16a34a; font-weight:600;">● Logged in</div>
+  </div>
+</div>
+
+<!-- USER PROFILE POPUP CARD -->
+<div id="ie-profile-modal" style="display:none; position:fixed; inset:0; z-index:9999; background:rgba(0,0,0,0.45); align-items:center; justify-content:center; padding:16px; font-family:sans-serif;">
+  <div style="background:#fff; width:100%; max-width:320px; border-radius:16px; padding:20px; text-align:center; box-shadow:0 12px 30px rgba(0,0,0,0.2);">
+    <div id="ie-modal-avatar" style="width:56px; height:56px; border-radius:50%; background:#2563eb; color:#fff; display:flex; align-items:center; justify-content:center; font-weight:700; font-size:24px; margin:0 auto 10px;">U</div>
+    <h3 id="ie-modal-name" style="margin:0; font-size:18px; color:#0f172a;">Student Name</h3>
+    <p id="ie-modal-email" style="margin:4px 0 12px; font-size:13px; color:#64748b;">email@example.com</p>
+    <div style="display:inline-block; background:#dcfce7; color:#15803d; font-size:12px; font-weight:600; padding:4px 10px; border-radius:999px; margin-bottom:16px;">Signed in with Google</div>
+    <div style="display:flex; gap:8px;">
+      <button id="ie-profile-close" style="flex:1; padding:10px; border:1px solid #cbd5e1; background:#f8fafc; color:#0f172a; border-radius:10px; font-weight:600; cursor:pointer;">Close</button>
+      <button id="ie-profile-logout" style="flex:1; padding:10px; border:none; background:#ef4444; color:#fff; border-radius:10px; font-weight:600; cursor:pointer;">Logout</button>
+    </div>
+  </div>
+</div>
+
+<script src="https://www.gstatic.com/firebasejs/10.12.2/firebase-app-compat.js"></script>
+<script src="https://www.gstatic.com/firebasejs/10.12.2/firebase-auth-compat.js"></script>
+<script src="https://www.gstatic.com/firebasejs/10.12.2/firebase-firestore-compat.js"></script>
+
+<script>
+(function () {
+  var KEY_USER = "INSIMPLE_USER_PROFILE";
+  var KEY_LOGS = "INSIMPLE_LOGIN_LOGS";
+  var loginOverlay = document.getElementById("ie-login-overlay");
+  if (!loginOverlay) return;
+
+  var phoneInput = document.getElementById("ie-phone-input");
+  var otpStep = document.getElementById("ie-otp-step");
+  var otpInput = document.getElementById("ie-otp-input");
+  var btnOtp = document.getElementById("ie-btn-otp");
+  var btnGoogle = document.getElementById("ie-btn-google");
+  var msgEl = document.getElementById("ie-login-msg");
+
+  var waitingForOtp = false;
+
+  // Core Logger: records WHO, WHEN, and HOW
+  function recordLoginLog(userObj, method) {
+    var now = new Date();
+    var logEntry = {
+      uid: userObj.uid || ("u_" + Date.now()),
+      who: userObj.name || userObj.phone || userObj.email || "Student",
+      contact: userObj.phone || userObj.email || "",
+      how: method, // "Mobile OTP" or "Google"
+      when: now.toLocaleString("en-IN", { timeZone: "Asia/Kolkata" }),
+      timestamp: now.getTime(),
+      device: navigator.userAgent.indexOf("Android") > -1 ? "Android" : "Web/Other"
+    };
+
+    // 1. Save locally so you can inspect immediately
+    var logs = [];
+    try { logs = JSON.parse(localStorage.getItem(KEY_LOGS) || "[]"); } catch (e) {}
+    logs.unshift(logEntry);
+    localStorage.setItem(KEY_LOGS, JSON.stringify(logs.slice(0, 100)));
+
+    // 2. Save to Firebase Firestore automatically if initialized in your app
+    try {
+      if (window.firebase && firebase.firestore) {
+        firebase.firestore().collection("login_logs").add(logEntry);
+      }
+    } catch (e) {
+      console.warn("Firebase log skipped:", e);
+    }
+
+    // 3. Save current user session
+    localStorage.setItem(KEY_USER, JSON.stringify(userObj));
+    loginOverlay.classList.add("ie-login-hidden");
+  }
+
+  // Show Login Screen if not logged in yet
+  if (!localStorage.getItem(KEY_USER)) {
+    loginOverlay.classList.remove("ie-login-hidden");
+  }
+
+  
+
+  // Google Login Flow (Uses Firebase GoogleAuthProvider if available, else demo fallback)
+  btnGoogle.addEventListener("click", function () {
+    msgEl.textContent = "";
+    if (window.firebase && firebase.auth) {
+      var provider = new firebase.auth.GoogleAuthProvider();
+      firebase.auth().signInWithPopup(provider)
+        .then(function (result) {
+          var u = result.user;
+          recordLoginLog({
+            uid: u.uid,
+            name: u.displayName || "Google User",
+            email: u.email || ""
+          }, "Google");
+        })
+        .catch(function (err) {
+          msgEl.textContent = err.message || "Google sign-in cancelled.";
+        });
+    } else {
+      msgEl.textContent = "Firebase Auth is not loaded yet. Please refresh the page or check your internet connection.";
+    }
+
+  });
+})();
+</script>
+<!-- ===== END INSIMPLE FLAGSHIP LOGIN + ACTIVITY LOGGER ===== -->
+<script>
+(function () {
+  var bar = document.getElementById("ie-profile-bar");
+  var modal = document.getElementById("ie-profile-modal");
+  var avatar = document.getElementById("ie-profile-avatar");
+  var shortName = document.getElementById("ie-profile-name-short");
+  var mAvatar = document.getElementById("ie-modal-avatar");
+  var mName = document.getElementById("ie-modal-name");
+  var mEmail = document.getElementById("ie-modal-email");
+  var btnClose = document.getElementById("ie-profile-close");
+  var btnLogout = document.getElementById("ie-profile-logout");
+
+  function showUserProfile() {
+    try {
+      var raw = localStorage.getItem("INSIMPLE_USER_PROFILE");
+      if (!raw) {
+        bar.style.display = "none";
+        return;
+      }
+      var user = JSON.parse(raw);
+      var name = user.name || "Student";
+      var email = user.email || "";
+      var firstLetter = name.trim().charAt(0).toUpperCase() || "U";
+
+      avatar.textContent = firstLetter;
+      shortName.textContent = name.split(" ")[0];
+      mAvatar.textContent = firstLetter;
+      mName.textContent = name;
+      mEmail.textContent = email;
+      bar.style.display = "flex";
+    } catch (e) {}
+  }
+
+  bar.addEventListener("click", function () {
+    modal.style.display = "flex";
+  });
+
+  btnClose.addEventListener("click", function () {
+    modal.style.display = "none";
+  });
+
+  btnLogout.addEventListener("click", function () {
+    localStorage.removeItem("INSIMPLE_USER_PROFILE");
+    if (typeof firebase !== "undefined" && firebase.auth) {
+      firebase.auth().signOut().finally(function () {
+        location.reload();
+      });
+    } else {
+      location.reload();
+    }
+  });
+
+  // Check immediately and every 1 second after login happens
+  showUserProfile();
+  setInterval(showUserProfile, 1000);
+})();
+</script>
+
+</body>
+</html>
+<script async src="/.netlify/scripts/ar" data-netlify-deploy-id="6b27a3b6c378e21b7e32b7d8" data-netlify-site-id="fdb61c83-36ab-4cc1-ba3b-9ecaebce2ff3" data-agent-runner-id="6b27a1bb68d6a7dc9e2390bf"></script>
