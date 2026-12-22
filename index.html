@@ -10,7 +10,7 @@
   <link rel="manifest" href="manifest.json">
   <script>
     if ('serviceWorker' in navigator) {
-      navigator.serviceWorker.register('sw.js?v=13').catch(function () {});
+      navigator.serviceWorker.register('sw.js?v=14').catch(function () {});
     }
   </script>
   <script id="insimple-config">
@@ -3923,19 +3923,24 @@ var KEY_DONE = "INSIMPLE_ONBOARDED_V10";
     display: inline-flex;
     align-items: center;
     gap: 5px;
-    margin-top: 8px;
+    margin-top: 7px;
     font-size: 10.5px;
     font-weight: 800;
     color: #0b132b;
     background: linear-gradient(135deg, #fde68a 0%, #d9a441 100%);
     padding: 3px 10px;
     border-radius: 999px;
-    box-shadow: 0 3px 10px rgba(217, 164, 65, 0.3);
+    box-shadow: 0 3px 12px rgba(217, 164, 65, 0.35), inset 0 1px 0 rgba(255,255,255,0.55);
+    white-space: nowrap;
+    max-width: 100%;
+    overflow: hidden;
+    text-overflow: ellipsis;
+    line-height: 1.25;
   }
   .ie-sb-body {
     flex: 1;
     overflow-y: auto;
-    padding: 14px 14px 10px;
+    padding: 10px 12px 10px;
     background: #f8fafc;
   }
   .ie-sb-section-title {
@@ -4166,13 +4171,38 @@ var KEY_DONE = "INSIMPLE_ONBOARDED_V10";
   .ie-rank-card::before {
     content: "";
     position: absolute;
-    top: -45px;
-    right: -45px;
-    width: 130px;
-    height: 130px;
+    top: -40px;
+    right: -40px;
+    width: 140px;
+    height: 140px;
     border-radius: 50%;
-    background: var(--ie-rank-glow, rgba(243, 200, 106, 0.22));
-    filter: blur(26px);
+    background: var(--ie-rank-glow, rgba(243, 200, 106, 0.28));
+    filter: blur(24px);
+    pointer-events: none;
+  }
+  .ie-rank-card::after {
+    content: "";
+    position: absolute;
+    inset: 0;
+    background: linear-gradient(125deg, rgba(255,255,255,0.16) 0%, rgba(255,255,255,0.03) 36%, transparent 55%, rgba(255,255,255,0.08) 100%);
+    pointer-events: none;
+  }
+  .ie-badges-card {
+    background: linear-gradient(145deg, #0b132b 0%, #172038 100%);
+    border-radius: 16px;
+    padding: 12px 13px;
+    color: #ffffff;
+    margin-bottom: 12px;
+    border: 1px solid rgba(243, 200, 106, 0.28);
+    box-shadow: 0 8px 20px rgba(11, 19, 43, 0.16);
+    position: relative;
+    overflow: hidden;
+  }
+  .ie-badges-card::after {
+    content: "";
+    position: absolute;
+    inset: 0;
+    background: linear-gradient(130deg, rgba(255,255,255,0.08) 0%, transparent 45%);
     pointer-events: none;
   }
   .ie-rank-hero {
@@ -5016,24 +5046,118 @@ var KEY_DONE = "INSIMPLE_ONBOARDED_V10";
     if (detailModal) detailModal.classList.remove("open");
   }
 
-  /* 15-Tier Competitive Exam Ranking System — Each Rank Has Its Own Unique Theme */
+  /* 15-Tier Competitive Exam Ranking System — Crisp SVG Emblems + Shiny Unique Themes */
+  var IE_RANK_SVGS = {
+    seed: '<svg width="19" height="19" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M12 22v-9"/><path d="M12 13C12 8 16 5 21 5c0 5-3 9-9 8z"/><path d="M12 16C12 11 8 8 3 8c0 5 3 9 9 8z"/></svg>',
+    book: '<svg width="19" height="19" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M4 19.5A2.5 2.5 0 0 1 6.5 17H20"/><path d="M6.5 2H20v20H6.5A2.5 2.5 0 0 1 4 19.5v-15A2.5 2.5 0 0 1 6.5 2z"/></svg>',
+    compass: '<svg width="19" height="19" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="10"/><polygon points="16.24 7.76 14.12 14.12 7.76 16.24 9.88 9.88 16.24 7.76"/></svg>',
+    layers: '<svg width="19" height="19" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><polygon points="12 2 2 7 12 12 22 7 12 2"/><polyline points="2 17 12 22 22 17"/><polyline points="2 12 12 17 22 12"/></svg>',
+    flame: '<svg width="19" height="19" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M8.5 14.5A2.5 2.5 0 0 0 11 12c0-1.38-.5-2-1-3-1.072-2.143-.224-4.054 2-6 .5 2.5 2 4.9 4 6.5 2 1.6 3 3.5 3 5.5a7 7 0 1 1-14 0c0-1.153.433-2.294 1-3a2.5 2.5 0 0 0 2.5 2.5z"/></svg>',
+    shield: '<svg width="19" height="19" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M12 22s8-4 8-10V5l-8-3-8 3v7c0 6 8 10 8 10z"/></svg>',
+    target: '<svg width="19" height="19" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="10"/><circle cx="12" cy="12" r="6"/><circle cx="12" cy="12" r="2"/></svg>',
+    bolt: '<svg width="19" height="19" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><polygon points="13 2 3 14 12 14 11 22 21 10 12 10 13 2"/></svg>',
+    award: '<svg width="19" height="19" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="8" r="7"/><polyline points="8.21 13.89 7 23 12 20 17 23 15.79 13.88"/></svg>',
+    trend: '<svg width="19" height="19" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><polyline points="23 6 13.5 15.5 8.5 10.5 1 18"/><polyline points="17 6 23 6 23 12"/></svg>',
+    star: '<svg width="19" height="19" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><polygon points="12 2 15.09 8.26 22 9.27 17 14.14 18.18 21.02 12 17.77 5.82 21.02 7 14.14 2 9.27 8.91 8.26 12 2"/></svg>',
+    crown: '<svg width="19" height="19" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="m2 4 3 12h14l3-12-6 7-4-7-4 7-6-7zm3 16h14"/></svg>'
+  };
+
   var IE_RANKS = [
-    { lvl: 1,  min: 0,     title: "Rookie Aspirant",    mr: "नवीन उमेदवार",         tier: "Recruit",     ico: "🌱", color: "#94a3b8", bg: "linear-gradient(145deg,#0f172a 0%,#1e293b 100%)", border: "rgba(148,163,184,0.38)", glow: "rgba(148,163,184,0.22)", bar: "linear-gradient(90deg,#64748b,#cbd5e1,#64748b)" },
-    { lvl: 2,  min: 25,    title: "Syllabus Starter",   mr: "अभ्यास प्रारंभ",        tier: "Foundation",  ico: "📘", color: "#2dd4bf", bg: "linear-gradient(145deg,#042f2e 0%,#115e59 100%)", border: "rgba(45,212,191,0.45)",  glow: "rgba(45,212,191,0.26)",  bar: "linear-gradient(90deg,#0d9488,#5eead4,#0d9488)" },
-    { lvl: 3,  min: 75,    title: "First-Step Learner", mr: "पहिले पाऊल",           tier: "Explorer",    ico: "🚀", color: "#38bdf8", bg: "linear-gradient(145deg,#082f49 0%,#0369a1 100%)", border: "rgba(56,189,248,0.45)",  glow: "rgba(56,189,248,0.26)",  bar: "linear-gradient(90deg,#0284c7,#7dd3fc,#0284c7)" },
-    { lvl: 4,  min: 150,   title: "Concept Builder",    mr: "मूलभूत जाणकार",        tier: "Scholar",     ico: "🧱", color: "#60a5fa", bg: "linear-gradient(145deg,#0f172a 0%,#1e40af 100%)", border: "rgba(96,165,250,0.48)",  glow: "rgba(96,165,250,0.28)",  bar: "linear-gradient(90deg,#2563eb,#93c5fd,#2563eb)" },
-    { lvl: 5,  min: 300,   title: "Daily Grinder",      mr: "नियमित साधक",          tier: "Disciplined", ico: "🔥", color: "#a5b4fc", bg: "linear-gradient(145deg,#1e1b4b 0%,#4338ca 100%)", border: "rgba(129,140,248,0.5)",  glow: "rgba(129,140,248,0.3)",  bar: "linear-gradient(90deg,#4f46e5,#c7d2fe,#4f46e5)" },
-    { lvl: 6,  min: 500,   title: "Quiz Warrior",       mr: "सराव योद्धा",          tier: "Fighter",     ico: "⚔️", color: "#c4b5fd", bg: "linear-gradient(145deg,#2e1065 0%,#6d28d9 100%)", border: "rgba(167,139,250,0.55)", glow: "rgba(167,139,250,0.3)",  bar: "linear-gradient(90deg,#7c3aed,#ddd6fe,#7c3aed)" },
-    { lvl: 7,  min: 800,   title: "PYQ Hunter",         mr: "प्रश्नपत्रिका शिकारी",  tier: "Tactician",   ico: "🎯", color: "#fbbf24", bg: "linear-gradient(145deg,#451a03 0%,#b45309 100%)", border: "rgba(245,158,11,0.58)",  glow: "rgba(245,158,11,0.3)",   bar: "linear-gradient(90deg,#d97706,#fde68a,#d97706)" },
-    { lvl: 8,  min: 1200,  title: "Speed Solver",       mr: "वेगवान अभ्यासक",       tier: "Sprinter",    ico: "⚡", color: "#fcd34d", bg: "linear-gradient(145deg,#3b0764 0%,#9d174d 100%)", border: "rgba(251,191,36,0.58)",  glow: "rgba(244,63,94,0.3)",    bar: "linear-gradient(90deg,#f59e0b,#fda4af,#f59e0b)" },
-    { lvl: 9,  min: 1800,  title: "Cutoff Cracker",     mr: "कटऑफ विजेता",          tier: "Silver",      ico: "🛡️", color: "#e2e8f0", bg: "linear-gradient(145deg,#18181b 0%,#3f3f46 100%)", border: "rgba(226,232,240,0.62)", glow: "rgba(226,232,240,0.28)", bar: "linear-gradient(90deg,#94a3b8,#f8fafc,#94a3b8)" },
-    { lvl: 10, min: 2600,  title: "Merit Climber",      mr: "गुणवत्ता यादीकडे",     tier: "Emerald",     ico: "⛰️", color: "#34d399", bg: "linear-gradient(145deg,#022c22 0%,#059669 100%)", border: "rgba(52,211,153,0.62)",  glow: "rgba(16,185,129,0.32)",  bar: "linear-gradient(90deg,#059669,#6ee7b7,#059669)" },
-    { lvl: 11, min: 3600,  title: "Mock Specialist",    mr: "मॉक तज्ज्ञ",           tier: "Sapphire",    ico: "💎", color: "#22d3ee", bg: "linear-gradient(145deg,#083344 0%,#0e7490 100%)", border: "rgba(34,211,238,0.65)",  glow: "rgba(34,211,238,0.32)",  bar: "linear-gradient(90deg,#0891b2,#a5f3fc,#0891b2)" },
-    { lvl: 12, min: 4800,  title: "Taluka Contender",   mr: "तालुका स्पर्धक",       tier: "Bronze Elite",ico: "🏅", color: "#facc15", bg: "linear-gradient(145deg,#422006 0%,#a16207 100%)", border: "rgba(250,204,21,0.68)",  glow: "rgba(250,204,21,0.34)",  bar: "linear-gradient(90deg,#ca8a04,#fef08a,#ca8a04)" },
-    { lvl: 13, min: 6200,  title: "District Contender", mr: "जिल्हा स्पर्धक",       tier: "Platinum",    ico: "🔥", color: "#fb923c", bg: "linear-gradient(145deg,#431407 0%,#c2410c 100%)", border: "rgba(251,146,60,0.72)",  glow: "rgba(249,115,22,0.36)",  bar: "linear-gradient(90deg,#ea580c,#fed7aa,#ea580c)" },
-    { lvl: 14, min: 8000,  title: "State Contender",    mr: "राज्यस्तरीय स्पर्धक",  tier: "Master",      ico: "🔱", color: "#e879f9", bg: "linear-gradient(145deg,#2e1065 0%,#86198f 100%)", border: "rgba(232,121,249,0.75)", glow: "rgba(217,70,239,0.38)",  bar: "linear-gradient(90deg,#c026d3,#f5d0fe,#c026d3)" },
-    { lvl: 15, min: 10000, title: "Officer in Making",  mr: "भावी अधिकारी",         tier: "Grandmaster", ico: "👑", color: "#f3c86a", bg: "linear-gradient(135deg,#0b132b 0%,#1e3a8a 48%,#b45309 100%)", border: "rgba(243,200,106,0.92)", glow: "rgba(243,200,106,0.45)", bar: "linear-gradient(90deg,#d9a441,#fef08a,#5eead4,#d9a441)" }
+    { lvl: 1,  min: 0,     title: "Rookie Aspirant",    mr: "नवीन उमेदवार",         tier: "Recruit",      svg: "seed",    color: "#cbd5e1", bg: "linear-gradient(145deg,#0f172a 0%,#334155 100%)", border: "rgba(203,213,225,0.45)", glow: "rgba(148,163,184,0.3)",  bar: "linear-gradient(90deg,#64748b,#f1f5f9,#64748b)" },
+    { lvl: 2,  min: 25,    title: "Syllabus Starter",   mr: "अभ्यास प्रारंभ",        tier: "Foundation",   svg: "book",    color: "#5eead4", bg: "linear-gradient(145deg,#042f2e 0%,#0f766e 100%)", border: "rgba(94,234,212,0.58)",  glow: "rgba(45,212,191,0.35)",  bar: "linear-gradient(90deg,#0d9488,#99f6e4,#0d9488)" },
+    { lvl: 3,  min: 75,    title: "First-Step Learner", mr: "पहिले पाऊल",           tier: "Explorer",     svg: "compass", color: "#7dd3fc", bg: "linear-gradient(145deg,#082f49 0%,#0284c7 100%)", border: "rgba(125,211,252,0.58)", glow: "rgba(56,189,248,0.35)",  bar: "linear-gradient(90deg,#0284c7,#bae6fd,#0284c7)" },
+    { lvl: 4,  min: 150,   title: "Concept Builder",    mr: "मूलभूत जाणकार",        tier: "Scholar",      svg: "layers",  color: "#93c5fd", bg: "linear-gradient(145deg,#0f172a 0%,#2563eb 100%)", border: "rgba(147,197,253,0.6)",  glow: "rgba(96,165,250,0.36)",  bar: "linear-gradient(90deg,#2563eb,#dbeafe,#2563eb)" },
+    { lvl: 5,  min: 300,   title: "Daily Grinder",      mr: "नियमित साधक",          tier: "Disciplined",  svg: "flame",   color: "#c7d2fe", bg: "linear-gradient(145deg,#1e1b4b 0%,#4f46e5 100%)", border: "rgba(165,180,252,0.62)", glow: "rgba(129,140,248,0.38)", bar: "linear-gradient(90deg,#4f46e5,#e0e7ff,#4f46e5)" },
+    { lvl: 6,  min: 500,   title: "Quiz Warrior",       mr: "सराव योद्धा",          tier: "Fighter",      svg: "shield",  color: "#ddd6fe", bg: "linear-gradient(145deg,#2e1065 0%,#7c3aed 100%)", border: "rgba(196,181,253,0.65)", glow: "rgba(167,139,250,0.4)",  bar: "linear-gradient(90deg,#7c3aed,#ede9fe,#7c3aed)" },
+    { lvl: 7,  min: 800,   title: "PYQ Hunter",         mr: "प्रश्नपत्रिका शिकारी",  tier: "Tactician",    svg: "target",  color: "#fde68a", bg: "linear-gradient(145deg,#451a03 0%,#d97706 100%)", border: "rgba(251,191,36,0.68)",  glow: "rgba(245,158,11,0.4)",   bar: "linear-gradient(90deg,#d97706,#fef3c7,#d97706)" },
+    { lvl: 8,  min: 1200,  title: "Speed Solver",       mr: "वेगवान अभ्यासक",       tier: "Sprinter",     svg: "bolt",    color: "#fda4af", bg: "linear-gradient(145deg,#4c0519 0%,#be123c 100%)", border: "rgba(251,113,133,0.68)", glow: "rgba(244,63,94,0.4)",    bar: "linear-gradient(90deg,#e11d48,#ffe4e6,#e11d48)" },
+    { lvl: 9,  min: 1800,  title: "Cutoff Cracker",     mr: "कटऑफ विजेता",          tier: "Silver",       svg: "award",   color: "#f1f5f9", bg: "linear-gradient(145deg,#18181b 0%,#52525b 100%)", border: "rgba(241,245,249,0.72)", glow: "rgba(226,232,240,0.36)", bar: "linear-gradient(90deg,#94a3b8,#ffffff,#94a3b8)" },
+    { lvl: 10, min: 2600,  title: "Merit Climber",      mr: "गुणवत्ता यादीकडे",     tier: "Emerald",      svg: "trend",   color: "#6ee7b7", bg: "linear-gradient(145deg,#022c22 0%,#10b981 100%)", border: "rgba(110,231,183,0.72)", glow: "rgba(16,185,129,0.42)",  bar: "linear-gradient(90deg,#059669,#d1fae5,#059669)" },
+    { lvl: 11, min: 3600,  title: "Mock Specialist",    mr: "मॉक तज्ज्ञ",           tier: "Sapphire",     svg: "star",    color: "#67e8f9", bg: "linear-gradient(145deg,#083344 0%,#06b6d4 100%)", border: "rgba(103,232,249,0.75)", glow: "rgba(34,211,238,0.42)",  bar: "linear-gradient(90deg,#0891b2,#cffafe,#0891b2)" },
+    { lvl: 12, min: 4800,  title: "Taluka Contender",   mr: "तालुका स्पर्धक",       tier: "Bronze Elite", svg: "award",   color: "#fef08a", bg: "linear-gradient(145deg,#422006 0%,#ca8a04 100%)", border: "rgba(250,204,21,0.78)",  glow: "rgba(250,204,21,0.44)",  bar: "linear-gradient(90deg,#ca8a04,#fef9c3,#ca8a04)" },
+    { lvl: 13, min: 6200,  title: "District Contender", mr: "जिल्हा स्पर्धक",       tier: "Platinum",     svg: "flame",   color: "#fed7aa", bg: "linear-gradient(145deg,#431407 0%,#ea580c 100%)", border: "rgba(251,146,60,0.8)",   glow: "rgba(249,115,22,0.46)",  bar: "linear-gradient(90deg,#ea580c,#ffedd5,#ea580c)" },
+    { lvl: 14, min: 8000,  title: "State Contender",    mr: "राज्यस्तरीय स्पर्धक",  tier: "Master",       svg: "star",    color: "#f5d0fe", bg: "linear-gradient(145deg,#2e1065 0%,#c026d3 100%)", border: "rgba(232,121,249,0.82)", glow: "rgba(217,70,239,0.48)",  bar: "linear-gradient(90deg,#c026d3,#fae8ff,#c026d3)" },
+    { lvl: 15, min: 10000, title: "Officer in Making",  mr: "भावी अधिकारी",         tier: "Grandmaster",  svg: "crown",   color: "#fde68a", bg: "linear-gradient(135deg,#0b132b 0%,#1e40af 45%,#d97706 100%)", border: "rgba(243,200,106,0.95)", glow: "rgba(243,200,106,0.52)", bar: "linear-gradient(90deg,#d9a441,#fef08a,#5eead4,#d9a441)" }
   ];
+
+  function buildAllBadges(stats) {
+    var icoCheck = '<svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round"><polyline points="20 6 9 17 4 12"/></svg>';
+    var icoBolt = '<svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"><polygon points="13 2 3 14 12 14 11 22 21 10 12 10 13 2"/></svg>';
+    var icoShield = '<svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.3" stroke-linecap="round" stroke-linejoin="round"><path d="M12 22s8-4 8-10V5l-8-3-8 3v7c0 6 8 10 8 10z"/></svg>';
+    var icoTarget = '<svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.3" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="10"/><circle cx="12" cy="12" r="6"/><circle cx="12" cy="12" r="2"/></svg>';
+    var icoStar = '<svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.3" stroke-linecap="round" stroke-linejoin="round"><polygon points="12 2 15.09 8.26 22 9.27 17 14.14 18.18 21.02 12 17.77 5.82 21.02 7 14.14 2 9.27 8.91 8.26 12 2"/></svg>';
+    var icoCrown = '<svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.3" stroke-linecap="round" stroke-linejoin="round"><path d="m2 4 3 12h14l3-12-6 7-4-7-4 7-6-7zm3 16h14"/></svg>';
+
+    var a = stats.totalAttempts;
+    var c = stats.totalCorrect;
+    var s = stats.totalSolved;
+    var h80 = stats.acc80;
+    var h85 = stats.acc85;
+    var h90 = stats.acc90;
+    var h95 = stats.acc95;
+    var h100 = stats.acc100;
+    var bm = stats.bookmarks;
+
+    return [
+      /* 1. Test Attempts Milestones (12) */
+      { name: "First Step",       req: "1 Test",       val: a, goal: 1,   tier: "emerald", ico: icoCheck },
+      { name: "Warm-Up",          req: "3 Tests",      val: a, goal: 3,   tier: "emerald", ico: icoCheck },
+      { name: "Getting Serious",  req: "5 Tests",      val: a, goal: 5,   tier: "emerald", ico: icoBolt },
+      { name: "Consistent",       req: "10 Tests",     val: a, goal: 10,  tier: "emerald", ico: icoBolt },
+      { name: "Habit Builder",    req: "15 Tests",     val: a, goal: 15,  tier: "purple",  ico: icoShield },
+      { name: "Mock Veteran",     req: "25 Tests",     val: a, goal: 25,  tier: "purple",  ico: icoShield },
+      { name: "Test Enthusiast",  req: "40 Tests",     val: a, goal: 40,  tier: "purple",  ico: icoStar },
+      { name: "Half Century",     req: "50 Tests",     val: a, goal: 50,  tier: "gold",    ico: icoStar },
+      { name: "Unstoppable",      req: "75 Tests",     val: a, goal: 75,  tier: "gold",    ico: icoCrown },
+      { name: "Centurion Tests",  req: "100 Tests",    val: a, goal: 100, tier: "gold",    ico: icoCrown },
+      { name: "Marathon Runner",  req: "150 Tests",    val: a, goal: 150, tier: "gold",    ico: icoCrown },
+      { name: "Exam Machine",     req: "200 Tests",    val: a, goal: 200, tier: "gold",    ico: icoCrown },
+
+      /* 2. Correct Answers Milestones (16) */
+      { name: "First 10",         req: "10 Correct",   val: c, goal: 10,    tier: "emerald", ico: icoCheck },
+      { name: "Quarter Hundred",  req: "25 Correct",   val: c, goal: 25,    tier: "emerald", ico: icoCheck },
+      { name: "Fifty Sharp",      req: "50 Correct",   val: c, goal: 50,    tier: "emerald", ico: icoBolt },
+      { name: "Century Club",     req: "100 Correct",  val: c, goal: 100,   tier: "emerald", ico: icoBolt },
+      { name: "Rising Mind",      req: "200 Correct",  val: c, goal: 200,   tier: "emerald", ico: icoShield },
+      { name: "300 Spartan",      req: "300 Correct",  val: c, goal: 300,   tier: "purple",  ico: icoShield },
+      { name: "Half-K Hero",      req: "500 Correct",  val: c, goal: 500,   tier: "purple",  ico: icoShield },
+      { name: "750 Force",        req: "750 Correct",  val: c, goal: 750,   tier: "purple",  ico: icoStar },
+      { name: "1K Warrior",       req: "1,000 Correct",val: c, goal: 1000,  tier: "gold",    ico: icoStar },
+      { name: "1.5K Strategist",  req: "1,500 Correct",val: c, goal: 1500,  tier: "gold",    ico: icoStar },
+      { name: "2K Contender",     req: "2,000 Correct",val: c, goal: 2000,  tier: "gold",    ico: icoShield },
+      { name: "2.5K Elite",       req: "2,500 Correct",val: c, goal: 2500,  tier: "gold",    ico: icoShield },
+      { name: "3.5K Finisher",    req: "3,500 Correct",val: c, goal: 3500,  tier: "gold",    ico: icoStar },
+      { name: "5K Master",        req: "5,000 Correct",val: c, goal: 5000,  tier: "gold",    ico: icoCrown },
+      { name: "7.5K Titan",       req: "7,500 Correct",val: c, goal: 7500,  tier: "gold",    ico: icoCrown },
+      { name: "10K Legend",       req: "10,000 Correct",val: c, goal: 10000,tier: "gold",    ico: icoCrown },
+
+      /* 3. Total Questions Solved (10) */
+      { name: "Explorer",         req: "25 Solved",    val: s, goal: 25,    tier: "emerald", ico: icoCheck },
+      { name: "Active Solver",    req: "100 Solved",   val: s, goal: 100,   tier: "emerald", ico: icoBolt },
+      { name: "Momentum",         req: "250 Solved",   val: s, goal: 250,   tier: "emerald", ico: icoBolt },
+      { name: "Practice Pro",     req: "500 Solved",   val: s, goal: 500,   tier: "purple",  ico: icoShield },
+      { name: "Relentless",       req: "1,000 Solved", val: s, goal: 1000,  tier: "purple",  ico: icoShield },
+      { name: "Volume King",      req: "2,000 Solved", val: s, goal: 2000,  tier: "gold",    ico: icoStar },
+      { name: "Hardcore",         req: "4,000 Solved", val: s, goal: 4000,  tier: "gold",    ico: icoStar },
+      { name: "Iron Mind",        req: "6,000 Solved", val: s, goal: 6000,  tier: "gold",    ico: icoCrown },
+      { name: "Apex Solver",      req: "8,000 Solved", val: s, goal: 8000,  tier: "gold",    ico: icoCrown },
+      { name: "12K Grandmaster",  req: "12,000 Solved",val: s, goal: 12000, tier: "gold",    ico: icoCrown },
+
+      /* 4. Accuracy & Precision (7) */
+      { name: "Sharp Eye",        req: "1x 80%+",      val: h80,  goal: 1,  tier: "emerald", ico: icoTarget },
+      { name: "Accuracy Ace",     req: "1x 85%+",      val: h85,  goal: 1,  tier: "purple",  ico: icoTarget },
+      { name: "Sniper",           req: "1x 90%+",      val: h90,  goal: 1,  tier: "purple",  ico: icoTarget },
+      { name: "Near Perfect",     req: "1x 95%+",      val: h95,  goal: 1,  tier: "gold",    ico: icoStar },
+      { name: "Flawless 100",     req: "1x 100%",      val: h100, goal: 1,  tier: "gold",    ico: icoCrown },
+      { name: "Consistent Ace",   req: "5x 85%+",      val: h85,  goal: 5,  tier: "gold",    ico: icoTarget },
+      { name: "Triple Sniper",    req: "3x 90%+",      val: h90,  goal: 3,  tier: "gold",    ico: icoCrown },
+
+      /* 5. Revision & Bookmarks (3) */
+      { name: "Note Collector",   req: "1 Bookmark",   val: bm, goal: 1,  tier: "emerald", ico: icoCheck },
+      { name: "Smart Reviser",    req: "5 Bookmarks",  val: bm, goal: 5,  tier: "purple",  ico: icoStar },
+      { name: "Archive Master",   req: "15 Bookmarks", val: bm, goal: 15, tier: "gold",    ico: icoCrown }
+    ];
+  }
 
   function openAllRanksModal(currentLvl, totalCorrect) {
     var existing = document.getElementById("ie-all-ranks-modal");
@@ -5041,24 +5165,24 @@ var KEY_DONE = "INSIMPLE_ONBOARDED_V10";
     var curObj = IE_RANKS.find(function (r) { return r.lvl === currentLvl; }) || IE_RANKS[0];
     var modal = document.createElement("div");
     modal.id = "ie-all-ranks-modal";
-    modal.style.cssText = "position:fixed;inset:0;z-index:10005;background:rgba(7,13,26,0.82);backdrop-filter:blur(8px);display:flex;align-items:center;justify-content:center;padding:16px;font-family:-apple-system,BlinkMacSystemFont,'Segoe UI',Roboto,sans-serif;";
+    modal.style.cssText = "position:fixed;inset:0;z-index:10005;background:rgba(7,13,26,0.84);backdrop-filter:blur(8px);display:flex;align-items:center;justify-content:center;padding:16px;font-family:-apple-system,BlinkMacSystemFont,'Segoe UI',Roboto,sans-serif;";
     var rows = IE_RANKS.map(function (r) {
       var unlocked = totalCorrect >= r.min;
       var isCurrent = r.lvl === currentLvl;
-      return '<div style="display:flex;align-items:center;justify-content:space-between;gap:10px;padding:11px 12px;border-radius:15px;margin-bottom:8px;background:' + r.bg + ';border:1.5px solid ' + (isCurrent ? '#f3c86a' : r.border) + ';box-shadow:' + (isCurrent ? '0 6px 18px ' + r.glow : '0 2px 6px rgba(0,0,0,0.18)') + ';opacity:' + (unlocked || isCurrent ? '1' : '0.72') + ';">' +
+      return '<div style="display:flex;align-items:center;justify-content:space-between;gap:10px;padding:11px 12px;border-radius:15px;margin-bottom:8px;background:' + r.bg + ';border:1.5px solid ' + (isCurrent ? '#f3c86a' : r.border) + ';box-shadow:' + (isCurrent ? '0 6px 18px ' + r.glow : '0 2px 6px rgba(0,0,0,0.2)') + ';opacity:' + (unlocked || isCurrent ? '1' : '0.76') + ';">' +
         '<div style="display:flex;align-items:center;gap:10px;min-width:0;">' +
-          '<span style="width:34px;height:34px;border-radius:10px;background:rgba(255,255,255,0.14);display:flex;align-items:center;justify-content:center;font-size:17px;flex-shrink:0;">' + r.ico + '</span>' +
+          '<span style="width:36px;height:36px;border-radius:11px;background:rgba(255,255,255,0.14);color:' + r.color + ';display:flex;align-items:center;justify-content:center;flex-shrink:0;">' + (IE_RANK_SVGS[r.svg] || IE_RANK_SVGS.star) + '</span>' +
           '<div style="min-width:0;">' +
             '<div style="font-size:13px;font-weight:800;color:' + r.color + ';display:flex;align-items:center;gap:6px;flex-wrap:wrap;">Rank ' + r.lvl + ' • ' + r.title + (isCurrent ? ' <span style="font-size:9px;background:#f3c86a;color:#0b132b;padding:2px 6px;border-radius:999px;font-weight:900;">YOU</span>' : '') + '</div>' +
-            '<div style="font-size:10.5px;color:rgba(255,255,255,0.8);font-weight:600;">' + r.mr + ' • ' + r.tier + ' Theme</div>' +
+            '<div style="font-size:10.5px;color:rgba(255,255,255,0.82);font-weight:600;">' + r.mr + ' • ' + r.tier + '</div>' +
           '</div>' +
         '</div>' +
-        '<div style="text-align:right;font-size:11.5px;font-weight:800;color:' + (unlocked ? '#6ee7b7' : 'rgba(255,255,255,0.65)') + ';white-space:nowrap;">' + (unlocked ? '✓ ' : '') + r.min.toLocaleString("en-IN") + '+</div>' +
+        '<div style="text-align:right;font-size:11.5px;font-weight:800;color:' + (unlocked ? '#6ee7b7' : 'rgba(255,255,255,0.7)') + ';white-space:nowrap;">' + (unlocked ? '✓ ' : '') + r.min.toLocaleString("en-IN") + '+</div>' +
       '</div>';
     }).join("");
     modal.innerHTML = '<div style="background:#0b132b;width:100%;max-width:380px;max-height:86vh;border-radius:24px;overflow:hidden;display:flex;flex-direction:column;box-shadow:0 24px 60px rgba(0,0,0,0.52);border:1px solid ' + curObj.border + ';">' +
       '<div style="background:' + curObj.bg + ';color:#fff;padding:16px 18px;display:flex;align-items:center;justify-content:space-between;border-bottom:1px solid rgba(255,255,255,0.12);">' +
-        '<div><div style="font-size:16px;font-weight:800;color:' + curObj.color + ';">' + curObj.ico + ' All 15 Exam Ranks</div><div style="font-size:11.5px;color:rgba(255,255,255,0.8);">Your score: ' + totalCorrect.toLocaleString("en-IN") + ' Correct Qs • Unique Theme Per Rank</div></div>' +
+        '<div><div style="font-size:16px;font-weight:800;color:' + curObj.color + ';">All 15 Exam Ranks</div><div style="font-size:11.5px;color:rgba(255,255,255,0.82);">Your score: ' + totalCorrect.toLocaleString("en-IN") + ' Correct Qs</div></div>' +
         '<button type="button" id="ie-ar-close" style="width:32px;height:32px;border-radius:10px;border:none;background:rgba(255,255,255,0.16);color:#fff;font-size:18px;font-weight:700;cursor:pointer;">×</button>' +
       '</div>' +
       '<div style="padding:12px 14px;overflow-y:auto;flex:1;">' + rows + '</div>' +
@@ -5068,21 +5192,58 @@ var KEY_DONE = "INSIMPLE_ONBOARDED_V10";
     modal.addEventListener("click", function (e) { if (e.target === modal) modal.remove(); });
   }
 
+  function openAllBadgesModal(badges, unlockedCount) {
+    var existing = document.getElementById("ie-all-badges-modal");
+    if (existing) existing.remove();
+    var modal = document.createElement("div");
+    modal.id = "ie-all-badges-modal";
+    modal.style.cssText = "position:fixed;inset:0;z-index:10005;background:rgba(7,13,26,0.84);backdrop-filter:blur(8px);display:flex;align-items:center;justify-content:center;padding:16px;font-family:-apple-system,BlinkMacSystemFont,'Segoe UI',Roboto,sans-serif;";
+    var cards = badges.map(function (b) {
+      var ok = b.val >= b.goal;
+      var bPct = Math.min(100, Math.round((Math.min(b.val, b.goal) / b.goal) * 100));
+      var cls = 'ie-badge-pill' + (ok ? (' unlocked' + (b.tier === 'gold' ? ' gold' : (b.tier === 'purple' ? ' purple' : ''))) : '');
+      return '<div class="' + cls + '">' +
+        '<div class="ie-badge-top">' +
+          '<span class="ie-b-ico">' + b.ico + '</span>' +
+          '<span class="ie-b-info"><span class="ie-b-name">' + b.name + '</span><span class="ie-b-req">' + (ok ? 'Unlocked ✓' : (Math.min(b.val, b.goal).toLocaleString("en-IN") + '/' + b.goal.toLocaleString("en-IN"))) + '</span></span>' +
+        '</div>' +
+        '<div class="ie-badge-prog"><div class="ie-badge-prog-fill" style="width:' + bPct + '%;"></div></div>' +
+      '</div>';
+    }).join("");
+    modal.innerHTML = '<div style="background:#0b132b;width:100%;max-width:390px;max-height:86vh;border-radius:24px;overflow:hidden;display:flex;flex-direction:column;box-shadow:0 24px 60px rgba(0,0,0,0.52);border:1px solid rgba(243,200,106,0.4);">' +
+      '<div style="background:linear-gradient(135deg,#0f172a,#1e3a8a);color:#fff;padding:16px 18px;display:flex;align-items:center;justify-content:space-between;border-bottom:1px solid rgba(255,255,255,0.12);">' +
+        '<div><div style="font-size:16px;font-weight:800;color:#f3c86a;">All ' + badges.length + ' Achievement Badges</div><div style="font-size:11.5px;color:rgba(255,255,255,0.8);">' + unlockedCount + ' of ' + badges.length + ' Unlocked</div></div>' +
+        '<button type="button" id="ie-ab-close" style="width:32px;height:32px;border-radius:10px;border:none;background:rgba(255,255,255,0.16);color:#fff;font-size:18px;font-weight:700;cursor:pointer;">×</button>' +
+      '</div>' +
+      '<div style="padding:12px 14px;overflow-y:auto;flex:1;display:grid;grid-template-columns:repeat(2,1fr);gap:8px;align-content:start;">' + cards + '</div>' +
+    '</div>';
+    document.body.appendChild(modal);
+    modal.querySelector("#ie-ab-close").addEventListener("click", function () { modal.remove(); });
+    modal.addEventListener("click", function (e) { if (e.target === modal) modal.remove(); });
+  }
+
   function computeUserRank() {
     var totalCorrect = 0;
     var totalSolved = 0;
     var totalAttempts = 0;
-    var highAccCount = 0;
+    var acc80 = 0, acc85 = 0, acc90 = 0, acc95 = 0, acc100 = 0;
+    var bookmarks = 0;
     try {
       var st = JSON.parse(localStorage.getItem("INSIMPLE_STUDENT_STATE_V2") || "null");
       var atts = (st && Array.isArray(st.attempts)) ? st.attempts : [];
       totalAttempts = atts.length;
+      bookmarks = ((st && Array.isArray(st.bookmarksQ)) ? st.bookmarksQ.length : 0) + ((st && Array.isArray(st.bookmarksN)) ? st.bookmarksN.length : 0);
       atts.forEach(function (a) {
         var c = Number(a.correct) || 0;
         var w = Number(a.wrong) || 0;
+        var acc = Number(a.accuracy) || 0;
         totalCorrect += c;
         totalSolved += (c + w);
-        if ((Number(a.accuracy) || 0) >= 85) highAccCount++;
+        if (acc >= 80) acc80++;
+        if (acc >= 85) acc85++;
+        if (acc >= 90) acc90++;
+        if (acc >= 95) acc95++;
+        if (acc >= 100) acc100++;
       });
     } catch (e) {}
 
@@ -5104,75 +5265,74 @@ var KEY_DONE = "INSIMPLE_ONBOARDED_V10";
       nextTxt = (next.min - totalCorrect).toLocaleString("en-IN") + " Qs to " + next.title;
     }
 
-    var icoCheck = '<svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round"><polyline points="20 6 9 17 4 12"/></svg>';
-    var icoBolt = '<svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"><polygon points="13 2 3 14 12 14 11 22 21 10 12 10 13 2"/></svg>';
-    var icoShield = '<svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.3" stroke-linecap="round" stroke-linejoin="round"><path d="M12 22s8-4 8-10V5l-8-3-8 3v7c0 6 8 10 8 10z"/></svg>';
-    var icoTarget = '<svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.3" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="10"/><circle cx="12" cy="12" r="6"/><circle cx="12" cy="12" r="2"/></svg>';
-    var icoStar = '<svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.3" stroke-linecap="round" stroke-linejoin="round"><polygon points="12 2 15.09 8.26 22 9.27 17 14.14 18.18 21.02 12 17.77 5.82 21.02 7 14.14 2 9.27 8.91 8.26 12 2"/></svg>';
-    var icoCrown = '<svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.3" stroke-linecap="round" stroke-linejoin="round"><path d="m2 4 3 12h14l3-12-6 7-4-7-4 7-6-7zm3 16h14"/></svg>';
+    var allBadges = buildAllBadges({
+      totalCorrect: totalCorrect, totalSolved: totalSolved, totalAttempts: totalAttempts,
+      acc80: acc80, acc85: acc85, acc90: acc90, acc95: acc95, acc100: acc100, bookmarks: bookmarks
+    });
+    var unlockedCount = allBadges.filter(function (b) { return b.val >= b.goal; }).length;
 
-    var badges = [
-      { name: "First Test",   req: "1 Attempt",   val: totalAttempts, goal: 1,     tier: "emerald", ico: icoCheck },
-      { name: "Century Club", req: "100 Qs",      val: totalCorrect,  goal: 100,   tier: "emerald", ico: icoBolt },
-      { name: "Half-K Hero",  req: "500 Qs",      val: totalCorrect,  goal: 500,   tier: "purple",  ico: icoShield },
-      { name: "Accuracy Ace", req: "1x 85%+",     val: highAccCount,  goal: 1,     tier: "purple",  ico: icoTarget },
-      { name: "1K Warrior",   req: "1,000 Qs",    val: totalCorrect,  goal: 1000,  tier: "gold",    ico: icoStar },
-      { name: "2.5K Elite",   req: "2,500 Qs",    val: totalCorrect,  goal: 2500,  tier: "gold",    ico: icoShield },
-      { name: "5K Master",    req: "5,000 Qs",    val: totalCorrect,  goal: 5000,  tier: "gold",    ico: icoStar },
-      { name: "10K Legend",   req: "10,000 Qs",   val: totalCorrect,  goal: 10000, tier: "gold",    ico: icoCrown }
-    ];
-    var unlockedCount = badges.filter(function (b) { return b.val >= b.goal; }).length;
+    /* Show unlocked first (or closest to unlock) in compact 6-badge preview grid */
+    var previewBadges = allBadges.slice().sort(function (a, b) {
+      var aOk = a.val >= a.goal ? 1 : 0;
+      var bOk = b.val >= b.goal ? 1 : 0;
+      if (aOk !== bOk) return bOk - aOk;
+      return (b.val / b.goal) - (a.val / a.goal);
+    }).slice(0, 6);
 
-    /* Also theme the Sidebar header dynamically to match the user's current Rank */
     var sbHeader = document.querySelector(".ie-sb-header");
-    if (sbHeader) {
-      sbHeader.style.background = cur.bg;
-    }
+    if (sbHeader) sbHeader.style.background = cur.bg;
 
     var box = document.getElementById("ie-rank-box");
     if (box) {
-      box.innerHTML = '<div class="ie-rank-card" style="background:' + cur.bg + ';border-color:' + cur.border + ';box-shadow:0 10px 24px ' + cur.glow + ';--ie-rank-glow:' + cur.glow + ';">' +
-        '<div class="ie-rank-hero">' +
-          '<div class="ie-rank-emblem">' + cur.ico + '</div>' +
-          '<div class="ie-rank-head-info">' +
-            '<div class="ie-rank-title" style="color:' + cur.color + '">' + cur.title + '</div>' +
-            '<div class="ie-rank-tier-tag" style="color:' + cur.color + '">' + cur.tier + ' Theme • ' + cur.mr + '</div>' +
+      box.innerHTML =
+        /* SECTION 1: SHINY RANK CARD */
+        '<div class="ie-rank-card" style="background:' + cur.bg + ';border-color:' + cur.border + ';box-shadow:0 10px 26px ' + cur.glow + ';--ie-rank-glow:' + cur.glow + ';margin-bottom:10px;">' +
+          '<div class="ie-rank-hero">' +
+            '<div class="ie-rank-emblem" style="color:' + cur.color + ';border-color:' + cur.border + ';">' + (IE_RANK_SVGS[cur.svg] || IE_RANK_SVGS.star) + '</div>' +
+            '<div class="ie-rank-head-info">' +
+              '<div class="ie-rank-title" style="color:' + cur.color + '">' + cur.title + '</div>' +
+              '<div class="ie-rank-tier-tag" style="color:' + cur.color + '">' + cur.tier + ' • ' + cur.mr + '</div>' +
+            '</div>' +
+            '<span class="ie-rank-lvl">R' + cur.lvl + '/15</span>' +
           '</div>' +
-          '<span class="ie-rank-lvl">R' + cur.lvl + '/15</span>' +
+          '<div class="ie-rank-mr" style="margin-bottom:7px;font-weight:700;">' + totalCorrect.toLocaleString("en-IN") + ' Correct / ' + totalSolved.toLocaleString("en-IN") + ' Solved (' + avgAcc + '% acc)</div>' +
+          '<div class="ie-rank-track"><div class="ie-rank-fill" style="width:' + pct + '%;background:' + cur.bar + ';"></div></div>' +
+          '<div class="ie-rank-next-pill">' +
+            '<span>' + pct + '% Complete</span>' +
+            '<span style="color:' + cur.color + ';">' + nextTxt + '</span>' +
+          '</div>' +
+          '<button type="button" id="ie-view-all-ranks" style="width:100%;margin-top:10px;padding:8px 10px;border-radius:11px;border:1px solid ' + cur.border + ';background:rgba(255,255,255,0.12);color:' + cur.color + ';font-size:11.5px;font-weight:800;cursor:pointer;">Explore All 15 Ranks →</button>' +
         '</div>' +
-        '<div class="ie-rank-mr" style="margin-bottom:7px;font-weight:700;">' + totalCorrect.toLocaleString("en-IN") + ' Correct / ' + totalSolved.toLocaleString("en-IN") + ' Solved (' + avgAcc + '% acc)</div>' +
-        '<div class="ie-rank-track"><div class="ie-rank-fill" style="width:' + pct + '%;background:' + cur.bar + ';"></div></div>' +
-        '<div class="ie-rank-next-pill">' +
-          '<span>' + pct + '% Complete</span>' +
-          '<span style="color:' + cur.color + ';">' + nextTxt + '</span>' +
-        '</div>' +
-        '<div class="ie-badges-header"><span>Achievement Badges</span><span>' + unlockedCount + '/' + badges.length + ' Unlocked</span></div>' +
-        '<div class="ie-badges-grid">' +
-          badges.map(function (b) {
-            var ok = b.val >= b.goal;
-            var bPct = Math.min(100, Math.round((Math.min(b.val, b.goal) / b.goal) * 100));
-            var cls = 'ie-badge-pill' + (ok ? (' unlocked' + (b.tier === 'gold' ? ' gold' : (b.tier === 'purple' ? ' purple' : ''))) : '');
-            return '<div class="' + cls + '">' +
-              '<div class="ie-badge-top">' +
-                '<span class="ie-b-ico">' + b.ico + '</span>' +
-                '<span class="ie-b-info"><span class="ie-b-name">' + b.name + '</span><span class="ie-b-req">' + (ok ? 'Unlocked ✓' : (Math.min(b.val, b.goal).toLocaleString("en-IN") + '/' + b.goal.toLocaleString("en-IN"))) + '</span></span>' +
-              '</div>' +
-              '<div class="ie-badge-prog"><div class="ie-badge-prog-fill" style="width:' + bPct + '%;"></div></div>' +
-            '</div>';
-          }).join('') +
-        '</div>' +
-        '<button type="button" id="ie-view-all-ranks" style="width:100%;margin-top:12px;padding:9px 10px;border-radius:12px;border:1px solid ' + cur.border + ';background:rgba(255,255,255,0.1);color:' + cur.color + ';font-size:11.5px;font-weight:800;cursor:pointer;letter-spacing:0.2px;">Explore All 15 Rank Themes →</button>' +
-      '</div>';
+
+        /* SECTION 2: SEPARATE ACHIEVEMENT BADGES CARD (48 TOTAL) */
+        '<div class="ie-badges-card">' +
+          '<div class="ie-badges-header" style="margin-top:0;margin-bottom:8px;"><span>Achievement Badges</span><span style="color:#f3c86a;">' + unlockedCount + '/' + allBadges.length + ' Unlocked</span></div>' +
+          '<div class="ie-badges-grid">' +
+            previewBadges.map(function (b) {
+              var ok = b.val >= b.goal;
+              var bPct = Math.min(100, Math.round((Math.min(b.val, b.goal) / b.goal) * 100));
+              var cls = 'ie-badge-pill' + (ok ? (' unlocked' + (b.tier === 'gold' ? ' gold' : (b.tier === 'purple' ? ' purple' : ''))) : '');
+              return '<div class="' + cls + '">' +
+                '<div class="ie-badge-top">' +
+                  '<span class="ie-b-ico">' + b.ico + '</span>' +
+                  '<span class="ie-b-info"><span class="ie-b-name">' + b.name + '</span><span class="ie-b-req">' + (ok ? 'Unlocked ✓' : (Math.min(b.val, b.goal).toLocaleString("en-IN") + '/' + b.goal.toLocaleString("en-IN"))) + '</span></span>' +
+                '</div>' +
+                '<div class="ie-badge-prog"><div class="ie-badge-prog-fill" style="width:' + bPct + '%;"></div></div>' +
+              '</div>';
+            }).join('') +
+          '</div>' +
+          '<button type="button" id="ie-view-all-badges" style="width:100%;margin-top:10px;padding:8px 10px;border-radius:11px;border:1px solid rgba(243,200,106,0.45);background:rgba(243,200,106,0.12);color:#f3c86a;font-size:11.5px;font-weight:800;cursor:pointer;">View All ' + allBadges.length + ' Badges →</button>' +
+        '</div>';
+
       var vBtn = document.getElementById("ie-view-all-ranks");
-      if (vBtn) {
-        vBtn.addEventListener("click", function () {
-          openAllRanksModal(cur.lvl, totalCorrect);
-        });
-      }
+      if (vBtn) vBtn.addEventListener("click", function () { openAllRanksModal(cur.lvl, totalCorrect); });
+      var bBtn = document.getElementById("ie-view-all-badges");
+      if (bBtn) bBtn.addEventListener("click", function () { openAllBadgesModal(allBadges, unlockedCount); });
     }
+
     var sbBadge = document.querySelector(".ie-sb-badge");
     if (sbBadge) {
-      sbBadge.textContent = cur.ico + " Rank " + cur.lvl + " • " + cur.title;
+      sbBadge.textContent = "R" + cur.lvl + " • " + cur.title;
       sbBadge.style.background = cur.bar;
       sbBadge.style.color = "#0b132b";
     }
