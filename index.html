@@ -10,7 +10,7 @@
   <link rel="manifest" href="manifest.json">
   <script>
     if ('serviceWorker' in navigator) {
-      navigator.serviceWorker.register('sw.js?v=21').catch(function () {});
+      navigator.serviceWorker.register('sw.js?v=23').catch(function () {});
     }
   </script>
   <script id="insimple-config">
@@ -456,19 +456,30 @@
   .ie-subpage-back {
     width: 36px;
     height: 36px;
-    border-radius: 10px;
+    border-radius: 50%;
     background: rgba(255,255,255,0.12);
+    border: 1px solid rgba(255,255,255,0.22);
     color: #fff;
     display: inline-flex;
     align-items: center;
     justify-content: center;
-    font-size: 18px;
-    font-weight: 800;
-    border: none;
     cursor: pointer;
     flex-shrink: 0;
+    transition: transform 0.14s ease, background 0.16s ease;
+    backdrop-filter: blur(6px);
+    -webkit-backdrop-filter: blur(6px);
   }
-  .ie-subpage-back:active { background: rgba(255,255,255,0.22); }
+  .ie-subpage-back:active {
+    transform: scale(0.92);
+    background: rgba(255,255,255,0.24);
+  }
+  .pyq-num-sub {
+    font-size: 11px;
+    font-weight: 600;
+    color: var(--text-light);
+    margin-top: 2px;
+    line-height: 1.25;
+  }
   .ie-subpage-title {
     font-size: 15px;
     font-weight: 800;
@@ -2453,7 +2464,7 @@
         '<div>' +
           '<div style="font-size:10.5px;font-weight:800;color:#fde68a;letter-spacing:0.6px;margin-bottom:2px;">PREVIOUS YEAR QUESTIONS</div>' +
           '<div style="font-size:15.5px;font-weight:800;">Practice Old Exam Questions</div>' +
-          '<div style="font-size:12px;opacity:0.86;margin-top:2px;">Subject &amp; topic-wise PYQ practice</div>' +
+          '<div style="font-size:12px;opacity:0.86;margin-top:2px;">विषय व घटकानुसार सराव • Subject &amp; topic-wise</div>' +
         '</div>' +
         '<span style="background:rgba(255,255,255,0.18);padding:7px 12px;border-radius:10px;font-size:12px;font-weight:800;white-space:nowrap;">Open →</span>' +
       '</div>';
@@ -2673,36 +2684,247 @@
 
     function pad2(n) { return n < 10 ? "0" + n : String(n); }
 
+    var IE_BACK_SVG = '<svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"><polyline points="15 18 9 12 15 6"/></svg>';
+
+    var IE_EXAM_MR = {
+      mpsc: "एमपीएससी राज्यसेवा",
+      groupbc: "गट ब आणि क (संयुक्त)",
+      police: "पोलीस भरती",
+      all: "सर्व परीक्षा"
+    };
+
+    var IE_SUBJ_MR = {
+      "Polity": "भारतीय राज्यशास्त्र",
+      "History": "इतिहास",
+      "Geography": "भूगोल",
+      "Economics": "अर्थशास्त्र",
+      "Science": "सामान्य विज्ञान",
+      "Maths": "अंकगणित",
+      "Reasoning": "बुद्धिमत्ता चाचणी",
+      "Marathi Grammar": "मराठी व्याकरण",
+      "English Grammar": "इंग्रजी व्याकरण",
+      "GK": "सामान्य ज्ञान",
+      "Maharashtra GK": "महाराष्ट्र सामान्य ज्ञान",
+      "Current Affairs": "चालू घडामोडी",
+      "General": "सामान्य"
+    };
+
+    function pyqExamMr(code, obj) {
+      if (obj && typeof obj === "object" && obj.nameMr) return obj.nameMr;
+      return IE_EXAM_MR[code] || "";
+    }
+    function pyqSubjMr(name, obj) {
+      if (obj && typeof obj === "object" && obj.nameMr) return obj.nameMr;
+      return IE_SUBJ_MR[name] || "";
+    }
+
+
+    /* Complete Bilingual MPSC Rajyaseva Subject & Topic Hierarchy */
+    var IE_MPSC_PYQ_TREE = [
+      {
+        nameEn: "Current Affairs", nameMr: "चालू घडामोडी",
+        topics: [
+          { nameEn: "National Current Affairs", nameMr: "राष्ट्रीय चालू घडामोडी" },
+          { nameEn: "International Current Affairs", nameMr: "आंतरराष्ट्रीय चालू घडामोडी" },
+          { nameEn: "Government Schemes", nameMr: "शासकीय योजना" },
+          { nameEn: "Awards and Honours", nameMr: "पुरस्कार व सन्मान" },
+          { nameEn: "Sports", nameMr: "क्रीडा" },
+          { nameEn: "Science and Technology Updates", nameMr: "विज्ञान व तंत्रज्ञानातील घडामोडी" },
+          { nameEn: "Reports and Indexes", nameMr: "अहवाल व निर्देशांक" }
+        ]
+      },
+      {
+        nameEn: "History", nameMr: "इतिहास",
+        topics: [
+          { nameEn: "Ancient India", nameMr: "प्राचीन भारत" },
+          { nameEn: "Medieval India", nameMr: "मध्ययुगीन भारत" },
+          { nameEn: "Modern India", nameMr: "आधुनिक भारत" },
+          { nameEn: "Indian Freedom Movement", nameMr: "भारतीय स्वातंत्र्य चळवळ" },
+          { nameEn: "Maharashtra History", nameMr: "महाराष्ट्राचा इतिहास" },
+          { nameEn: "Social and Religious Reform Movements", nameMr: "सामाजिक व धार्मिक सुधारणा चळवळी" }
+        ]
+      },
+      {
+        nameEn: "Geography", nameMr: "भूगोल",
+        topics: [
+          { nameEn: "Physical Geography", nameMr: "प्राकृतिक भूगोल" },
+          { nameEn: "Indian Geography", nameMr: "भारताचा भूगोल" },
+          { nameEn: "Maharashtra Geography", nameMr: "महाराष्ट्राचा भूगोल" },
+          { nameEn: "World Geography", nameMr: "जगाचा भूगोल" },
+          { nameEn: "Climate and Monsoon", nameMr: "हवामान व मान्सून" },
+          { nameEn: "Rivers and Water Resources", nameMr: "नद्या व जलसंपत्ती" },
+          { nameEn: "Agriculture and Minerals", nameMr: "शेती व खनिजे" },
+          { nameEn: "Population and Settlements", nameMr: "लोकसंख्या व वसाहती" }
+        ]
+      },
+      {
+        nameEn: "Indian Polity", nameMr: "भारतीय राज्यव्यवस्था",
+        topics: [
+          { nameEn: "Constitution", nameMr: "भारतीय संविधान" },
+          { nameEn: "Preamble and Citizenship", nameMr: "प्रस्तावना व नागरिकत्व" },
+          { nameEn: "Fundamental Rights and Duties", nameMr: "मूलभूत हक्क व कर्तव्ये" },
+          { nameEn: "Directive Principles", nameMr: "राज्याच्या मार्गदर्शक तत्त्वे" },
+          { nameEn: "President and Governor", nameMr: "राष्ट्रपती व राज्यपाल" },
+          { nameEn: "Parliament and State Legislature", nameMr: "संसद व राज्य विधिमंडळ" },
+          { nameEn: "Judiciary", nameMr: "न्यायव्यवस्था" },
+          { nameEn: "Local Self-Government", nameMr: "स्थानिक स्वराज्य संस्था" },
+          { nameEn: "Constitutional Bodies", nameMr: "संवैधानिक संस्था" },
+          { nameEn: "Elections and Political System", nameMr: "निवडणुका व राजकीय व्यवस्था" }
+        ]
+      },
+      {
+        nameEn: "Economy", nameMr: "अर्थव्यवस्था",
+        topics: [
+          { nameEn: "Basic Economic Concepts", nameMr: "अर्थशास्त्राच्या मूलभूत संकल्पना" },
+          { nameEn: "National Income", nameMr: "राष्ट्रीय उत्पन्न" },
+          { nameEn: "Money and Banking", nameMr: "पैसा व बँकिंग" },
+          { nameEn: "Inflation", nameMr: "महागाई" },
+          { nameEn: "Budget and Taxation", nameMr: "अर्थसंकल्प व करप्रणाली" },
+          { nameEn: "Planning and Development", nameMr: "नियोजन व विकास" },
+          { nameEn: "Poverty and Unemployment", nameMr: "गरिबी व बेरोजगारी" },
+          { nameEn: "Agriculture and Industry", nameMr: "शेती व उद्योग" },
+          { nameEn: "Maharashtra Economy", nameMr: "महाराष्ट्राची अर्थव्यवस्था" },
+          { nameEn: "External Trade", nameMr: "परकीय व्यापार" }
+        ]
+      },
+      {
+        nameEn: "Environment & Ecology", nameMr: "पर्यावरण व परिसंस्था",
+        topics: [
+          { nameEn: "Ecosystem and Biodiversity", nameMr: "परिसंस्था व जैवविविधता" },
+          { nameEn: "Food Chain and Food Web", nameMr: "अन्नसाखळी व अन्नजाळे" },
+          { nameEn: "Natural Resources", nameMr: "नैसर्गिक संसाधने" },
+          { nameEn: "Pollution", nameMr: "प्रदूषण" },
+          { nameEn: "Climate Change and Global Warming", nameMr: "हवामान बदल व जागतिक तापमानवाढ" },
+          { nameEn: "Conservation and Protected Areas", nameMr: "संवर्धन व संरक्षित क्षेत्रे" },
+          { nameEn: "Environmental Laws and Agreements", nameMr: "पर्यावरणीय कायदे व करार" }
+        ]
+      },
+      {
+        nameEn: "General Science", nameMr: "सामान्य विज्ञान",
+        topics: [
+          { nameEn: "Physics", nameMr: "भौतिकशास्त्र" },
+          { nameEn: "Chemistry", nameMr: "रसायनशास्त्र" },
+          { nameEn: "Biology", nameMr: "जीवशास्त्र" },
+          { nameEn: "Human Body and Health", nameMr: "मानवी शरीर व आरोग्य" },
+          { nameEn: "Diseases and Nutrition", nameMr: "रोग व पोषण" },
+          { nameEn: "Genetics and Cell Biology", nameMr: "अनुवंशशास्त्र व पेशीशास्त्र" },
+          { nameEn: "Everyday Science", nameMr: "दैनंदिन जीवनातील विज्ञान" },
+          { nameEn: "Space and Technology", nameMr: "अवकाश व तंत्रज्ञान" }
+        ]
+      },
+      {
+        nameEn: "Comprehension", nameMr: "आकलन क्षमता",
+        topics: [
+          { nameEn: "English Comprehension", nameMr: "इंग्रजी आकलन" },
+          { nameEn: "Marathi Comprehension", nameMr: "मराठी आकलन" },
+          { nameEn: "Passage-based Questions", nameMr: "उताऱ्यावर आधारित प्रश्न" }
+        ]
+      },
+      {
+        nameEn: "Interpersonal & Communication Skills", nameMr: "आंतरवैयक्तिक व संवाद कौशल्ये",
+        topics: [
+          { nameEn: "Communication Basics", nameMr: "संवादाची मूलतत्त्वे" },
+          { nameEn: "Verbal and Non-verbal Communication", nameMr: "मौखिक व अमौखिक संवाद" },
+          { nameEn: "Interpersonal Relations", nameMr: "आंतरवैयक्तिक संबंध" }
+        ]
+      },
+      {
+        nameEn: "Logical Reasoning & Analytical Ability", nameMr: "तार्किक विचार व विश्लेषण क्षमता",
+        topics: [
+          { nameEn: "Series and Patterns", nameMr: "मालिका व आकृतिबंध" },
+          { nameEn: "Coding and Decoding", nameMr: "सांकेतिक भाषा व विसंकेतन" },
+          { nameEn: "Blood Relations", nameMr: "रक्तसंबंध" },
+          { nameEn: "Direction and Distance", nameMr: "दिशा व अंतर" },
+          { nameEn: "Ranking and Arrangement", nameMr: "क्रमवारी व मांडणी" },
+          { nameEn: "Syllogism and Statements", nameMr: "न्यायवाक्ये व विधानांवरील प्रश्न" },
+          { nameEn: "Puzzles", nameMr: "कोडी" },
+          { nameEn: "Analytical Reasoning", nameMr: "विश्लेषणात्मक तर्कशक्ती" }
+        ]
+      },
+      {
+        nameEn: "Decision Making & Problem Solving", nameMr: "निर्णय क्षमता व समस्या निराकरण",
+        topics: [
+          { nameEn: "Decision-based Situations", nameMr: "निर्णयाधारित परिस्थिती" },
+          { nameEn: "Problem-solving Situations", nameMr: "समस्या निराकरणाधारित परिस्थिती" }
+        ]
+      },
+      {
+        nameEn: "General Mental Ability", nameMr: "सामान्य मानसिक क्षमता",
+        topics: [
+          { nameEn: "Analogy and Classification", nameMr: "समानता व वर्गीकरण" },
+          { nameEn: "Odd One Out", nameMr: "गटात न बसणारा घटक" },
+          { nameEn: "Calendar and Clock", nameMr: "दिनदर्शिका व घड्याळ" },
+          { nameEn: "Basic Mental Ability", nameMr: "मूलभूत मानसिक क्षमता" }
+        ]
+      },
+      {
+        nameEn: "Basic Numeracy", nameMr: "मूलभूत संख्यात्मक क्षमता",
+        topics: [
+          { nameEn: "Number System", nameMr: "संख्या पद्धती" },
+          { nameEn: "Simplification", nameMr: "सरलीकरण" },
+          { nameEn: "Percentage", nameMr: "टक्केवारी" },
+          { nameEn: "Ratio and Proportion", nameMr: "गुणोत्तर व प्रमाण" },
+          { nameEn: "Average", nameMr: "सरासरी" },
+          { nameEn: "Profit and Loss", nameMr: "नफा व तोटा" },
+          { nameEn: "Simple and Compound Interest", nameMr: "सरळव्याज व चक्रवाढ व्याज" },
+          { nameEn: "Time and Work", nameMr: "काम व वेळ" },
+          { nameEn: "Time, Speed and Distance", nameMr: "वेळ, वेग व अंतर" }
+        ]
+      },
+      {
+        nameEn: "Data Interpretation", nameMr: "माहितीचे विश्लेषण",
+        topics: [
+          { nameEn: "Tables", nameMr: "तक्ते" },
+          { nameEn: "Bar Graphs", nameMr: "स्तंभालेख" },
+          { nameEn: "Line Graphs", nameMr: "रेषालेख" },
+          { nameEn: "Pie Charts", nameMr: "वर्तुळालेख" },
+          { nameEn: "Data Comparison", nameMr: "माहितीची तुलना" },
+          { nameEn: "Data Sufficiency", nameMr: "माहितीची पर्याप्तता" }
+        ]
+      }
+    ];
+
     function renderPYQ() {
       var allQs = getAllPyqQuestions();
       var customExams = Array.isArray(catalog.pyqExams) ? catalog.pyqExams : [];
       var customSubjs = Array.isArray(catalog.pyqSubjects) ? catalog.pyqSubjects : [];
 
-      /* STEP 1: SELECT EXAM */
+      /* STEP 1: SELECT EXAM (Bilingual, NO question counts) */
       if (!ui.pyqExam) {
-        var examMap = { "mpsc": 0, "groupbc": 0, "police": 0 };
+        var examObjs = {
+          "mpsc": { code: "mpsc", nameEn: "MPSC Rajyaseva", nameMr: "एमपीएससी राज्यसेवा" },
+          "groupbc": { code: "groupbc", nameEn: "Group B & C", nameMr: "गट ब आणि क (संयुक्त)" },
+          "police": { code: "police", nameEn: "Police Bharti", nameMr: "पोलीस भरती" }
+        };
         customExams.forEach(function (ex) {
           var code = typeof ex === "string" ? ex : (ex.code || ex.id || "");
-          if (code && examMap[code] === undefined) examMap[code] = 0;
+          if (code && !examObjs[code]) {
+            examObjs[code] = {
+              code: code,
+              nameEn: (typeof ex === "object" && (ex.nameEn || ex.name)) || examLabel(code),
+              nameMr: pyqExamMr(code, ex)
+            };
+          }
         });
         allQs.forEach(function (q) {
           var ex = q.exam || "all";
-          examMap[ex] = (examMap[ex] || 0) + 1;
+          if (!examObjs[ex]) examObjs[ex] = { code: ex, nameEn: examLabel(ex), nameMr: pyqExamMr(ex, null) };
         });
-        var exams = Object.keys(examMap);
+        var exams = Object.keys(examObjs);
         return '<div class="ie-subpage-bar">' +
-            '<button type="button" class="ie-subpage-back" data-action="nav" data-tab="home" aria-label="Back">←</button>' +
-            '<div class="ie-subpage-title">Previous Year Questions</div>' +
+            '<button type="button" class="ie-subpage-back" data-action="nav" data-tab="home" aria-label="Back">' + IE_BACK_SVG + '</button>' +
+            '<div class="ie-subpage-title">Previous Year Questions • मागील प्रश्नपत्रिका</div>' +
           '</div>' +
           '<div class="ie-subpage-content">' +
-            '<div style="font-size:12.5px;font-weight:700;color:var(--text-light);margin-bottom:12px;">SELECT EXAM TO PRACTICE</div>' +
+            '<div style="font-size:12px;font-weight:800;color:var(--text-light);margin-bottom:12px;letter-spacing:0.4px;">SELECT EXAM • परीक्षा निवडा</div>' +
             '<div class="pyq-num-grid" style="grid-template-columns:1fr;">' +
               exams.map(function (ex, i) {
+                var eObj = examObjs[ex];
                 return '<div class="pyq-num-card" data-action="pyq-open-exam" data-exam="' + esc(ex) + '" role="button" tabindex="0">' +
                   '<span class="pyq-num-idx">' + pad2(i + 1) + '</span>' +
                   '<div class="pyq-num-info" style="flex:1;">' +
-                    '<div class="pyq-num-name" style="font-size:14.5px;">' + esc(examLabel(ex)) + '</div>' +
-                    '<div class="pyq-num-count">' + examMap[ex] + ' Old Exam Questions</div>' +
+                    '<div class="pyq-num-name" style="font-size:14.5px;">' + esc(eObj.nameEn) + '</div>' +
+                    (eObj.nameMr ? '<div class="pyq-num-sub">' + esc(eObj.nameMr) + '</div>' : '') +
                   '</div>' +
                   '<span style="color:var(--primary);font-weight:900;font-size:16px;">→</span>' +
                 '</div>';
@@ -2712,64 +2934,102 @@
       }
 
       var examQs = allQs.filter(function (q) { return (q.exam || "all") === ui.pyqExam; });
+      var curExamMr = IE_EXAM_MR[ui.pyqExam] || "";
 
-      /* STEP 2: SELECT SUBJECT (Clean 01, 02, 03... 2-column grid like MPSC Sarthi) */
+      /* STEP 2: SELECT SUBJECT (Bilingual 2-column grid, NO question counts) */
       if (!ui.pyqSubject) {
-        var subjMap = {};
+        var subjObjs = {};
+        var subjOrder = [];
+        function addSubj(name, mr) {
+          if (!name) return;
+          if (!subjObjs[name]) {
+            subjObjs[name] = { nameEn: name, nameMr: mr || pyqSubjMr(name, null) };
+            subjOrder.push(name);
+          } else if (mr && !subjObjs[name].nameMr) {
+            subjObjs[name].nameMr = mr;
+          }
+        }
+        if (ui.pyqExam === "mpsc") {
+          IE_MPSC_PYQ_TREE.forEach(function (s) { addSubj(s.nameEn, s.nameMr); });
+        }
         customSubjs.forEach(function (s) {
           var name = typeof s === "string" ? s : (s.name || s.titleEn || "");
           var sExam = (typeof s === "object" && s.exam) ? s.exam : null;
-          if (name && (!sExam || sExam === ui.pyqExam)) subjMap[name] = 0;
+          if (name && (!sExam || sExam === ui.pyqExam)) {
+            addSubj(name, pyqSubjMr(name, s));
+          }
         });
         examQs.forEach(function (q) {
           var s = q.subject || "General";
-          subjMap[s] = (subjMap[s] || 0) + 1;
+          addSubj(s, q.subjectMr || pyqSubjMr(s, null));
         });
-        var subjs = Object.keys(subjMap).sort();
+        var subjs = ui.pyqExam === "mpsc" ? subjOrder : subjOrder.sort();
         return '<div class="ie-subpage-bar">' +
-            '<button type="button" class="ie-subpage-back" data-action="pyq-back-exam" aria-label="Back">←</button>' +
-            '<div class="ie-subpage-title">All Questions : ' + esc(examLabel(ui.pyqExam)) + '</div>' +
+            '<button type="button" class="ie-subpage-back" data-action="pyq-back-exam" aria-label="Back">' + IE_BACK_SVG + '</button>' +
+            '<div class="ie-subpage-title">' + esc(examLabel(ui.pyqExam)) + (curExamMr ? ' • ' + esc(curExamMr) : '') + '</div>' +
           '</div>' +
           '<div class="ie-subpage-content">' +
-            (examQs.length ? '<button class="btn btn-primary btn-block" style="margin-bottom:14px;" data-action="pyq-start-exam" data-exam="' + esc(ui.pyqExam) + '">Practice All (' + examQs.length + ' Qs) — Instant Answer Mode</button>' : '') +
+            (examQs.length ? '<button class="btn btn-primary btn-block" style="margin-bottom:14px;" data-action="pyq-start-exam" data-exam="' + esc(ui.pyqExam) + '">Practice All • सर्व प्रश्न सराव</button>' : '') +
             '<div class="pyq-num-grid">' +
               (subjs.length ? subjs.map(function (s, i) {
+                var so = subjObjs[s];
                 return '<div class="pyq-num-card" data-action="pyq-open-subj" data-subj="' + esc(s) + '" role="button" tabindex="0">' +
                   '<span class="pyq-num-idx">' + pad2(i + 1) + '</span>' +
                   '<div class="pyq-num-info">' +
-                    '<div class="pyq-num-name">' + esc(s) + '</div>' +
-                    '<div class="pyq-num-count">' + subjMap[s] + ' Qs</div>' +
+                    '<div class="pyq-num-name">' + esc(so.nameEn) + '</div>' +
+                    (so.nameMr ? '<div class="pyq-num-sub">' + esc(so.nameMr) + '</div>' : '') +
                   '</div>' +
                 '</div>';
-              }).join("") : '<div class="empty-state" style="grid-column:1/-1;">No subjects added for this exam yet.</div>') +
+              }).join("") : '<div class="empty-state" style="grid-column:1/-1;">No subjects added yet.</div>') +
             '</div>' +
           '</div>';
       }
 
-      /* STEP 3: SELECT TOPIC (Clean 01, 02, 03... 2-column grid like MPSC Sarthi) */
-      var subjQs = examQs.filter(function (q) { return (q.subject || "General") === ui.pyqSubject; });
-      var topicMap = {};
-      subjQs.forEach(function (q) {
-        var tp = q.topic || "General PYQs";
-        if (!topicMap[tp]) topicMap[tp] = [];
-        topicMap[tp].push(q);
+      /* STEP 3: SELECT TOPIC (Bilingual 2-column grid, NO question counts) */
+      var subjQs = examQs.filter(function (q) {
+        var qs = q.subject || "General";
+        if (qs === ui.pyqSubject) return true;
+        if (ui.pyqExam === "mpsc" && ui.pyqSubject === "Indian Polity" && qs === "Polity") return true;
+        if (ui.pyqExam === "mpsc" && ui.pyqSubject === "Economy" && qs === "Economics") return true;
+        if (ui.pyqExam === "mpsc" && ui.pyqSubject === "General Science" && qs === "Science") return true;
+        return false;
       });
-      var topics = Object.keys(topicMap).sort();
+      var topicMap = {};
+      var topicOrder = [];
+      function addTopic(name, mr) {
+        if (!name) return;
+        if (!topicMap[name]) {
+          topicMap[name] = { nameEn: name, nameMr: mr || "" };
+          topicOrder.push(name);
+        } else if (mr && !topicMap[name].nameMr) {
+          topicMap[name].nameMr = mr;
+        }
+      }
+      var mpscSubjObj = (ui.pyqExam === "mpsc") ? IE_MPSC_PYQ_TREE.find(function (x) { return x.nameEn === ui.pyqSubject; }) : null;
+      if (mpscSubjObj && Array.isArray(mpscSubjObj.topics)) {
+        mpscSubjObj.topics.forEach(function (tp) { addTopic(tp.nameEn, tp.nameMr); });
+      }
+      subjQs.forEach(function (q) {
+        var tp = q.topic || (mpscSubjObj ? "" : "General PYQs");
+        if (tp) addTopic(tp, q.topicMr || (tp === "General PYQs" ? "सामान्य मागील प्रश्न" : ""));
+      });
+      var topics = mpscSubjObj ? topicOrder : topicOrder.sort();
+      var curSubjMr = (mpscSubjObj && mpscSubjObj.nameMr) || IE_SUBJ_MR[ui.pyqSubject] || "";
 
       return '<div class="ie-subpage-bar">' +
-          '<button type="button" class="ie-subpage-back" data-action="pyq-back" aria-label="Back">←</button>' +
-          '<div class="ie-subpage-title">' + esc(examLabel(ui.pyqExam)) + ' : ' + esc(ui.pyqSubject) + '</div>' +
+          '<button type="button" class="ie-subpage-back" data-action="pyq-back" aria-label="Back">' + IE_BACK_SVG + '</button>' +
+          '<div class="ie-subpage-title">' + esc(ui.pyqSubject) + (curSubjMr ? ' • ' + esc(curSubjMr) : '') + '</div>' +
         '</div>' +
         '<div class="ie-subpage-content">' +
-          (subjQs.length ? '<button class="btn btn-primary btn-block" style="margin-bottom:14px;" data-action="pyq-start-all" data-subj="' + esc(ui.pyqSubject) + '">Practice All ' + esc(ui.pyqSubject) + ' (' + subjQs.length + ' Qs)</button>' : '') +
+          (subjQs.length ? '<button class="btn btn-primary btn-block" style="margin-bottom:14px;" data-action="pyq-start-all" data-subj="' + esc(ui.pyqSubject) + '">Practice All • सर्व प्रश्न सराव</button>' : '') +
           '<div class="pyq-num-grid">' +
             topics.map(function (tp, i) {
-              var qs = topicMap[tp];
+              var to = topicMap[tp];
               return '<div class="pyq-num-card" data-action="pyq-start-topic" data-subj="' + esc(ui.pyqSubject) + '" data-topic="' + esc(tp) + '" role="button" tabindex="0">' +
                 '<span class="pyq-num-idx">' + pad2(i + 1) + '</span>' +
                 '<div class="pyq-num-info">' +
-                  '<div class="pyq-num-name">' + esc(tp) + '</div>' +
-                  '<div class="pyq-num-count">' + qs.length + ' Qs</div>' +
+                  '<div class="pyq-num-name">' + esc(to.nameEn) + '</div>' +
+                  (to.nameMr ? '<div class="pyq-num-sub">' + esc(to.nameMr) + '</div>' : '') +
                 '</div>' +
               '</div>';
             }).join("") +
@@ -3039,7 +3299,7 @@
         reviewFilter: "all"
       };
       if (timerHandle) clearInterval(timerHandle);
-      timerHandle = setInterval(function () {
+      if (!cfg.noTimer) timerHandle = setInterval(function () {
         if (!examSession || examSession.submitted) return;
         examSession.timeLeft--;
         var tEl = document.getElementById("examTimer");
@@ -3180,7 +3440,7 @@
         '<div class="exam-header">' +
           '<button class="icon-btn" data-action="confirm-exit-exam" title="Exit">&#10005;</button>' +
           '<div class="exam-title" style="flex:1;">' + esc(examSession.cfg.title) + '</div>' +
-          '<div class="timer-pill' + (examSession.timeLeft <= 60 ? " low" : "") + '" id="examTimer">' + fmtTime(examSession.timeLeft) + '</div>' +
+          (examSession.cfg.noTimer ? '' : '<div class="timer-pill' + (examSession.timeLeft <= 60 ? " low" : "") + '" id="examTimer">' + fmtTime(examSession.timeLeft) + '</div>') +
         '</div>' +
         '<div class="exam-body">' +
           '<div class="q-progress">' +
@@ -3255,7 +3515,7 @@
       } else if (action === "pyq-start-exam") {
         var exCode = target.getAttribute("data-exam");
         var eQs = getAllPyqQuestions().filter(function (q) { return (q.exam || "all") === exCode; });
-        if (eQs.length) openExamSession({ id: "pyq_ex_" + exCode, exam: exCode, title: examLabel(exCode) + " — PYQs", instantMode: true, marksCorrect: 1, marksWrong: 0, durationSec: Math.max(300, eQs.length * 60), questions: eQs });
+        if (eQs.length) openExamSession({ id: "pyq_ex_" + exCode, exam: exCode, title: examLabel(exCode) + " — PYQs", instantMode: true, noTimer: true, marksCorrect: 1, marksWrong: 0, durationSec: Math.max(300, eQs.length * 60), questions: eQs });
       } else if (action === "pyq-open-subj") {
         ui.pyqSubject = target.getAttribute("data-subj") || null;
         window.scrollTo({ top: 0, behavior: "smooth" });
@@ -3266,7 +3526,7 @@
       } else if (action === "pyq-start-all") {
         var sName = target.getAttribute("data-subj");
         var sQs = getAllPyqQuestions().filter(function (q) { return (q.exam || "all") === ui.pyqExam && (q.subject || "General") === sName; });
-        if (sQs.length) openExamSession({ id: "pyq_" + ui.pyqExam + "_" + sName, exam: ui.pyqExam, title: sName + " (" + examLabel(ui.pyqExam) + ")", instantMode: true, marksCorrect: 1, marksWrong: 0, durationSec: Math.max(300, sQs.length * 60), questions: sQs });
+        if (sQs.length) openExamSession({ id: "pyq_" + ui.pyqExam + "_" + sName, exam: ui.pyqExam, title: sName + " (" + examLabel(ui.pyqExam) + ")", instantMode: true, noTimer: true, marksCorrect: 1, marksWrong: 0, durationSec: Math.max(300, sQs.length * 60), questions: sQs });
       } else if (action === "pyq-start-topic") {
         var ts = target.getAttribute("data-subj");
         var tt = target.getAttribute("data-topic");
@@ -3274,7 +3534,8 @@
           var qp = q.topic || "General PYQs";
           return (q.exam || "all") === ui.pyqExam && (q.subject || "General") === ts && qp === tt;
         });
-        if (tQs.length) openExamSession({ id: "pyq_" + ui.pyqExam + "_" + ts + "_" + tt, exam: ui.pyqExam, title: tt + " (" + ts + ")", instantMode: true, marksCorrect: 1, marksWrong: 0, durationSec: Math.max(300, tQs.length * 60), questions: tQs });
+        if (tQs.length) openExamSession({ id: "pyq_" + ui.pyqExam + "_" + ts + "_" + tt, exam: ui.pyqExam, title: tt + " (" + ts + ")", instantMode: true, noTimer: true, marksCorrect: 1, marksWrong: 0, durationSec: Math.max(300, tQs.length * 60), questions: tQs });
+        else toast(state.lang === "mr" ? "या घटकातील प्रश्न लवकरच जोडले जातील!" : "Questions for this topic will be added soon!");
       } else if (action === "toggle-lang") {
         state.lang = state.lang === "mr" ? "en" : "mr";
         saveLS(KEY_STUDENT, state);
