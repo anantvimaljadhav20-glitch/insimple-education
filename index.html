@@ -4739,24 +4739,24 @@ var KEY_DONE = "INSIMPLE_ONBOARDED_V10";
 (function () {
   var KEY_USER = "INSIMPLE_USER_PROFILE";
 
-  /* 12 Vibrant Illustrated Avatars (no names displayed) */
+  /* 12 Polished Modern Avatars (no names displayed) */
   var AVATARS = [
-    { id: "aarav", seed: "Felix", bg: "dbeafe,bfdbfe" },
-    { id: "priya", seed: "Aneka", bg: "fce7f3,fbcfe8" },
-    { id: "rohan", seed: "Alexander", bg: "dcfce7,bbf7d0" },
-    { id: "snehal", seed: "Amaya", bg: "fef3c7,fde68a" },
-    { id: "omkar", seed: "Liam", bg: "ede9fe,ddd6fe" },
-    { id: "meera", seed: "Nala", bg: "ffedd5,fed7aa" },
-    { id: "sanket", seed: "Mason", bg: "cffafe,a5f3fc" },
-    { id: "ananya", seed: "Zoe", bg: "f3e8ff,e9d5ff" },
-    { id: "vikram", seed: "Caleb", bg: "e2e8f0,cbd5e1" },
-    { id: "pooja", seed: "Mila", bg: "fee2e2,fecaca" },
-    { id: "kunal", seed: "Ethan", bg: "d1fae5,a7f3d0" },
-    { id: "diya", seed: "Maya", bg: "fef9c3,fef08a" }
+    { id: "aarav", seed: "ArjunPro", bg: "1e3a8a,3b82f6" },
+    { id: "priya", seed: "AnanyaPro", bg: "831843,ec4899" },
+    { id: "rohan", seed: "RohanPro", bg: "065f46,10b981" },
+    { id: "snehal", seed: "SnehalPro", bg: "7c2d12,f59e0b" },
+    { id: "omkar", seed: "OmkarPro", bg: "312e81,6366f1" },
+    { id: "meera", seed: "MeeraPro", bg: "134e4a,14b8a6" },
+    { id: "sanket", seed: "SanketPro", bg: "1e293b,475569" },
+    { id: "ananya", seed: "IshaPro", bg: "581c87,a855f7" },
+    { id: "vikram", seed: "VikramPro", bg: "0c4a6e,0ea5e9" },
+    { id: "pooja", seed: "PoojaPro", bg: "881337,f43f5e" },
+    { id: "kunal", seed: "KunalPro", bg: "14532d,22c55e" },
+    { id: "diya", seed: "DiyaPro", bg: "713f12,eab308" }
   ];
 
   function getAvatarUrl(seed, bg) {
-    return "https://api.dicebear.com/9.x/adventurer/svg?seed=" + encodeURIComponent(seed) + "&backgroundColor=" + encodeURIComponent(bg) + "&backgroundType=gradientLinear&radius=50";
+    return "https://api.dicebear.com/9.x/avataaars/svg?seed=" + encodeURIComponent(seed) + "&backgroundColor=" + encodeURIComponent(bg) + "&backgroundType=gradientLinear&radius=50&style=circle";
   }
 
   function getAvatarSvg(id) {
@@ -5257,22 +5257,19 @@ var KEY_DONE = "INSIMPLE_ONBOARDED_V10";
     <p class="ie-off-desc">Please check your mobile data or Wi-Fi and try again. Your saved progress is safe.</p>
     <p class="ie-off-mr">इंटरनेट कनेक्शन उपलब्ध नाही. कृपया नेटवर्क तपासून पुन्हा प्रयत्न करा.</p>
     <button type="button" class="ie-off-btn" id="ie-off-retry">Retry Connection</button>
-    <button type="button" class="ie-off-subbtn" id="ie-off-continue">Continue Offline</button>
+    
   </div>
 </div>
 <script>
 (function () {
   var overlay = document.getElementById("ie-offline-overlay");
   var retryBtn = document.getElementById("ie-off-retry");
-  var contBtn = document.getElementById("ie-off-continue");
   if (!overlay) return;
-  var dismissed = false;
 
   function updateOnlineState() {
     if (navigator.onLine) {
-      dismissed = false;
       overlay.classList.remove("open");
-    } else if (!dismissed) {
+    } else {
       overlay.classList.add("open");
     }
   }
@@ -5285,16 +5282,9 @@ var KEY_DONE = "INSIMPLE_ONBOARDED_V10";
       setTimeout(function () {
         retryBtn.textContent = "Retry Connection";
         if (navigator.onLine) {
-          dismissed = false;
           overlay.classList.remove("open");
         }
       }, 650);
-    });
-  }
-  if (contBtn) {
-    contBtn.addEventListener("click", function () {
-      dismissed = true;
-      overlay.classList.remove("open");
     });
   }
   updateOnlineState();
