@@ -10,7 +10,7 @@
   <link rel="manifest" href="manifest.json">
   <script>
     if ('serviceWorker' in navigator) {
-      navigator.serviceWorker.register('sw.js?v=16').catch(function () {});
+      navigator.serviceWorker.register('sw.js?v=17').catch(function () {});
     }
   </script>
   <script id="insimple-config">
@@ -4158,10 +4158,10 @@ var KEY_DONE = "INSIMPLE_ONBOARDED_V10";
     margin-top: 1px;
   }
   .ie-badge-pill.unlocked {
-    background: linear-gradient(135deg, rgba(16, 185, 129, 0.22) 0%, rgba(243, 200, 106, 0.14) 100%);
-    border-color: rgba(52, 211, 153, 0.6);
-    color: #f8fafc;
-    box-shadow: 0 3px 10px rgba(16, 185, 129, 0.18);
+    background: linear-gradient(135deg, rgba(16, 185, 129, 0.28) 0%, rgba(5, 150, 105, 0.14) 100%);
+    border-color: rgba(52, 211, 153, 0.78);
+    color: #ffffff;
+    box-shadow: 0 4px 14px rgba(16, 185, 129, 0.26), inset 0 1px 0 rgba(255,255,255,0.22);
   }
   .ie-badge-pill.unlocked .ie-b-ico {
     background: linear-gradient(135deg, #10b981 0%, #059669 100%);
@@ -5099,20 +5099,20 @@ var KEY_DONE = "INSIMPLE_ONBOARDED_V10";
 
   var IE_RANKS = [
     { lvl: 1,  min: 0,     title: "Rookie Aspirant",    mr: "नवीन उमेदवार",         tier: "Recruit",      svg: "seed",    color: "#cbd5e1", bg: "linear-gradient(145deg,#0f172a 0%,#334155 100%)", border: "rgba(203,213,225,0.45)", glow: "rgba(148,163,184,0.3)",  bar: "linear-gradient(90deg,#64748b,#f1f5f9,#64748b)" },
-    { lvl: 2,  min: 25,    title: "Syllabus Starter",   mr: "अभ्यास प्रारंभ",        tier: "Foundation",   svg: "book",    color: "#5eead4", bg: "linear-gradient(145deg,#042f2e 0%,#0f766e 100%)", border: "rgba(94,234,212,0.58)",  glow: "rgba(45,212,191,0.35)",  bar: "linear-gradient(90deg,#0d9488,#99f6e4,#0d9488)" },
-    { lvl: 3,  min: 75,    title: "First-Step Learner", mr: "पहिले पाऊल",           tier: "Explorer",     svg: "compass", color: "#7dd3fc", bg: "linear-gradient(145deg,#082f49 0%,#0284c7 100%)", border: "rgba(125,211,252,0.58)", glow: "rgba(56,189,248,0.35)",  bar: "linear-gradient(90deg,#0284c7,#bae6fd,#0284c7)" },
-    { lvl: 4,  min: 150,   title: "Concept Builder",    mr: "मूलभूत जाणकार",        tier: "Scholar",      svg: "layers",  color: "#93c5fd", bg: "linear-gradient(145deg,#0f172a 0%,#2563eb 100%)", border: "rgba(147,197,253,0.6)",  glow: "rgba(96,165,250,0.36)",  bar: "linear-gradient(90deg,#2563eb,#dbeafe,#2563eb)" },
-    { lvl: 5,  min: 300,   title: "Daily Grinder",      mr: "नियमित साधक",          tier: "Disciplined",  svg: "flame",   color: "#c7d2fe", bg: "linear-gradient(145deg,#1e1b4b 0%,#4f46e5 100%)", border: "rgba(165,180,252,0.62)", glow: "rgba(129,140,248,0.38)", bar: "linear-gradient(90deg,#4f46e5,#e0e7ff,#4f46e5)" },
-    { lvl: 6,  min: 500,   title: "Quiz Warrior",       mr: "सराव योद्धा",          tier: "Fighter",      svg: "shield",  color: "#ddd6fe", bg: "linear-gradient(145deg,#2e1065 0%,#7c3aed 100%)", border: "rgba(196,181,253,0.65)", glow: "rgba(167,139,250,0.4)",  bar: "linear-gradient(90deg,#7c3aed,#ede9fe,#7c3aed)" },
-    { lvl: 7,  min: 800,   title: "PYQ Hunter",         mr: "प्रश्नपत्रिका शिकारी",  tier: "Tactician",    svg: "target",  color: "#fde68a", bg: "linear-gradient(145deg,#451a03 0%,#d97706 100%)", border: "rgba(251,191,36,0.68)",  glow: "rgba(245,158,11,0.4)",   bar: "linear-gradient(90deg,#d97706,#fef3c7,#d97706)" },
-    { lvl: 8,  min: 1200,  title: "Speed Solver",       mr: "वेगवान अभ्यासक",       tier: "Sprinter",     svg: "bolt",    color: "#fda4af", bg: "linear-gradient(145deg,#4c0519 0%,#be123c 100%)", border: "rgba(251,113,133,0.68)", glow: "rgba(244,63,94,0.4)",    bar: "linear-gradient(90deg,#e11d48,#ffe4e6,#e11d48)" },
-    { lvl: 9,  min: 1800,  title: "Cutoff Cracker",     mr: "कटऑफ विजेता",          tier: "Silver",       svg: "award",   color: "#f1f5f9", bg: "linear-gradient(145deg,#18181b 0%,#52525b 100%)", border: "rgba(241,245,249,0.72)", glow: "rgba(226,232,240,0.36)", bar: "linear-gradient(90deg,#94a3b8,#ffffff,#94a3b8)" },
-    { lvl: 10, min: 2600,  title: "Merit Climber",      mr: "गुणवत्ता यादीकडे",     tier: "Emerald",      svg: "trend",   color: "#6ee7b7", bg: "linear-gradient(145deg,#022c22 0%,#10b981 100%)", border: "rgba(110,231,183,0.72)", glow: "rgba(16,185,129,0.42)",  bar: "linear-gradient(90deg,#059669,#d1fae5,#059669)" },
-    { lvl: 11, min: 3600,  title: "Mock Specialist",    mr: "मॉक तज्ज्ञ",           tier: "Sapphire",     svg: "star",    color: "#67e8f9", bg: "linear-gradient(145deg,#083344 0%,#06b6d4 100%)", border: "rgba(103,232,249,0.75)", glow: "rgba(34,211,238,0.42)",  bar: "linear-gradient(90deg,#0891b2,#cffafe,#0891b2)" },
-    { lvl: 12, min: 4800,  title: "Taluka Contender",   mr: "तालुका स्पर्धक",       tier: "Bronze Elite", svg: "award",   color: "#fef08a", bg: "linear-gradient(145deg,#422006 0%,#ca8a04 100%)", border: "rgba(250,204,21,0.78)",  glow: "rgba(250,204,21,0.44)",  bar: "linear-gradient(90deg,#ca8a04,#fef9c3,#ca8a04)" },
-    { lvl: 13, min: 6200,  title: "District Contender", mr: "जिल्हा स्पर्धक",       tier: "Platinum",     svg: "flame",   color: "#fed7aa", bg: "linear-gradient(145deg,#431407 0%,#ea580c 100%)", border: "rgba(251,146,60,0.8)",   glow: "rgba(249,115,22,0.46)",  bar: "linear-gradient(90deg,#ea580c,#ffedd5,#ea580c)" },
-    { lvl: 14, min: 8000,  title: "State Contender",    mr: "राज्यस्तरीय स्पर्धक",  tier: "Master",       svg: "star",    color: "#f5d0fe", bg: "linear-gradient(145deg,#2e1065 0%,#c026d3 100%)", border: "rgba(232,121,249,0.82)", glow: "rgba(217,70,239,0.48)",  bar: "linear-gradient(90deg,#c026d3,#fae8ff,#c026d3)" },
-    { lvl: 15, min: 10000, title: "Officer in Making",  mr: "भावी अधिकारी",         tier: "Grandmaster",  svg: "crown",   color: "#fde68a", bg: "linear-gradient(135deg,#0b132b 0%,#1e40af 45%,#d97706 100%)", border: "rgba(243,200,106,0.95)", glow: "rgba(243,200,106,0.52)", bar: "linear-gradient(90deg,#d9a441,#fef08a,#5eead4,#d9a441)" }
+    { lvl: 2,  min: 50,    title: "Syllabus Starter",   mr: "अभ्यास प्रारंभ",        tier: "Foundation",   svg: "book",    color: "#5eead4", bg: "linear-gradient(145deg,#042f2e 0%,#0f766e 100%)", border: "rgba(94,234,212,0.58)",  glow: "rgba(45,212,191,0.35)",  bar: "linear-gradient(90deg,#0d9488,#99f6e4,#0d9488)" },
+    { lvl: 3,  min: 150,   title: "First-Step Learner", mr: "पहिले पाऊल",           tier: "Explorer",     svg: "compass", color: "#7dd3fc", bg: "linear-gradient(145deg,#082f49 0%,#0284c7 100%)", border: "rgba(125,211,252,0.58)", glow: "rgba(56,189,248,0.35)",  bar: "linear-gradient(90deg,#0284c7,#bae6fd,#0284c7)" },
+    { lvl: 4,  min: 350,   title: "Concept Builder",    mr: "मूलभूत जाणकार",        tier: "Scholar",      svg: "layers",  color: "#93c5fd", bg: "linear-gradient(145deg,#0f172a 0%,#2563eb 100%)", border: "rgba(147,197,253,0.6)",  glow: "rgba(96,165,250,0.36)",  bar: "linear-gradient(90deg,#2563eb,#dbeafe,#2563eb)" },
+    { lvl: 5,  min: 700,   title: "Daily Grinder",      mr: "नियमित साधक",          tier: "Disciplined",  svg: "flame",   color: "#c7d2fe", bg: "linear-gradient(145deg,#1e1b4b 0%,#4f46e5 100%)", border: "rgba(165,180,252,0.62)", glow: "rgba(129,140,248,0.38)", bar: "linear-gradient(90deg,#4f46e5,#e0e7ff,#4f46e5)" },
+    { lvl: 6,  min: 1200,  title: "Quiz Warrior",       mr: "सराव योद्धा",          tier: "Fighter",      svg: "shield",  color: "#ddd6fe", bg: "linear-gradient(145deg,#2e1065 0%,#7c3aed 100%)", border: "rgba(196,181,253,0.65)", glow: "rgba(167,139,250,0.4)",  bar: "linear-gradient(90deg,#7c3aed,#ede9fe,#7c3aed)" },
+    { lvl: 7,  min: 2000,  title: "PYQ Hunter",         mr: "प्रश्नपत्रिका शिकारी",  tier: "Tactician",    svg: "target",  color: "#fde68a", bg: "linear-gradient(145deg,#451a03 0%,#d97706 100%)", border: "rgba(251,191,36,0.68)",  glow: "rgba(245,158,11,0.4)",   bar: "linear-gradient(90deg,#d97706,#fef3c7,#d97706)" },
+    { lvl: 8,  min: 3200,  title: "Speed Solver",       mr: "वेगवान अभ्यासक",       tier: "Sprinter",     svg: "bolt",    color: "#fda4af", bg: "linear-gradient(145deg,#4c0519 0%,#be123c 100%)", border: "rgba(251,113,133,0.68)", glow: "rgba(244,63,94,0.4)",    bar: "linear-gradient(90deg,#e11d48,#ffe4e6,#e11d48)" },
+    { lvl: 9,  min: 4800,  title: "Cutoff Cracker",     mr: "कटऑफ विजेता",          tier: "Silver",       svg: "award",   color: "#f1f5f9", bg: "linear-gradient(145deg,#18181b 0%,#52525b 100%)", border: "rgba(241,245,249,0.72)", glow: "rgba(226,232,240,0.36)", bar: "linear-gradient(90deg,#94a3b8,#ffffff,#94a3b8)" },
+    { lvl: 10, min: 7000,  title: "Merit Climber",      mr: "गुणवत्ता यादीकडे",     tier: "Emerald",      svg: "trend",   color: "#6ee7b7", bg: "linear-gradient(145deg,#022c22 0%,#10b981 100%)", border: "rgba(110,231,183,0.72)", glow: "rgba(16,185,129,0.42)",  bar: "linear-gradient(90deg,#059669,#d1fae5,#059669)" },
+    { lvl: 11, min: 9500,  title: "Mock Specialist",    mr: "मॉक तज्ज्ञ",           tier: "Sapphire",     svg: "star",    color: "#67e8f9", bg: "linear-gradient(145deg,#083344 0%,#06b6d4 100%)", border: "rgba(103,232,249,0.75)", glow: "rgba(34,211,238,0.42)",  bar: "linear-gradient(90deg,#0891b2,#cffafe,#0891b2)" },
+    { lvl: 12, min: 12500, title: "Taluka Contender",   mr: "तालुका स्पर्धक",       tier: "Bronze Elite", svg: "award",   color: "#fef08a", bg: "linear-gradient(145deg,#422006 0%,#ca8a04 100%)", border: "rgba(250,204,21,0.78)",  glow: "rgba(250,204,21,0.44)",  bar: "linear-gradient(90deg,#ca8a04,#fef9c3,#ca8a04)" },
+    { lvl: 13, min: 16000, title: "District Contender", mr: "जिल्हा स्पर्धक",       tier: "Platinum",     svg: "flame",   color: "#fed7aa", bg: "linear-gradient(145deg,#431407 0%,#ea580c 100%)", border: "rgba(251,146,60,0.8)",   glow: "rgba(249,115,22,0.46)",  bar: "linear-gradient(90deg,#ea580c,#ffedd5,#ea580c)" },
+    { lvl: 14, min: 20000, title: "State Contender",    mr: "राज्यस्तरीय स्पर्धक",  tier: "Master",       svg: "star",    color: "#f5d0fe", bg: "linear-gradient(145deg,#2e1065 0%,#c026d3 100%)", border: "rgba(232,121,249,0.82)", glow: "rgba(217,70,239,0.48)",  bar: "linear-gradient(90deg,#c026d3,#fae8ff,#c026d3)" },
+    { lvl: 15, min: 25000, title: "Officer in Making",  mr: "भावी अधिकारी",         tier: "Grandmaster",  svg: "crown",   color: "#fde68a", bg: "linear-gradient(135deg,#0b132b 0%,#1e40af 45%,#d97706 100%)", border: "rgba(243,200,106,0.95)", glow: "rgba(243,200,106,0.52)", bar: "linear-gradient(90deg,#d9a441,#fef08a,#5eead4,#d9a441)" }
   ];
 
   function buildAllBadges(stats) {
@@ -5204,15 +5204,25 @@ var KEY_DONE = "INSIMPLE_ONBOARDED_V10";
     var rows = IE_RANKS.slice().reverse().map(function (r) {
       var unlocked = totalCorrect >= r.min;
       var isCurrent = r.lvl === currentLvl;
-      return '<div style="display:flex;align-items:center;justify-content:space-between;gap:10px;padding:11px 12px;border-radius:15px;margin-bottom:8px;background:' + r.bg + ';border:1.5px solid ' + (isCurrent ? '#f3c86a' : r.border) + ';box-shadow:' + (isCurrent ? '0 6px 18px ' + r.glow : '0 2px 6px rgba(0,0,0,0.2)') + ';opacity:' + (unlocked || isCurrent ? '1' : '0.76') + ';">' +
-        '<div style="display:flex;align-items:center;gap:10px;min-width:0;">' +
-          '<span style="width:36px;height:36px;border-radius:11px;background:rgba(255,255,255,0.14);color:' + r.color + ';display:flex;align-items:center;justify-content:center;flex-shrink:0;">' + (IE_RANK_SVGS[r.svg] || IE_RANK_SVGS.star) + '</span>' +
-          '<div style="min-width:0;">' +
-            '<div style="font-size:13px;font-weight:800;color:' + r.color + ';display:flex;align-items:center;gap:6px;flex-wrap:wrap;">Rank ' + r.lvl + ' • ' + r.title + (isCurrent ? ' <span style="font-size:9px;background:#f3c86a;color:#0b132b;padding:2px 6px;border-radius:999px;font-weight:900;">YOU</span>' : '') + '</div>' +
-            '<div style="font-size:10.5px;color:rgba(255,255,255,0.82);font-weight:600;">' + r.mr + ' • ' + r.tier + '</div>' +
+      var rPct = r.min === 0 ? 100 : Math.min(100, Math.round((Math.min(totalCorrect, r.min) / r.min) * 100));
+      return '<div style="display:flex;flex-direction:column;gap:8px;padding:12px 13px;border-radius:16px;margin-bottom:9px;background:' + r.bg + ';border:1.5px solid ' + (isCurrent ? '#f3c86a' : r.border) + ';box-shadow:' + (isCurrent ? '0 8px 22px ' + r.glow : '0 2px 8px rgba(0,0,0,0.22)') + ';opacity:' + (unlocked || isCurrent ? '1' : '0.82') + ';">' +
+        '<div style="display:flex;align-items:center;justify-content:space-between;gap:10px;">' +
+          '<div style="display:flex;align-items:center;gap:10px;min-width:0;">' +
+            '<span style="width:36px;height:36px;border-radius:11px;background:rgba(255,255,255,0.14);color:' + r.color + ';display:flex;align-items:center;justify-content:center;flex-shrink:0;border:1px solid rgba(255,255,255,0.18);">' + (IE_RANK_SVGS[r.svg] || IE_RANK_SVGS.star) + '</span>' +
+            '<div style="min-width:0;">' +
+              '<div style="font-size:13.5px;font-weight:800;color:' + r.color + ';display:flex;align-items:center;gap:6px;flex-wrap:wrap;">' + r.title + (isCurrent ? ' <span style="font-size:9px;background:#f3c86a;color:#0b132b;padding:2px 6px;border-radius:999px;font-weight:900;">YOU</span>' : '') + '</div>' +
+              '<div style="font-size:10.5px;color:rgba(255,255,255,0.82);font-weight:600;">' + r.mr + ' • ' + r.tier + '</div>' +
+            '</div>' +
           '</div>' +
+          '<div style="text-align:right;font-size:11.5px;font-weight:800;color:' + (unlocked ? '#6ee7b7' : 'rgba(255,255,255,0.75)') + ';white-space:nowrap;">' + (unlocked ? '✓ ' : '') + r.min.toLocaleString("en-IN") + '+ Qs</div>' +
         '</div>' +
-        '<div style="text-align:right;font-size:11.5px;font-weight:800;color:' + (unlocked ? '#6ee7b7' : 'rgba(255,255,255,0.7)') + ';white-space:nowrap;">' + (unlocked ? '✓ ' : '') + r.min.toLocaleString("en-IN") + '+</div>' +
+        '<div style="width:100%;height:6px;border-radius:999px;background:rgba(255,255,255,0.16);overflow:hidden;">' +
+          '<div style="height:100%;border-radius:999px;width:' + rPct + '%;background:' + r.bar + ';transition:width 0.35s ease;"></div>' +
+        '</div>' +
+        '<div style="display:flex;justify-content:space-between;font-size:9.5px;font-weight:700;color:rgba(255,255,255,0.72);">' +
+          '<span>' + (unlocked ? 'Achieved!' : (rPct + '% progress')) + '</span>' +
+          '<span>' + (r.min === 0 ? 'Started' : (Math.min(totalCorrect, r.min).toLocaleString("en-IN") + ' / ' + r.min.toLocaleString("en-IN") + ' Qs')) + '</span>' +
+        '</div>' +
       '</div>';
     }).join("");
     modal.innerHTML = '<div style="background:#0b132b;width:100%;max-width:380px;max-height:86vh;border-radius:24px;overflow:hidden;display:flex;flex-direction:column;box-shadow:0 24px 60px rgba(0,0,0,0.52);border:1px solid ' + curObj.border + ';">' +
@@ -5351,7 +5361,7 @@ var KEY_DONE = "INSIMPLE_ONBOARDED_V10";
 
     var sbBadge = document.querySelector(".ie-sb-badge");
     if (sbBadge) {
-      sbBadge.textContent = "R" + cur.lvl + " • " + cur.title;
+      sbBadge.textContent = cur.title;
       sbBadge.style.background = cur.bar;
       sbBadge.style.color = "#0b132b";
     }
