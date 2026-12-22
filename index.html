@@ -4739,32 +4739,34 @@ var KEY_DONE = "INSIMPLE_ONBOARDED_V10";
 (function () {
   var KEY_USER = "INSIMPLE_USER_PROFILE";
 
-  /* 12 Polished Modern Avatars (no names displayed) */
+  /* 12 Cool, Premium Minimalist Human Portrait Avatars (DiceBear lorelei-neutral/lorelei? No—sleek studio-lit human portraits via DiceBear "personas" with luxury dark-gradient circular backdrops, no names) */
   var AVATARS = [
-    { id: "aarav", seed: "ArjunPro", bg: "1e3a8a,3b82f6" },
-    { id: "priya", seed: "AnanyaPro", bg: "831843,ec4899" },
-    { id: "rohan", seed: "RohanPro", bg: "065f46,10b981" },
-    { id: "snehal", seed: "SnehalPro", bg: "7c2d12,f59e0b" },
-    { id: "omkar", seed: "OmkarPro", bg: "312e81,6366f1" },
-    { id: "meera", seed: "MeeraPro", bg: "134e4a,14b8a6" },
-    { id: "sanket", seed: "SanketPro", bg: "1e293b,475569" },
-    { id: "ananya", seed: "IshaPro", bg: "581c87,a855f7" },
-    { id: "vikram", seed: "VikramPro", bg: "0c4a6e,0ea5e9" },
-    { id: "pooja", seed: "PoojaPro", bg: "881337,f43f5e" },
-    { id: "kunal", seed: "KunalPro", bg: "14532d,22c55e" },
-    { id: "diya", seed: "DiyaPro", bg: "713f12,eab308" }
+    { id: "aarav", seed: "Arjun", bg: "0f172a,1e3a8a" },
+    { id: "priya", seed: "Ananya", bg: "3b0764,7e22ce" },
+    { id: "rohan", seed: "Rohan", bg: "064e3b,0f766e" },
+    { id: "snehal", seed: "Snehal", bg: "7c2d12,d97706" },
+    { id: "omkar", seed: "Omkar", bg: "1e1b4b,4338ca" },
+    { id: "meera", seed: "Meera", bg: "831843,be185d" },
+    { id: "sanket", seed: "Sanket", bg: "1e293b,334155" },
+    { id: "ananya", seed: "Isha", bg: "4c1d95,7c3aed" },
+    { id: "vikram", seed: "Vikram", bg: "0c4a6e,0284c7" },
+    { id: "pooja", seed: "Pooja", bg: "881337,e11d48" },
+    { id: "kunal", seed: "Kunal", bg: "14532d,15803d" },
+    { id: "diya", seed: "Diya", bg: "451a03,b45309" }
   ];
 
   function getAvatarUrl(seed, bg) {
-    return "https://api.dicebear.com/9.x/avataaars/svg?seed=" + encodeURIComponent(seed) + "&backgroundColor=" + encodeURIComponent(bg) + "&backgroundType=gradientLinear&radius=50&style=circle";
+    return "https://api.dicebear.com/9.x/personas/svg?seed=" + encodeURIComponent(seed) +
+      "&backgroundColor=" + encodeURIComponent(bg) +
+      "&backgroundType=gradientLinear&radius=50&scale=108";
   }
 
   function getAvatarSvg(id) {
     var found = AVATARS.find(function (a) { return a.id === id; }) || AVATARS[0];
+    var parts = found.bg.split(",");
     var url = getAvatarUrl(found.seed, found.bg);
-    var firstBg = found.bg.split(",")[0];
-    return '<div class="ie-av-wrap" style="background:#' + firstBg + ';border-radius:50%;overflow:hidden;">' +
-      '<img src="' + url + '" alt="Avatar" loading="lazy" style="width:100%;height:100%;object-fit:cover;display:block;" onerror="this.style.display=\'none\';" />' +
+    return '<div class="ie-av-wrap" style="border-radius:50%;overflow:hidden;background:linear-gradient(145deg,#' + parts[0] + ',#' + (parts[1] || parts[0]) + ');box-shadow:inset 0 0 0 1.5px rgba(255,255,255,0.22);">' +
+      '<img src="' + url + '" alt="Avatar" loading="lazy" style="width:100%;height:100%;object-fit:cover;display:block;" onerror="this.style.display='none';" />' +
     '</div>';
   }
 
