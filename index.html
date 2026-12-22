@@ -53,7 +53,66 @@
     background: radial-gradient(circle at 50% 30%, #1e3a8a 0%, #101d36 52%, #070d1a 100%) !important;
     display: flex !important;
   }
-</style>
+
+    /* Sleek inline Pass Pro strip (replaces dashed AdSense placeholder) */
+    .pro-inline-strip {
+      margin: 16px 0;
+      padding: 12px 15px;
+      border-radius: 13px;
+      background: linear-gradient(135deg, #0f172a 0%, #1e3a8a 100%);
+      color: #ffffff;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 12px;
+      cursor: pointer;
+      box-shadow: var(--shadow);
+      border: 1px solid rgba(243, 200, 106, 0.28);
+      transition: transform 0.14s ease, box-shadow 0.16s ease;
+    }
+    .pro-inline-strip:active { transform: scale(0.985); }
+    .pro-inline-left {
+      display: flex;
+      align-items: center;
+      gap: 9px;
+      font-size: 13px;
+      font-weight: 700;
+      line-height: 1.3;
+    }
+    .pro-inline-star {
+      width: 26px;
+      height: 26px;
+      border-radius: 8px;
+      background: rgba(243, 200, 106, 0.18);
+      color: #f3c86a;
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      font-size: 14px;
+      flex-shrink: 0;
+    }
+    .pro-inline-cta {
+      font-size: 12px;
+      font-weight: 800;
+      color: #0b132b;
+      background: linear-gradient(135deg, #fde68a 0%, #d9a441 100%);
+      padding: 6px 12px;
+      border-radius: 999px;
+      white-space: nowrap;
+      flex-shrink: 0;
+    }
+    /* Interactive Home Stat Cards */
+    .stat-card.stat-tap {
+      cursor: pointer;
+      transition: transform 0.14s ease, border-color 0.16s ease, box-shadow 0.16s ease;
+    }
+    .stat-card.stat-tap:hover {
+      border-color: var(--primary);
+      box-shadow: 0 4px 12px rgba(30, 64, 175, 0.12);
+    }
+    .stat-card.stat-tap:active { transform: scale(0.96); }
+
+  </style>
 <style>
     :root {
       --primary: #1e40af;
@@ -1809,8 +1868,15 @@
     }
 
     function renderAdSlot() {
-      if (isProActive() || !catalog.settings || !catalog.settings.adsEnabled) return "";
-      return '<div class="ad-slot"><strong>Advertisement • जाहिरात</strong>' + esc(catalog.settings.adsenseNote || "Upgrade to Pass Pro for an ad-free study experience.") + '</div>';
+      if (isProActive()) return "";
+      var label = state.lang === "mr"
+        ? "सर्व मॉक टेस्ट आणि जाहिरातमुक्त अभ्यासासाठी Pass Pro अनलॉक करा"
+        : "Unlock all mock tests & ad-free revision with Pass Pro";
+      var cta = state.lang === "mr" ? "Pro पहा →" : "Go Pro →";
+      return '<div class="pro-inline-strip" data-action="nav" data-tab="pro" role="button" tabindex="0">' +
+        '<div class="pro-inline-left"><span class="pro-inline-star">&#9733;</span><span>' + esc(label) + '</span></div>' +
+        '<span class="pro-inline-cta">' + esc(cta) + '</span>' +
+      '</div>';
     }
 
     function getQuestionById(id) {
@@ -1931,10 +1997,10 @@
       '</section>';
 
       html += '<div class="stats-grid">' +
-        '<div class="stat-card"><div class="stat-val">' + st.attempts + '</div><div class="stat-lbl">' + t("attempts") + '</div></div>' +
-        '<div class="stat-card"><div class="stat-val">' + st.avg + '%</div><div class="stat-lbl">' + t("avgAcc") + '</div></div>' +
-        '<div class="stat-card"><div class="stat-val">' + st.mistakes + '</div><div class="stat-lbl">' + t("mistakes") + '</div></div>' +
-        '<div class="stat-card"><div class="stat-val">' + st.saved + '</div><div class="stat-lbl">' + t("saved") + '</div></div>' +
+        '<button type="button" class="stat-card stat-tap" data-action="go-revise" data-val="history"><div class="stat-val">' + st.attempts + '</div><div class="stat-lbl">' + t("attempts") + '</div></button>' +
+        '<button type="button" class="stat-card stat-tap" data-action="go-revise" data-val="history"><div class="stat-val">' + st.avg + '%</div><div class="stat-lbl">' + t("avgAcc") + '</div></button>' +
+        '<button type="button" class="stat-card stat-tap" data-action="go-revise" data-val="mistakes"><div class="stat-val">' + st.mistakes + '</div><div class="stat-lbl">' + t("mistakes") + '</div></button>' +
+        '<button type="button" class="stat-card stat-tap" data-action="go-revise" data-val="bookmarks"><div class="stat-val">' + st.saved + '</div><div class="stat-lbl">' + t("saved") + '</div></button>' +
       '</div>';
 
       html += renderCustomModules();
@@ -2060,18 +2126,22 @@
           }).join("");
         }
       } else if (ui.reviseTab === "board") {
-        var entries = defaultLeaderboardSeed().slice();
-        state.attempts.forEach(function (a) {
-          entries.push({ id: "me_" + a.id, name: state.name + " (You)", exam: a.exam || "all", score: a.score, total: a.maxScore, date: a.date });
+        var myEntries = state.attempts.map(function (a) {
+          return { id: "me_" + a.id, name: state.name + " (You)", exam: a.exam || "all", score: a.score, total: a.maxScore, date: a.date, isMe: true };
         });
+        var entries = myEntries.length ? myEntries.concat(defaultLeaderboardSeed().slice(0, 3)) : defaultLeaderboardSeed().slice();
         entries.sort(function (a, b) {
           var pa = a.total ? a.score / a.total : 0;
           var pb = b.total ? b.score / b.total : 0;
           return pb - pa || b.score - a.score;
         });
         html += '<div class="card" style="margin-bottom:12px;"><div class="field" style="margin:0;"><label>Your Display Name</label><div style="display:flex;gap:8px;"><input id="studentNameInput" value="' + esc(state.name) + '" placeholder="Enter your name" /><button class="btn btn-primary btn-sm" data-action="save-name">Save</button></div></div></div>';
+        if (!myEntries.length) {
+          html += '<div class="empty-state" style="margin-bottom:10px;">Complete any mock test to appear on the leaderboard with your real score!</div>';
+        }
         html += entries.slice(0, 12).map(function (e, idx) {
-          return '<div class="lb-row"><div class="lb-rank">' + (idx + 1) + '</div><div class="lb-info"><div class="lb-name">' + esc(e.name) + '</div><div class="lb-sub">' + esc(examLabel(e.exam)) + ' • ' + esc(e.date) + '</div></div><div class="lb-score">' + esc(e.score) + '/' + esc(e.total) + '</div></div>';
+          var rowStyle = e.isMe ? ' style="border-color:var(--primary);background:var(--primary-soft);"' : '';
+          return '<div class="lb-row"' + rowStyle + '><div class="lb-rank">' + (idx + 1) + '</div><div class="lb-info"><div class="lb-name">' + esc(e.name) + '</div><div class="lb-sub">' + esc(examLabel(e.exam)) + ' • ' + esc(e.date) + '</div></div><div class="lb-score">' + esc(e.score) + '/' + esc(e.total) + '</div></div>';
         }).join("");
       }
       return html;
@@ -2602,6 +2672,11 @@
         render();
       } else if (action === "filter-notes") {
         ui.noteFilter = target.getAttribute("data-val") || "all";
+        render();
+      } else if (action === "go-revise") {
+        ui.tab = "revise";
+        ui.reviseTab = target.getAttribute("data-val") || "mistakes";
+        window.scrollTo({ top: 0, behavior: "smooth" });
         render();
       } else if (action === "revise-tab") {
         ui.reviseTab = target.getAttribute("data-val") || "mistakes";
@@ -4664,32 +4739,32 @@ var KEY_DONE = "INSIMPLE_ONBOARDED_V10";
 (function () {
   var KEY_USER = "INSIMPLE_USER_PROFILE";
 
-  /* 12 Notion-Style Illustrated Character Portraits (Option A) */
+  /* 12 Vibrant Illustrated Avatars (no names displayed) */
   var AVATARS = [
-    { id: "aarav", label: "Aarav", seed: "Aarav", bg: "e0f2fe" },
-    { id: "priya", label: "Priya", seed: "Priya", bg: "fce7f3" },
-    { id: "rohan", label: "Rohan", seed: "Rohan", bg: "dcfce7" },
-    { id: "snehal", label: "Snehal", seed: "Snehal", bg: "fef3c7" },
-    { id: "omkar", label: "Omkar", seed: "Omkar", bg: "ede9fe" },
-    { id: "meera", label: "Meera", seed: "Meera", bg: "ffedd5" },
-    { id: "sanket", label: "Sanket", seed: "Sanket", bg: "cffafe" },
-    { id: "ananya", label: "Ananya", seed: "Ananya", bg: "f3e8ff" },
-    { id: "vikram", label: "Vikram", seed: "Vikram", bg: "f1f5f9" },
-    { id: "pooja", label: "Pooja", seed: "Pooja", bg: "fee2e2" },
-    { id: "kunal", label: "Kunal", seed: "Kunal", bg: "d1fae5" },
-    { id: "diya", label: "Diya", seed: "Diya", bg: "fef9c3" }
+    { id: "aarav", seed: "Felix", bg: "dbeafe,bfdbfe" },
+    { id: "priya", seed: "Aneka", bg: "fce7f3,fbcfe8" },
+    { id: "rohan", seed: "Alexander", bg: "dcfce7,bbf7d0" },
+    { id: "snehal", seed: "Amaya", bg: "fef3c7,fde68a" },
+    { id: "omkar", seed: "Liam", bg: "ede9fe,ddd6fe" },
+    { id: "meera", seed: "Nala", bg: "ffedd5,fed7aa" },
+    { id: "sanket", seed: "Mason", bg: "cffafe,a5f3fc" },
+    { id: "ananya", seed: "Zoe", bg: "f3e8ff,e9d5ff" },
+    { id: "vikram", seed: "Caleb", bg: "e2e8f0,cbd5e1" },
+    { id: "pooja", seed: "Mila", bg: "fee2e2,fecaca" },
+    { id: "kunal", seed: "Ethan", bg: "d1fae5,a7f3d0" },
+    { id: "diya", seed: "Maya", bg: "fef9c3,fef08a" }
   ];
 
   function getAvatarUrl(seed, bg) {
-    return "https://api.dicebear.com/9.x/notionists/svg?seed=" + encodeURIComponent(seed) + "&backgroundColor=" + bg + "&radius=50";
+    return "https://api.dicebear.com/9.x/adventurer/svg?seed=" + encodeURIComponent(seed) + "&backgroundColor=" + encodeURIComponent(bg) + "&backgroundType=gradientLinear&radius=50";
   }
 
   function getAvatarSvg(id) {
     var found = AVATARS.find(function (a) { return a.id === id; }) || AVATARS[0];
     var url = getAvatarUrl(found.seed, found.bg);
-    var letter = found.label.charAt(0).toUpperCase();
-    return '<div class="ie-av-wrap" style="background:#' + found.bg + ';border-radius:50%;overflow:hidden;">' +
-      '<img src="' + url + '" alt="' + found.label + '" loading="lazy" style="width:100%;height:100%;object-fit:cover;display:block;" onerror="this.style.display=\'none\';this.parentNode.innerHTML=\'<span style=font-weight:900;color:#0f172a;font-size:16px>' + letter + '</span>\';" />' +
+    var firstBg = found.bg.split(",")[0];
+    return '<div class="ie-av-wrap" style="background:#' + firstBg + ';border-radius:50%;overflow:hidden;">' +
+      '<img src="' + url + '" alt="Avatar" loading="lazy" style="width:100%;height:100%;object-fit:cover;display:block;" onerror="this.style.display=\'none\';" />' +
     '</div>';
   }
 
@@ -4762,9 +4837,8 @@ var KEY_DONE = "INSIMPLE_ONBOARDED_V10";
     if (!avatarGrid) return;
     avatarGrid.innerHTML = AVATARS.map(function (a) {
       var sel = a.id === tempAvatarId ? " selected ie-av-selected" : "";
-      return '<button type="button" class="ie-av-option' + sel + '" data-av-id="' + a.id + '">' +
+      return '<button type="button" class="ie-av-option' + sel + '" data-av-id="' + a.id + '" aria-label="Select avatar" style="padding:10px 6px;">' +
         '<div class="ie-av-thumb">' + getAvatarSvg(a.id) + '</div>' +
-        '<span class="ie-av-name">' + a.label + '</span>' +
       '</button>';
     }).join("");
     if (setupPreview) setupPreview.innerHTML = getAvatarSvg(tempAvatarId);
