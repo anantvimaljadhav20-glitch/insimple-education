@@ -10,7 +10,7 @@
   <link rel="manifest" href="manifest.json">
   <script>
     if ('serviceWorker' in navigator) {
-      navigator.serviceWorker.register('sw.js?v=14').catch(function () {});
+      navigator.serviceWorker.register('sw.js?v=16').catch(function () {});
     }
   </script>
   <script id="insimple-config">
@@ -3813,11 +3813,10 @@ var KEY_DONE = "INSIMPLE_ONBOARDED_V10";
     position: fixed;
     inset: 0;
     z-index: 10000;
-    background: rgba(5, 10, 22, 0.58);
-    backdrop-filter: blur(8px);
-    -webkit-backdrop-filter: blur(8px);
+    background: rgba(5, 10, 22, 0.62);
     opacity: 0;
-    transition: opacity 0.28s ease;
+    transition: opacity 0.18s ease;
+    will-change: opacity;
   }
   #ie-sidebar-backdrop.open {
     display: block;
@@ -3839,9 +3838,33 @@ var KEY_DONE = "INSIMPLE_ONBOARDED_V10";
     display: flex;
     flex-direction: column;
     transform: translateX(calc(100% + 24px));
-    transition: transform 0.32s cubic-bezier(0.22, 1, 0.36, 1);
+    transition: transform 0.2s cubic-bezier(0.2, 0.9, 0.3, 1);
+    will-change: transform;
+    overscroll-behavior: contain;
     font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, "Noto Sans Devanagari", sans-serif;
     overflow: hidden;
+  }
+  .ie-sb-body::-webkit-scrollbar,
+  #ie-profile-sidebar::-webkit-scrollbar,
+  .ie-avatar-grid::-webkit-scrollbar,
+  #ie-all-ranks-modal div::-webkit-scrollbar,
+  #ie-all-badges-modal div::-webkit-scrollbar {
+    display: none;
+    width: 0;
+    height: 0;
+  }
+  .ie-sb-body, .ie-avatar-grid {
+    scrollbar-width: none;
+    -ms-overflow-style: none;
+  }
+  #ie-sidebar-backdrop {
+    touch-action: none;
+    overscroll-behavior: none;
+  }
+  body.ie-panel-open {
+    overflow: hidden !important;
+    touch-action: none;
+    overscroll-behavior: none;
   }
   #ie-profile-sidebar.open {
     transform: translateX(0);
@@ -3940,6 +3963,8 @@ var KEY_DONE = "INSIMPLE_ONBOARDED_V10";
   .ie-sb-body {
     flex: 1;
     overflow-y: auto;
+    overscroll-behavior: contain;
+    -webkit-overflow-scrolling: touch;
     padding: 10px 12px 10px;
     background: #f8fafc;
   }
@@ -4270,7 +4295,10 @@ var KEY_DONE = "INSIMPLE_ONBOARDED_V10";
     flex-direction: column;
     align-items: flex-start;
     gap: 5px;
-    padding: 8px 9px;
+    padding: 9px 10px;
+    min-height: 58px;
+    box-sizing: border-box;
+    flex-shrink: 0;
   }
   .ie-badge-top {
     display: flex;
@@ -5026,8 +5054,14 @@ var KEY_DONE = "INSIMPLE_ONBOARDED_V10";
     if (setupModal) setupModal.classList.remove("open");
   }
 
+  function ieSetPanelLock(locked) {
+    document.body.classList.toggle("ie-panel-open", locked);
+    document.documentElement.classList.toggle("ie-lock-scroll", locked);
+  }
+
   function openSidebar() {
     syncProfileUI();
+    ieSetPanelLock(true);
     if (sbBackdrop) sbBackdrop.classList.add("open");
     if (sidebar) sidebar.classList.add("open");
   }
@@ -5035,6 +5069,7 @@ var KEY_DONE = "INSIMPLE_ONBOARDED_V10";
   function closeSidebar() {
     if (sbBackdrop) sbBackdrop.classList.remove("open");
     if (sidebar) sidebar.classList.remove("open");
+    ieSetPanelLock(false);
   }
 
   function openDetailModal() {
@@ -5165,8 +5200,8 @@ var KEY_DONE = "INSIMPLE_ONBOARDED_V10";
     var curObj = IE_RANKS.find(function (r) { return r.lvl === currentLvl; }) || IE_RANKS[0];
     var modal = document.createElement("div");
     modal.id = "ie-all-ranks-modal";
-    modal.style.cssText = "position:fixed;inset:0;z-index:10005;background:rgba(7,13,26,0.84);backdrop-filter:blur(8px);display:flex;align-items:center;justify-content:center;padding:16px;font-family:-apple-system,BlinkMacSystemFont,'Segoe UI',Roboto,sans-serif;";
-    var rows = IE_RANKS.map(function (r) {
+    modal.style.cssText = "position:fixed;inset:0;z-index:10005;background:rgba(7,13,26,0.86);display:flex;align-items:center;justify-content:center;padding:16px;font-family:-apple-system,BlinkMacSystemFont,'Segoe UI',Roboto,sans-serif;";
+    var rows = IE_RANKS.slice().reverse().map(function (r) {
       var unlocked = totalCorrect >= r.min;
       var isCurrent = r.lvl === currentLvl;
       return '<div style="display:flex;align-items:center;justify-content:space-between;gap:10px;padding:11px 12px;border-radius:15px;margin-bottom:8px;background:' + r.bg + ';border:1.5px solid ' + (isCurrent ? '#f3c86a' : r.border) + ';box-shadow:' + (isCurrent ? '0 6px 18px ' + r.glow : '0 2px 6px rgba(0,0,0,0.2)') + ';opacity:' + (unlocked || isCurrent ? '1' : '0.76') + ';">' +
@@ -5182,10 +5217,10 @@ var KEY_DONE = "INSIMPLE_ONBOARDED_V10";
     }).join("");
     modal.innerHTML = '<div style="background:#0b132b;width:100%;max-width:380px;max-height:86vh;border-radius:24px;overflow:hidden;display:flex;flex-direction:column;box-shadow:0 24px 60px rgba(0,0,0,0.52);border:1px solid ' + curObj.border + ';">' +
       '<div style="background:' + curObj.bg + ';color:#fff;padding:16px 18px;display:flex;align-items:center;justify-content:space-between;border-bottom:1px solid rgba(255,255,255,0.12);">' +
-        '<div><div style="font-size:16px;font-weight:800;color:' + curObj.color + ';">All 15 Exam Ranks</div><div style="font-size:11.5px;color:rgba(255,255,255,0.82);">Your score: ' + totalCorrect.toLocaleString("en-IN") + ' Correct Qs</div></div>' +
+        '<div><div style="font-size:16px;font-weight:800;color:' + curObj.color + ';">All 15 Exam Ranks</div><div style="font-size:11.5px;color:rgba(255,255,255,0.82);">Officer in Making (#1 Top) → Rookie • Score: ' + totalCorrect.toLocaleString("en-IN") + ' Qs</div></div>' +
         '<button type="button" id="ie-ar-close" style="width:32px;height:32px;border-radius:10px;border:none;background:rgba(255,255,255,0.16);color:#fff;font-size:18px;font-weight:700;cursor:pointer;">×</button>' +
       '</div>' +
-      '<div style="padding:12px 14px;overflow-y:auto;flex:1;">' + rows + '</div>' +
+      '<div style="padding:12px 14px;overflow-y:auto;flex:1;overscroll-behavior:contain;scrollbar-width:none;-webkit-overflow-scrolling:touch;">' + rows + '</div>' +
     '</div>';
     document.body.appendChild(modal);
     modal.querySelector("#ie-ar-close").addEventListener("click", function () { modal.remove(); });
@@ -5197,7 +5232,7 @@ var KEY_DONE = "INSIMPLE_ONBOARDED_V10";
     if (existing) existing.remove();
     var modal = document.createElement("div");
     modal.id = "ie-all-badges-modal";
-    modal.style.cssText = "position:fixed;inset:0;z-index:10005;background:rgba(7,13,26,0.84);backdrop-filter:blur(8px);display:flex;align-items:center;justify-content:center;padding:16px;font-family:-apple-system,BlinkMacSystemFont,'Segoe UI',Roboto,sans-serif;";
+    modal.style.cssText = "position:fixed;inset:0;z-index:10005;background:rgba(7,13,26,0.86);display:flex;align-items:center;justify-content:center;padding:16px;font-family:-apple-system,BlinkMacSystemFont,'Segoe UI',Roboto,sans-serif;";
     var cards = badges.map(function (b) {
       var ok = b.val >= b.goal;
       var bPct = Math.min(100, Math.round((Math.min(b.val, b.goal) / b.goal) * 100));
@@ -5215,7 +5250,7 @@ var KEY_DONE = "INSIMPLE_ONBOARDED_V10";
         '<div><div style="font-size:16px;font-weight:800;color:#f3c86a;">All ' + badges.length + ' Achievement Badges</div><div style="font-size:11.5px;color:rgba(255,255,255,0.8);">' + unlockedCount + ' of ' + badges.length + ' Unlocked</div></div>' +
         '<button type="button" id="ie-ab-close" style="width:32px;height:32px;border-radius:10px;border:none;background:rgba(255,255,255,0.16);color:#fff;font-size:18px;font-weight:700;cursor:pointer;">×</button>' +
       '</div>' +
-      '<div style="padding:12px 14px;overflow-y:auto;flex:1;display:grid;grid-template-columns:repeat(2,1fr);gap:8px;align-content:start;">' + cards + '</div>' +
+      '<div style="padding:12px 14px;overflow-y:auto;flex:1;display:grid;grid-template-columns:repeat(2,1fr);grid-auto-rows:max-content;gap:9px;align-content:start;overscroll-behavior:contain;scrollbar-width:none;-webkit-overflow-scrolling:touch;">' + cards + '</div>' +
     '</div>';
     document.body.appendChild(modal);
     modal.querySelector("#ie-ab-close").addEventListener("click", function () { modal.remove(); });
@@ -5285,26 +5320,7 @@ var KEY_DONE = "INSIMPLE_ONBOARDED_V10";
     var box = document.getElementById("ie-rank-box");
     if (box) {
       box.innerHTML =
-        /* SECTION 1: SHINY RANK CARD */
-        '<div class="ie-rank-card" style="background:' + cur.bg + ';border-color:' + cur.border + ';box-shadow:0 10px 26px ' + cur.glow + ';--ie-rank-glow:' + cur.glow + ';margin-bottom:10px;">' +
-          '<div class="ie-rank-hero">' +
-            '<div class="ie-rank-emblem" style="color:' + cur.color + ';border-color:' + cur.border + ';">' + (IE_RANK_SVGS[cur.svg] || IE_RANK_SVGS.star) + '</div>' +
-            '<div class="ie-rank-head-info">' +
-              '<div class="ie-rank-title" style="color:' + cur.color + '">' + cur.title + '</div>' +
-              '<div class="ie-rank-tier-tag" style="color:' + cur.color + '">' + cur.tier + ' • ' + cur.mr + '</div>' +
-            '</div>' +
-            '<span class="ie-rank-lvl">R' + cur.lvl + '/15</span>' +
-          '</div>' +
-          '<div class="ie-rank-mr" style="margin-bottom:7px;font-weight:700;">' + totalCorrect.toLocaleString("en-IN") + ' Correct / ' + totalSolved.toLocaleString("en-IN") + ' Solved (' + avgAcc + '% acc)</div>' +
-          '<div class="ie-rank-track"><div class="ie-rank-fill" style="width:' + pct + '%;background:' + cur.bar + ';"></div></div>' +
-          '<div class="ie-rank-next-pill">' +
-            '<span>' + pct + '% Complete</span>' +
-            '<span style="color:' + cur.color + ';">' + nextTxt + '</span>' +
-          '</div>' +
-          '<button type="button" id="ie-view-all-ranks" style="width:100%;margin-top:10px;padding:8px 10px;border-radius:11px;border:1px solid ' + cur.border + ';background:rgba(255,255,255,0.12);color:' + cur.color + ';font-size:11.5px;font-weight:800;cursor:pointer;">Explore All 15 Ranks →</button>' +
-        '</div>' +
-
-        /* SECTION 2: SEPARATE ACHIEVEMENT BADGES CARD (48 TOTAL) */
+        /* CLEAN, UNCLUTTERED ACHIEVEMENT BADGES CARD (Rank card removed from sidebar for smoothness) */
         '<div class="ie-badges-card">' +
           '<div class="ie-badges-header" style="margin-top:0;margin-bottom:8px;"><span>Achievement Badges</span><span style="color:#f3c86a;">' + unlockedCount + '/' + allBadges.length + ' Unlocked</span></div>' +
           '<div class="ie-badges-grid">' +
@@ -5321,7 +5337,10 @@ var KEY_DONE = "INSIMPLE_ONBOARDED_V10";
               '</div>';
             }).join('') +
           '</div>' +
-          '<button type="button" id="ie-view-all-badges" style="width:100%;margin-top:10px;padding:8px 10px;border-radius:11px;border:1px solid rgba(243,200,106,0.45);background:rgba(243,200,106,0.12);color:#f3c86a;font-size:11.5px;font-weight:800;cursor:pointer;">View All ' + allBadges.length + ' Badges →</button>' +
+          '<div style="display:flex;gap:8px;margin-top:10px;">' +
+            '<button type="button" id="ie-view-all-badges" style="flex:1;padding:8px 10px;border-radius:11px;border:1px solid rgba(243,200,106,0.45);background:rgba(243,200,106,0.14);color:#f3c86a;font-size:11px;font-weight:800;cursor:pointer;">All ' + allBadges.length + ' Badges →</button>' +
+            '<button type="button" id="ie-view-all-ranks" style="flex:1;padding:8px 10px;border-radius:11px;border:1px solid ' + cur.border + ';background:rgba(255,255,255,0.1);color:' + cur.color + ';font-size:11px;font-weight:800;cursor:pointer;">15 Ranks →</button>' +
+          '</div>' +
         '</div>';
 
       var vBtn = document.getElementById("ie-view-all-ranks");
