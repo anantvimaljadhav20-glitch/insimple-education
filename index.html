@@ -3752,35 +3752,40 @@ var KEY_DONE = "INSIMPLE_ONBOARDED_V10";
   .ie-avatar-grid {
     display: grid;
     grid-template-columns: repeat(4, 1fr);
-    gap: 8px;
-    max-height: 220px;
+    gap: 10px;
+    max-height: 256px;
     overflow-y: auto;
-    padding: 2px;
-    margin-bottom: 18px;
+    padding: 4px 2px 6px;
+    margin-bottom: 16px;
   }
   .ie-av-option {
+    aspect-ratio: 1 / 1;
+    width: 100%;
     border: 2px solid #e2e8f0;
     border-radius: 16px;
-    padding: 8px 6px 6px;
+    padding: 5px;
     background: #f8fafc;
     cursor: pointer;
     display: flex;
-    flex-direction: column;
     align-items: center;
-    gap: 4px;
-    transition: all 0.18s ease;
+    justify-content: center;
+    box-sizing: border-box;
+    transition: transform 0.16s ease, border-color 0.2s ease, box-shadow 0.2s ease;
   }
-  .ie-av-option:active { transform: scale(0.95); }
+  .ie-av-option:active { transform: scale(0.94); }
   .ie-av-option.selected {
     border-color: #d9a441;
     background: #fffbeb;
-    box-shadow: 0 6px 14px rgba(217, 164, 65, 0.22);
+    box-shadow: 0 6px 16px rgba(217, 164, 65, 0.28);
   }
   .ie-av-thumb {
-    width: 52px;
-    height: 52px;
-    border-radius: 50%;
+    width: 100%;
+    height: 100%;
+    border-radius: 12px;
     overflow: hidden;
+    display: flex;
+    align-items: center;
+    justify-content: center;
   }
   .ie-av-name {
     font-size: 10.5px;
@@ -4739,34 +4744,103 @@ var KEY_DONE = "INSIMPLE_ONBOARDED_V10";
 (function () {
   var KEY_USER = "INSIMPLE_USER_PROFILE";
 
-  /* 12 Cool, Premium Minimalist Human Portrait Avatars (DiceBear lorelei-neutral/lorelei? No—sleek studio-lit human portraits via DiceBear "personas" with luxury dark-gradient circular backdrops, no names) */
+  /* 12 Bespoke Competitive-Exam Aspirant Avatars (inline SVG, 100% offline-ready, crisp vector, zero external loading) */
   var AVATARS = [
-    { id: "aarav", seed: "Arjun", bg: "0f172a,1e3a8a" },
-    { id: "priya", seed: "Ananya", bg: "3b0764,7e22ce" },
-    { id: "rohan", seed: "Rohan", bg: "064e3b,0f766e" },
-    { id: "snehal", seed: "Snehal", bg: "7c2d12,d97706" },
-    { id: "omkar", seed: "Omkar", bg: "1e1b4b,4338ca" },
-    { id: "meera", seed: "Meera", bg: "831843,be185d" },
-    { id: "sanket", seed: "Sanket", bg: "1e293b,334155" },
-    { id: "ananya", seed: "Isha", bg: "4c1d95,7c3aed" },
-    { id: "vikram", seed: "Vikram", bg: "0c4a6e,0284c7" },
-    { id: "pooja", seed: "Pooja", bg: "881337,e11d48" },
-    { id: "kunal", seed: "Kunal", bg: "14532d,15803d" },
-    { id: "diya", seed: "Diya", bg: "451a03,b45309" }
+    { id: "aarav", title: "Confident Male Aspirant", g1: "#0f172a", g2: "#1e40af", skin: "#e0b08a", hair: "#1e293b", shirt: "#1e3a8a", collar: "#f3c86a", fem: false, extra: "badge" },
+    { id: "priya", title: "Confident Female Aspirant", g1: "#3b0764", g2: "#7e22ce", skin: "#eab892", hair: "#1c1917", shirt: "#be185d", collar: "#fde68a", fem: true, extra: "star" },
+    { id: "rohan", title: "Student with Spectacles & Books", g1: "#064e3b", g2: "#0f766e", skin: "#d9a074", hair: "#111827", shirt: "#0f766e", collar: "#f8fafc", fem: false, glasses: true, extra: "books" },
+    { id: "snehal", title: "Focused Girl with Notebook", g1: "#7c2d12", g2: "#d97706", skin: "#f0c29e", hair: "#292524", shirt: "#ea580c", collar: "#fef3c7", fem: true, extra: "notebook" },
+    { id: "omkar", title: "Intelligent Topper Character", g1: "#1e1b4b", g2: "#4338ca", skin: "#e2b28d", hair: "#0f172a", shirt: "#312e81", collar: "#fde047", fem: false, glasses: true, extra: "cap" },
+    { id: "meera", title: "Motivated Student with Headphones", g1: "#0c4a6e", g2: "#0284c7", skin: "#e8b691", hair: "#1f2937", shirt: "#0369a1", collar: "#e0f2fe", fem: true, extra: "headphones" },
+    { id: "sanket", title: "Serious Study-Mode Character", g1: "#1e293b", g2: "#334155", skin: "#d69e72", hair: "#0f172a", shirt: "#334155", collar: "#38bdf8", fem: false, glasses: true, extra: "lamp" },
+    { id: "ananya", title: "Happy Achiever with Trophy", g1: "#713f12", g2: "#ca8a04", skin: "#f1c4a0", hair: "#1c1917", shirt: "#b45309", collar: "#fef08a", fem: true, smile: true, extra: "trophy" },
+    { id: "vikram", title: "Student Solving Mathematics", g1: "#14532d", g2: "#16a34a", skin: "#e0ae86", hair: "#18181b", shirt: "#15803d", collar: "#dcfce7", fem: false, glasses: true, extra: "math" },
+    { id: "pooja", title: "Student Reading Current Affairs", g1: "#831843", g2: "#db2777", skin: "#eab994", hair: "#1c1917", shirt: "#9d174d", collar: "#fce7f3", fem: true, extra: "news" },
+    { id: "kunal", title: "Determined Female Aspirant", g1: "#4c1d95", g2: "#6d28d9", skin: "#e5b18a", hair: "#09090b", shirt: "#5b21b6", collar: "#f3c86a", fem: true, extra: "spark" },
+    { id: "diya", title: "Smart Male Mentor Character", g1: "#111827", g2: "#0f766e", skin: "#d8a175", hair: "#334155", shirt: "#0f172a", collar: "#f3c86a", fem: false, glasses: true, beard: true, extra: "tie" }
   ];
 
-  function getAvatarUrl(seed, bg) {
-    return "https://api.dicebear.com/9.x/personas/svg?seed=" + encodeURIComponent(seed) +
-      "&backgroundColor=" + encodeURIComponent(bg) +
-      "&backgroundType=gradientLinear&radius=50&scale=108";
-  }
-
   function getAvatarSvg(id) {
-    var found = AVATARS.find(function (a) { return a.id === id; }) || AVATARS[0];
-    var parts = found.bg.split(",");
-    var url = getAvatarUrl(found.seed, found.bg);
-    return '<div class="ie-av-wrap" style="border-radius:50%;overflow:hidden;background:linear-gradient(145deg,#' + parts[0] + ',#' + (parts[1] || parts[0]) + ');box-shadow:inset 0 0 0 1.5px rgba(255,255,255,0.22);">' +
-      '<img src="' + url + '" alt="Avatar" loading="lazy" style="width:100%;height:100%;object-fit:cover;display:block;" onerror="this.style.display=\'none\';" />' +
+    var a = AVATARS.find(function (x) { return x.id === id; }) || AVATARS[0];
+    var gid = "ie_av_bg_" + a.id + "_" + Math.floor(Math.random() * 99999);
+    var hairBack = a.fem
+      ? '<path d="M18 33c0-10 6-16 14-16s14 6 14 16v13c0 2-2 4-4 4H22c-2 0-4-2-4-4V33z" fill="' + a.hair + '"/>'
+      : '';
+    var hairTop = a.fem
+      ? '<path d="M21 29c2-7 8-10 14-10 6 0 11 4 12 10-4-4-10-5-16-4-4 1-7 2-10 4z" fill="' + a.hair + '"/>'
+      : '<path d="M20 29c0-8 5-13 12-13 7 0 12 5 12 13-2-4-6-6-12-6s-10 2-12 6z" fill="' + a.hair + '"/>';
+    var glasses = a.glasses
+      ? '<g stroke="#0f172a" stroke-width="1.6" fill="none">' +
+          '<rect x="23.5" y="29" width="7" height="5" rx="1.5"/>' +
+          '<rect x="33.5" y="29" width="7" height="5" rx="1.5"/>' +
+          '<line x1="30.5" y1="31.5" x2="33.5" y2="31.5"/>' +
+        '</g>'
+      : '';
+    var beard = a.beard
+      ? '<path d="M24 37c1 4.5 4 6.5 8 6.5s7-2 8-6.5c-1.5 2-4.2 3-8 3s-6.5-1-8-3z" fill="' + a.hair + '" opacity="0.88"/>'
+      : '';
+    var mouth = a.smile
+      ? '<path d="M28.5 38.2c1.8 2 5.2 2 7 0" stroke="#7c2d12" stroke-width="1.6" stroke-linecap="round" fill="none"/>'
+      : '<path d="M29.2 38.5c1.5 1.2 4.1 1.2 5.6 0" stroke="#7c2d12" stroke-width="1.4" stroke-linecap="round" fill="none"/>';
+
+    var extra = "";
+    if (a.extra === "cap") {
+      extra = '<polygon points="32,8 46,13.5 32,19 18,13.5" fill="#0f172a" stroke="#f3c86a" stroke-width="1"/>' +
+              '<path d="M44 14v7" stroke="#f3c86a" stroke-width="1.4" stroke-linecap="round"/>';
+    } else if (a.extra === "headphones") {
+      extra = '<path d="M20 31v-3a12 12 0 0 1 24 0v3" stroke="#f3c86a" stroke-width="2.6" fill="none"/>' +
+              '<rect x="17.5" y="29" width="4.5" height="9" rx="2" fill="#f3c86a"/>' +
+              '<rect x="42" y="29" width="4.5" height="9" rx="2" fill="#f3c86a"/>';
+    } else if (a.extra === "books") {
+      extra = '<rect x="10" y="47" width="14" height="5" rx="1.5" fill="#f3c86a"/>' +
+              '<rect x="11" y="52" width="14" height="5" rx="1.5" fill="#e0f2fe"/>';
+    } else if (a.extra === "notebook") {
+      extra = '<rect x="41" y="44" width="12" height="14" rx="2" fill="#fef3c7" stroke="#92400e" stroke-width="1"/>' +
+              '<line x1="43.5" y1="48" x2="50.5" y2="48" stroke="#92400e" stroke-width="1"/>' +
+              '<line x1="43.5" y1="51.5" x2="50.5" y2="51.5" stroke="#92400e" stroke-width="1"/>';
+    } else if (a.extra === "trophy") {
+      extra = '<path d="M44 43h10v4a5 5 0 0 1-10 0v-4z" fill="#fde047" stroke="#92400e" stroke-width="0.9"/>' +
+              '<rect x="47.5" y="52" width="3" height="3.5" fill="#fde047"/>' +
+              '<rect x="45.5" y="55.5" width="7" height="2.2" rx="1" fill="#fde047"/>';
+    } else if (a.extra === "math") {
+      extra = '<text x="10" y="22" fill="#fde047" font-size="9" font-weight="900" font-family="sans-serif">&pi;</text>' +
+              '<text x="48" y="20" fill="#bbf7d0" font-size="8.5" font-weight="900" font-family="sans-serif">&Sigma;</text>' +
+              '<text x="47" y="54" fill="#fde047" font-size="9" font-weight="900" font-family="sans-serif">&radic;</text>';
+    } else if (a.extra === "news") {
+      extra = '<rect x="9" y="44" width="14" height="13" rx="1.8" fill="#ffffff" opacity="0.95"/>' +
+              '<rect x="11" y="46.5" width="10" height="2.5" rx="0.6" fill="#be185d"/>' +
+              '<line x1="11" y1="51.5" x2="21" y2="51.5" stroke="#475569" stroke-width="1"/>' +
+              '<line x1="11" y1="54" x2="18" y2="54" stroke="#475569" stroke-width="1"/>';
+    } else if (a.extra === "tie") {
+      extra = '<polygon points="32,48 29.5,52 32,59 34.5,52" fill="#f3c86a"/>';
+    } else if (a.extra === "star") {
+      extra = '<path d="M50 14l1.2 3 3 .3-2.3 2 .7 3-2.6-1.6-2.6 1.6.7-3-2.3-2 3-.3z" fill="#fde68a"/>';
+    } else if (a.extra === "badge") {
+      extra = '<circle cx="49" cy="49" r="5" fill="#f3c86a"/><path d="M47 49l1.5 1.5L51.5 47" stroke="#0f172a" stroke-width="1.4" fill="none" stroke-linecap="round"/>';
+    } else if (a.extra === "lamp") {
+      extra = '<circle cx="50" cy="18" r="4.5" fill="#fde047" opacity="0.9"/><circle cx="50" cy="18" r="7.5" fill="#fde047" opacity="0.22"/>';
+    } else if (a.extra === "spark") {
+      extra = '<path d="M14 14l1 3 3 1-3 1-1 3-1-3-3-1 3-1z" fill="#f3c86a"/>';
+    }
+
+    return '<div class="ie-av-wrap" style="width:100%;height:100%;border-radius:inherit;overflow:hidden;display:flex;align-items:center;justify-content:center;">' +
+      '<svg viewBox="0 0 64 64" xmlns="http://www.w3.org/2000/svg" style="width:100%;height:100%;display:block;animation:none;" role="img" aria-label="' + a.title + '">' +
+        '<defs><linearGradient id="' + gid + '" x1="0%" y1="0%" x2="100%" y2="100%">' +
+          '<stop offset="0%" stop-color="' + a.g1 + '"/>' +
+          '<stop offset="100%" stop-color="' + a.g2 + '"/>' +
+        '</linearGradient></defs>' +
+        '<rect width="64" height="64" fill="url(#' + gid + ')"/>' +
+        '<circle cx="32" cy="30" r="24" fill="#ffffff" opacity="0.06"/>' +
+        hairBack +
+        '<path d="M14 64c0-11 8-17 18-17s18 6 18 17z" fill="' + a.shirt + '"/>' +
+        '<path d="M27 47l5 5 5-5" fill="none" stroke="' + a.collar + '" stroke-width="2" stroke-linejoin="round"/>' +
+        '<rect x="28" y="41" width="8" height="8" rx="3" fill="' + a.skin + '"/>' +
+        '<ellipse cx="32" cy="31" rx="10.5" ry="12" fill="' + a.skin + '"/>' +
+        hairTop +
+        '<circle cx="27" cy="31.5" r="1.4" fill="#0f172a"/>' +
+        '<circle cx="37" cy="31.5" r="1.4" fill="#0f172a"/>' +
+        beard + mouth + glasses + extra +
+      '</svg>' +
     '</div>';
   }
 
@@ -4839,7 +4913,7 @@ var KEY_DONE = "INSIMPLE_ONBOARDED_V10";
     if (!avatarGrid) return;
     avatarGrid.innerHTML = AVATARS.map(function (a) {
       var sel = a.id === tempAvatarId ? " selected ie-av-selected" : "";
-      return '<button type="button" class="ie-av-option' + sel + '" data-av-id="' + a.id + '" aria-label="Select avatar" style="padding:10px 6px;">' +
+      return '<button type="button" class="ie-av-option' + sel + '" data-av-id="' + a.id + '" aria-label="' + a.title + '">' +
         '<div class="ie-av-thumb">' + getAvatarSvg(a.id) + '</div>' +
       '</button>';
     }).join("");
