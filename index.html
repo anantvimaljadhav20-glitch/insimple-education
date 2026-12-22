@@ -10,7 +10,7 @@
   <link rel="manifest" href="manifest.json">
   <script>
     if ('serviceWorker' in navigator) {
-      navigator.serviceWorker.register('sw.js?v=18').catch(function () {});
+      navigator.serviceWorker.register('sw.js?v=20').catch(function () {});
     }
   </script>
   <script id="insimple-config">
@@ -313,6 +313,114 @@
     background: #f3c86a;
     border-color: #ffffff;
     box-shadow: 0 0 12px rgba(243,200,106,0.9);
+  }
+
+
+  /* Smooth Native-App Tab Transition Animations */
+  @keyframes ie-page-in-right {
+    0% { opacity: 0.45; transform: translateX(28px); }
+    100% { opacity: 1; transform: translateX(0); }
+  }
+  @keyframes ie-page-in-left {
+    0% { opacity: 0.45; transform: translateX(-28px); }
+    100% { opacity: 1; transform: translateX(0); }
+  }
+  main#appMain.ie-anim-right {
+    animation: ie-page-in-right 0.28s cubic-bezier(0.22, 1, 0.36, 1) both;
+  }
+  main#appMain.ie-anim-left {
+    animation: ie-page-in-left 0.28s cubic-bezier(0.22, 1, 0.36, 1) both;
+  }
+
+  /* Upgraded Premium Pass Pro Verified Pill/Icon */
+  .ie-pro-crown {
+    display: inline-flex;
+    align-items: center;
+    gap: 3px;
+    padding: 2px 7px 2px 5px;
+    width: auto;
+    height: 19px;
+    border-radius: 999px;
+    background: linear-gradient(135deg, #1e293b 0%, #0f172a 100%);
+    border: 1px solid rgba(243, 200, 106, 0.85);
+    color: #fde68a;
+    font-size: 9.5px;
+    font-weight: 900;
+    letter-spacing: 0.4px;
+    margin-left: 6px;
+    vertical-align: middle;
+    box-shadow: 0 2px 10px rgba(243, 200, 106, 0.38), inset 0 1px 0 rgba(255, 255, 255, 0.2);
+    flex-shrink: 0;
+  }
+
+  /* Per-notification dismiss button */
+  .ie-notif-item {
+    position: relative;
+    padding-right: 36px;
+  }
+  .ie-notif-del {
+    position: absolute;
+    top: 10px;
+    right: 10px;
+    width: 24px;
+    height: 24px;
+    border-radius: 7px;
+    background: rgba(148, 163, 184, 0.16);
+    color: var(--text-light);
+    font-size: 14px;
+    font-weight: 700;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    cursor: pointer;
+    border: none;
+  }
+  .ie-notif-del:active { background: var(--danger-soft); color: var(--danger); }
+
+  /* PYQ Drill-Down Cards */
+  .pyq-banner {
+    background: linear-gradient(135deg, #0f172a 0%, #1e3a8a 60%, #0f766e 100%);
+    color: #fff;
+    border-radius: 16px;
+    padding: 16px;
+    margin: 14px 0 6px;
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 12px;
+    cursor: pointer;
+    box-shadow: var(--shadow-md);
+    border: 1px solid rgba(255,255,255,0.14);
+    transition: transform 0.14s ease;
+  }
+  .pyq-banner:active { transform: scale(0.985); }
+  .pyq-subj-card {
+    background: var(--surface);
+    border: 1px solid var(--border);
+    border-radius: 14px;
+    padding: 14px 15px;
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 10px;
+    cursor: pointer;
+    box-shadow: var(--shadow);
+    transition: transform 0.12s ease, border-color 0.16s ease;
+  }
+  .pyq-subj-card:active { transform: scale(0.98); border-color: var(--primary); }
+  .pyq-subj-left { display: flex; align-items: center; gap: 12px; min-width: 0; }
+  .pyq-ico {
+    width: 40px;
+    height: 40px;
+    border-radius: 12px;
+    background: var(--primary-soft);
+    color: var(--primary);
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    font-size: 16px;
+    font-weight: 900;
+    flex-shrink: 0;
   }
 
 </style>
@@ -1841,6 +1949,8 @@
       selectedPlanId: null,
       couponCode: "",
       appliedCoupon: null,
+      pyqExam: null,
+      pyqSubject: null,
       syncMode: "local",
       syncLabel: "Local"
     };
@@ -2210,6 +2320,15 @@
         '<button type="button" class="stat-card stat-tap" data-action="go-revise" data-val="bookmarks"><div class="stat-val">' + st.saved + '</div><div class="stat-lbl">' + t("saved") + '</div></button>' +
       '</div>';
 
+      html += '<div class="pyq-banner" data-action="nav" data-tab="pyq" role="button" tabindex="0">' +
+        '<div>' +
+          '<div style="font-size:10.5px;font-weight:800;color:#fde68a;letter-spacing:0.6px;margin-bottom:2px;">PREVIOUS YEAR QUESTIONS</div>' +
+          '<div style="font-size:15.5px;font-weight:800;">Practice Old Exam Questions</div>' +
+          '<div style="font-size:12px;opacity:0.86;margin-top:2px;">Subject &amp; topic-wise PYQ practice</div>' +
+        '</div>' +
+        '<span style="background:rgba(255,255,255,0.18);padding:7px 12px;border-radius:10px;font-size:12px;font-weight:800;white-space:nowrap;">Open →</span>' +
+      '</div>';
+
       html += renderCustomModules();
 
       html += '<div class="sec-head"><h2 class="sec-title">' + t("featuredTests") + '</h2><button class="sec-link" data-action="nav" data-tab="tests">' + t("seeAll") + ' →</button></div>';
@@ -2408,6 +2527,129 @@
       return html;
     }
 
+
+    function getAllPyqQuestions() {
+      var list = (catalog.questions || []).slice();
+      if (Array.isArray(catalog.pyqQuestions)) {
+        list = list.concat(catalog.pyqQuestions);
+      }
+      var seen = {};
+      return list.filter(function (q) {
+        if (!q || !q.id) return false;
+        if (seen[q.id]) return false;
+        seen[q.id] = true;
+        return true;
+      });
+    }
+
+    function renderPYQ() {
+      var allQs = getAllPyqQuestions();
+      var customExams = Array.isArray(catalog.pyqExams) ? catalog.pyqExams : [];
+      var customSubjs = Array.isArray(catalog.pyqSubjects) ? catalog.pyqSubjects : [];
+
+      /* STEP 1: SELECT EXAM */
+      if (!ui.pyqExam) {
+        var examMap = { "mpsc": 0, "groupbc": 0, "police": 0 };
+        customExams.forEach(function (ex) {
+          var code = typeof ex === "string" ? ex : (ex.code || ex.id || "");
+          if (code && examMap[code] === undefined) examMap[code] = 0;
+        });
+        allQs.forEach(function (q) {
+          var ex = q.exam || "all";
+          examMap[ex] = (examMap[ex] || 0) + 1;
+        });
+        var exams = Object.keys(examMap);
+        return '<div class="sec-head" style="margin-top:4px;">' +
+          '<h2 class="sec-title">Select Exam (PYQs)</h2>' +
+          '<button class="sec-link" data-action="nav" data-tab="home">← Home</button>' +
+        '</div>' +
+        '<p style="font-size:13px;color:var(--text-muted);margin-bottom:14px;">Choose an exam to view its subjects and topic-wise previous year questions.</p>' +
+        '<div class="card-grid">' +
+          exams.map(function (ex) {
+            return '<div class="pyq-subj-card" data-action="pyq-open-exam" data-exam="' + esc(ex) + '" role="button" tabindex="0">' +
+              '<div class="pyq-subj-left">' +
+                '<div class="pyq-ico" style="background:linear-gradient(135deg,var(--primary),#0f766e);color:#fff;">' + esc(examLabel(ex).charAt(0).toUpperCase()) + '</div>' +
+                '<div>' +
+                  '<div style="font-size:15px;font-weight:800;">' + esc(examLabel(ex)) + '</div>' +
+                  '<div style="font-size:12px;color:var(--text-light);font-weight:600;">' + examMap[ex] + ' Questions</div>' +
+                '</div>' +
+              '</div>' +
+              '<span style="font-size:14px;font-weight:800;color:var(--primary);">→</span>' +
+            '</div>';
+          }).join("") +
+        '</div>';
+      }
+
+      var examQs = allQs.filter(function (q) { return (q.exam || "all") === ui.pyqExam; });
+
+      /* STEP 2: SELECT SUBJECT WITHIN SELECTED EXAM */
+      if (!ui.pyqSubject) {
+        var subjMap = {};
+        customSubjs.forEach(function (s) {
+          var name = typeof s === "string" ? s : (s.name || s.titleEn || "");
+          var sExam = (typeof s === "object" && s.exam) ? s.exam : null;
+          if (name && (!sExam || sExam === ui.pyqExam)) subjMap[name] = 0;
+        });
+        examQs.forEach(function (q) {
+          var s = q.subject || "General";
+          subjMap[s] = (subjMap[s] || 0) + 1;
+        });
+        var subjs = Object.keys(subjMap).sort();
+        return '<div class="sec-head" style="margin-top:4px;">' +
+          '<button class="btn btn-outline btn-sm" data-action="pyq-back-exam">← Exams</button>' +
+          '<h2 class="sec-title">' + esc(examLabel(ui.pyqExam)) + '</h2>' +
+        '</div>' +
+        '<p style="font-size:13px;color:var(--text-muted);margin-bottom:12px;">Select a subject for ' + esc(examLabel(ui.pyqExam)) + ' PYQs.</p>' +
+        (examQs.length ? '<div style="margin-bottom:12px;"><button class="btn btn-primary btn-block" data-action="pyq-start-exam" data-exam="' + esc(ui.pyqExam) + '">Practice All ' + esc(examLabel(ui.pyqExam)) + ' (' + examQs.length + ' Qs)</button></div>' : '') +
+        '<div class="card-grid">' +
+          (subjs.length ? subjs.map(function (s) {
+            return '<div class="pyq-subj-card" data-action="pyq-open-subj" data-subj="' + esc(s) + '" role="button" tabindex="0">' +
+              '<div class="pyq-subj-left">' +
+                '<div class="pyq-ico">' + esc(s.charAt(0).toUpperCase()) + '</div>' +
+                '<div>' +
+                  '<div style="font-size:15px;font-weight:800;">' + esc(s) + '</div>' +
+                  '<div style="font-size:12px;color:var(--text-light);font-weight:600;">' + subjMap[s] + ' Questions</div>' +
+                '</div>' +
+              '</div>' +
+              '<span style="font-size:14px;font-weight:800;color:var(--primary);">→</span>' +
+            '</div>';
+          }).join("") : '<div class="empty-state">No subjects added for this exam yet.</div>') +
+        '</div>';
+      }
+
+      /* STEP 3: SELECT TOPIC WITHIN SELECTED EXAM & SUBJECT */
+      var subjQs = examQs.filter(function (q) { return (q.subject || "General") === ui.pyqSubject; });
+      var topicMap = {};
+      subjQs.forEach(function (q) {
+        var tp = q.topic || "General PYQs";
+        if (!topicMap[tp]) topicMap[tp] = [];
+        topicMap[tp].push(q);
+      });
+      var topics = Object.keys(topicMap).sort();
+
+      return '<div class="sec-head" style="margin-top:4px;">' +
+        '<button class="btn btn-outline btn-sm" data-action="pyq-back">← Subjects</button>' +
+        '<h2 class="sec-title">' + esc(ui.pyqSubject) + '</h2>' +
+      '</div>' +
+      '<div style="font-size:12px;font-weight:700;color:var(--text-light);margin-bottom:10px;">' + esc(examLabel(ui.pyqExam)) + ' • ' + esc(ui.pyqSubject) + '</div>' +
+      (subjQs.length ? '<div style="margin-bottom:12px;"><button class="btn btn-primary btn-block" data-action="pyq-start-all" data-subj="' + esc(ui.pyqSubject) + '">Practice All ' + esc(ui.pyqSubject) + ' (' + subjQs.length + ' Qs)</button></div>' : '') +
+      '<div class="card-grid">' +
+        topics.map(function (tp) {
+          var qs = topicMap[tp];
+          return '<div class="pyq-subj-card" data-action="pyq-start-topic" data-subj="' + esc(ui.pyqSubject) + '" data-topic="' + esc(tp) + '" role="button" tabindex="0">' +
+            '<div class="pyq-subj-left">' +
+              '<div class="pyq-ico" style="background:var(--accent-soft);color:var(--accent);">&#128218;</div>' +
+              '<div>' +
+                '<div style="font-size:14.5px;font-weight:800;">' + esc(tp) + '</div>' +
+                '<div style="font-size:12px;color:var(--text-light);font-weight:600;">' + qs.length + ' PYQs</div>' +
+              '</div>' +
+            '</div>' +
+            '<span class="badge b-free">Practice →</span>' +
+          '</div>';
+        }).join("") +
+      '</div>';
+    }
+
     function render() {
       applyBranding();
       document.querySelectorAll(".nav-btn").forEach(function (btn) {
@@ -2420,6 +2662,7 @@
       else if (ui.tab === "notes") main.innerHTML = renderNotes();
       else if (ui.tab === "revise") main.innerHTML = renderRevise();
       else if (ui.tab === "pro") main.innerHTML = renderPro();
+      else if (ui.tab === "pyq") main.innerHTML = renderPYQ();
     }
 
     function closeModal() {
@@ -2858,8 +3101,41 @@
 
       if (action === "nav") {
         ui.tab = target.getAttribute("data-tab") || "home";
+        if (ui.tab === "pyq") { ui.pyqExam = null; ui.pyqSubject = null; }
         window.scrollTo({ top: 0, behavior: "smooth" });
         render();
+      } else if (action === "pyq-open-exam") {
+        ui.pyqExam = target.getAttribute("data-exam") || null;
+        ui.pyqSubject = null;
+        window.scrollTo({ top: 0, behavior: "smooth" });
+        render();
+      } else if (action === "pyq-back-exam") {
+        ui.pyqExam = null;
+        ui.pyqSubject = null;
+        render();
+      } else if (action === "pyq-start-exam") {
+        var exCode = target.getAttribute("data-exam");
+        var eQs = getAllPyqQuestions().filter(function (q) { return (q.exam || "all") === exCode; });
+        if (eQs.length) openExamSession({ id: "pyq_ex_" + exCode, exam: exCode, title: examLabel(exCode) + " — PYQs", marksCorrect: 1, marksWrong: 0, durationSec: Math.max(300, eQs.length * 60), questions: eQs });
+      } else if (action === "pyq-open-subj") {
+        ui.pyqSubject = target.getAttribute("data-subj") || null;
+        window.scrollTo({ top: 0, behavior: "smooth" });
+        render();
+      } else if (action === "pyq-back") {
+        ui.pyqSubject = null;
+        render();
+      } else if (action === "pyq-start-all") {
+        var sName = target.getAttribute("data-subj");
+        var sQs = getAllPyqQuestions().filter(function (q) { return (q.exam || "all") === ui.pyqExam && (q.subject || "General") === sName; });
+        if (sQs.length) openExamSession({ id: "pyq_" + ui.pyqExam + "_" + sName, exam: ui.pyqExam, title: sName + " (" + examLabel(ui.pyqExam) + ")", marksCorrect: 1, marksWrong: 0, durationSec: Math.max(300, sQs.length * 60), questions: sQs });
+      } else if (action === "pyq-start-topic") {
+        var ts = target.getAttribute("data-subj");
+        var tt = target.getAttribute("data-topic");
+        var tQs = getAllPyqQuestions().filter(function (q) {
+          var qp = q.topic || "General PYQs";
+          return (q.exam || "all") === ui.pyqExam && (q.subject || "General") === ts && qp === tt;
+        });
+        if (tQs.length) openExamSession({ id: "pyq_" + ui.pyqExam + "_" + ts + "_" + tt, exam: ui.pyqExam, title: tt + " (" + ts + ")", marksCorrect: 1, marksWrong: 0, durationSec: Math.max(300, tQs.length * 60), questions: tQs });
       } else if (action === "toggle-lang") {
         state.lang = state.lang === "mr" ? "en" : "mr";
         saveLS(KEY_STUDENT, state);
@@ -3068,12 +3344,18 @@
           var idx = tabs.indexOf(ui.tab);
           if (dx < 0 && idx < tabs.length - 1) {
             ui.tab = tabs[idx + 1];
-            window.scrollTo({ top: 0, behavior: "smooth" });
+            window.scrollTo({ top: 0, behavior: "auto" });
             render();
+            mainEl.classList.remove("ie-anim-left", "ie-anim-right");
+            void mainEl.offsetWidth;
+            mainEl.classList.add("ie-anim-right");
           } else if (dx > 0 && idx > 0) {
             ui.tab = tabs[idx - 1];
-            window.scrollTo({ top: 0, behavior: "smooth" });
+            window.scrollTo({ top: 0, behavior: "auto" });
             render();
+            mainEl.classList.remove("ie-anim-left", "ie-anim-right");
+            void mainEl.offsetWidth;
+            mainEl.classList.add("ie-anim-left");
           }
         }
       }, { passive: true });
@@ -5601,23 +5883,10 @@ var KEY_DONE = "INSIMPLE_ONBOARDED_V10";
     var box = document.getElementById("ie-rank-box");
     if (box) {
       box.innerHTML =
-        /* CLEAN, UNCLUTTERED ACHIEVEMENT BADGES CARD (Rank card removed from sidebar for smoothness) */
-        '<div class="ie-badges-card">' +
-          '<div class="ie-badges-header" style="margin-top:0;margin-bottom:8px;"><span>Achievement Badges</span><span style="color:#f3c86a;">' + unlockedCount + '/' + allBadges.length + ' Unlocked</span></div>' +
-          '<div class="ie-medal-row">' +
-            previewBadges.map(function (b, i) {
-              var ok = b.val >= b.goal;
-              var cls = 'ie-medal-item' + (ok ? (' unlocked ' + (b.tier || 'emerald')) : '');
-              return '<button type="button" class="' + cls + '" data-prev-b="' + i + '">' +
-                '<span class="ie-medal-disc">' + b.ico + '</span>' +
-                '<span class="ie-medal-name">' + b.name + '</span>' +
-              '</button>';
-            }).join('') +
-          '</div>' +
-          '<div style="display:flex;gap:8px;margin-top:10px;">' +
-            '<button type="button" id="ie-view-all-badges" style="flex:1;padding:8px 10px;border-radius:11px;border:1px solid rgba(243,200,106,0.45);background:rgba(243,200,106,0.14);color:#f3c86a;font-size:11px;font-weight:800;cursor:pointer;">All ' + allBadges.length + ' Badges →</button>' +
-            '<button type="button" id="ie-view-all-ranks" style="flex:1;padding:8px 10px;border-radius:11px;border:1px solid ' + cur.border + ';background:rgba(255,255,255,0.1);color:' + cur.color + ';font-size:11px;font-weight:800;cursor:pointer;">15 Ranks →</button>' +
-          '</div>' +
+        '<div style="margin-bottom:10px;">' +
+          '<button type="button" id="ie-view-all-ranks" style="width:100%;padding:11px 14px;border-radius:14px;border:1px solid ' + cur.border + ';background:' + cur.bg + ';color:' + cur.color + ';font-size:12.5px;font-weight:800;cursor:pointer;display:flex;align-items:center;justify-content:space-between;box-shadow:0 6px 16px rgba(0,0,0,0.18);">' +
+            '<span>Explore All 15 Exam Ranks</span><span>→</span>' +
+          '</button>' +
         '</div>';
 
       var vBtn = document.getElementById("ie-view-all-ranks");
@@ -5662,7 +5931,7 @@ var KEY_DONE = "INSIMPLE_ONBOARDED_V10";
       var stPro = JSON.parse(localStorage.getItem("INSIMPLE_STUDENT_STATE_V2") || "null");
       isUserPro = Boolean(stPro && stPro.pro && stPro.pro.active && (!stPro.pro.expiresAt || stPro.pro.expiresAt > Date.now()));
     } catch (e) {}
-    var proCrownHtml = isUserPro ? '<span class="ie-pro-crown" title="Pass Pro Member"><svg width="11" height="11" viewBox="0 0 24 24" fill="currentColor"><path d="m2 4 3 12h14l3-12-6 7-4-7-4 7-6-7zm3 16h14"/></svg></span>' : '';
+    var proCrownHtml = isUserPro ? '<span class="ie-pro-crown" title="Pass Pro Member"><svg width="10" height="10" viewBox="0 0 24 24" fill="currentColor"><path d="m2 4 3 12h14l3-12-6 7-4-7-4 7-6-7zm3 16h14"/></svg>PRO</span>' : '';
     if (sbName) sbName.innerHTML = name.replace(/</g, "&lt;") + proCrownHtml;
     if (sbEmail) sbEmail.textContent = email;
     if (pdAvatar) pdAvatar.innerHTML = avHtml;
@@ -5934,6 +6203,7 @@ var KEY_DONE = "INSIMPLE_ONBOARDED_V10";
 <script>
 (function () {
   var KEY_READ = "INSIMPLE_READ_NOTIFS_V1";
+  var KEY_DISMISSED = "INSIMPLE_DISMISSED_NOTIFS_V1";
   var modal = document.getElementById("ie-notif-modal");
   var listEl = document.getElementById("ie-notif-list");
   var dotEl = document.getElementById("ie-notif-dot");
@@ -5961,9 +6231,16 @@ var KEY_DONE = "INSIMPLE_ONBOARDED_V10";
   function getReadIds() {
     try { return JSON.parse(localStorage.getItem(KEY_READ) || "[]"); } catch (e) { return []; }
   }
+  function getDismissedIds() {
+    try { return JSON.parse(localStorage.getItem(KEY_DISMISSED) || "[]"); } catch (e) { return []; }
+  }
+  function getVisibleNotifs() {
+    var dismissed = getDismissedIds();
+    return getNotifs().filter(function (n) { return dismissed.indexOf(n.id) === -1; });
+  }
 
   function updateDot() {
-    var notifs = getNotifs();
+    var notifs = getVisibleNotifs();
     var read = getReadIds();
     var hasUnread = notifs.some(function (n) { return read.indexOf(n.id) === -1; });
     if (dotEl) dotEl.style.display = hasUnread ? "block" : "none";
@@ -5971,14 +6248,29 @@ var KEY_DONE = "INSIMPLE_ONBOARDED_V10";
 
   function renderNotifs() {
     if (!listEl) return;
-    var notifs = getNotifs();
+    var notifs = getVisibleNotifs();
+    if (!notifs.length) {
+      listEl.innerHTML = '<div style="text-align:center;padding:28px 16px;color:var(--text-light);font-size:13px;">No notifications right now. You are all caught up!</div>';
+      return;
+    }
     listEl.innerHTML = notifs.map(function (n) {
       return '<div class="ie-notif-item' + (n.important ? ' imp' : '') + '">' +
+        '<button type="button" class="ie-notif-del" data-del-notif="' + String(n.id || '').replace(/"/g, "&quot;") + '" aria-label="Remove notification">×</button>' +
         '<div class="ie-notif-title">' + (n.important ? '&#9888; ' : '') + String(n.title || '').replace(/</g, "&lt;") + '</div>' +
         '<div class="ie-notif-body">' + String(n.body || '').replace(/</g, "&lt;") + '</div>' +
         '<div class="ie-notif-meta"><span>' + String(n.date || '') + '</span><span>' + (n.important ? 'IMPORTANT' : 'UPDATE') + '</span></div>' +
       '</div>';
     }).join("");
+    listEl.querySelectorAll("[data-del-notif]").forEach(function (btn) {
+      btn.addEventListener("click", function () {
+        var id = btn.getAttribute("data-del-notif");
+        var dis = getDismissedIds();
+        if (dis.indexOf(id) === -1) dis.push(id);
+        try { localStorage.setItem(KEY_DISMISSED, JSON.stringify(dis)); } catch (e) {}
+        renderNotifs();
+        updateDot();
+      });
+    });
   }
 
   function openNotifs() {
