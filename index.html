@@ -10,7 +10,7 @@
   <link rel="manifest" href="manifest.json">
   <script>
     if ('serviceWorker' in navigator) {
-      navigator.serviceWorker.register('sw.js?v=17').catch(function () {});
+      navigator.serviceWorker.register('sw.js?v=18').catch(function () {});
     }
   </script>
   <script id="insimple-config">
@@ -112,7 +112,210 @@
     }
     .stat-card.stat-tap:active { transform: scale(0.96); }
 
-  </style>
+  
+  /* Premium Trophy Case Badges (Replaces cheap boxy green pills) */
+  .ie-medal-row {
+    display: grid;
+    grid-template-columns: repeat(3, 1fr);
+    gap: 10px 8px;
+    margin-bottom: 10px;
+  }
+  .ie-medal-item {
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    text-align: center;
+    gap: 5px;
+    padding: 8px 4px;
+    border-radius: 14px;
+    background: rgba(255,255,255,0.03);
+    border: 1px solid rgba(255,255,255,0.06);
+    cursor: pointer;
+    transition: transform 0.14s ease, background 0.18s ease;
+  }
+  .ie-medal-item:active { transform: scale(0.94); background: rgba(255,255,255,0.08); }
+  .ie-medal-disc {
+    width: 42px;
+    height: 42px;
+    border-radius: 50%;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    background: rgba(255,255,255,0.07);
+    color: rgba(255,255,255,0.38);
+    border: 1.5px solid rgba(255,255,255,0.12);
+    position: relative;
+  }
+  .ie-medal-item.unlocked.emerald .ie-medal-disc {
+    background: radial-gradient(circle at 30% 30%, #34d399, #059669);
+    color: #fff;
+    border-color: #a7f3d0;
+    box-shadow: 0 4px 14px rgba(16,185,129,0.4);
+  }
+  .ie-medal-item.unlocked.purple .ie-medal-disc {
+    background: radial-gradient(circle at 30% 30%, #c084fc, #7c3aed);
+    color: #fff;
+    border-color: #e9d5ff;
+    box-shadow: 0 4px 14px rgba(139,92,246,0.42);
+  }
+  .ie-medal-item.unlocked.gold .ie-medal-disc {
+    background: radial-gradient(circle at 30% 30%, #fef08a, #d97706);
+    color: #0b132b;
+    border-color: #fef9c3;
+    box-shadow: 0 4px 16px rgba(245,158,11,0.48);
+  }
+  .ie-medal-name {
+    font-size: 10px;
+    font-weight: 700;
+    color: rgba(255,255,255,0.52);
+    line-height: 1.2;
+    max-width: 100%;
+    overflow: hidden;
+    text-overflow: ellipsis;
+    white-space: nowrap;
+  }
+  .ie-medal-item.unlocked .ie-medal-name { color: #f8fafc; }
+
+  /* Pro Verified Crown Icon beside name */
+  .ie-pro-crown {
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    width: 18px;
+    height: 18px;
+    border-radius: 50%;
+    background: linear-gradient(135deg, #fde68a 0%, #d9a441 100%);
+    color: #0b132b;
+    margin-left: 5px;
+    vertical-align: middle;
+    box-shadow: 0 2px 8px rgba(217, 164, 65, 0.5);
+    flex-shrink: 0;
+  }
+
+  /* Notification Panel */
+  #ie-notif-modal {
+    display: none;
+    position: fixed;
+    inset: 0;
+    z-index: 10006;
+    background: rgba(7,13,26,0.72);
+    align-items: flex-end;
+    justify-content: center;
+    font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif;
+  }
+  #ie-notif-modal.open { display: flex; }
+  .ie-notif-sheet {
+    background: var(--surface);
+    color: var(--text);
+    width: 100%;
+    max-width: 460px;
+    max-height: 82vh;
+    border-radius: 22px 22px 0 0;
+    display: flex;
+    flex-direction: column;
+    overflow: hidden;
+    box-shadow: 0 -14px 40px rgba(0,0,0,0.35);
+  }
+  @media (min-width: 680px) {
+    #ie-notif-modal { align-items: center; padding: 20px; }
+    .ie-notif-sheet { border-radius: 22px; }
+  }
+  .ie-notif-head {
+    padding: 16px 18px;
+    border-bottom: 1px solid var(--border);
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+  }
+  .ie-notif-list {
+    padding: 12px 14px 18px;
+    overflow-y: auto;
+    overscroll-behavior: contain;
+    display: flex;
+    flex-direction: column;
+    gap: 10px;
+  }
+  .ie-notif-item {
+    padding: 12px 13px;
+    border-radius: 14px;
+    background: var(--surface-alt);
+    border: 1px solid var(--border);
+  }
+  .ie-notif-item.imp {
+    border-left: 4px solid #f59e0b;
+    background: var(--warning-soft);
+  }
+  .ie-notif-title {
+    font-size: 13.5px;
+    font-weight: 800;
+    color: var(--text);
+    margin-bottom: 3px;
+  }
+  .ie-notif-body {
+    font-size: 12.5px;
+    color: var(--text-muted);
+    line-height: 1.45;
+  }
+  .ie-notif-meta {
+    font-size: 10.5px;
+    color: var(--text-light);
+    font-weight: 600;
+    margin-top: 6px;
+    display: flex;
+    justify-content: space-between;
+  }
+
+  /* Single Bottom-to-Top Vertical Progress Track for 15 Ranks */
+  .ie-rank-timeline {
+    position: relative;
+    padding-left: 28px;
+    display: flex;
+    flex-direction: column;
+    gap: 9px;
+  }
+  .ie-rank-rail {
+    position: absolute;
+    left: 10px;
+    top: 18px;
+    bottom: 18px;
+    width: 6px;
+    border-radius: 999px;
+    background: rgba(255,255,255,0.14);
+    overflow: hidden;
+  }
+  .ie-rank-rail-fill {
+    position: absolute;
+    left: 0;
+    right: 0;
+    bottom: 0;
+    border-radius: 999px;
+    background: linear-gradient(0deg, #10b981 0%, #38bdf8 45%, #a855f7 75%, #f3c86a 100%);
+    transition: height 0.5s ease;
+  }
+  .ie-rank-node {
+    position: absolute;
+    left: -22px;
+    top: 50%;
+    transform: translateY(-50%);
+    width: 14px;
+    height: 14px;
+    border-radius: 50%;
+    background: #1e293b;
+    border: 2px solid rgba(255,255,255,0.35);
+    z-index: 2;
+  }
+  .ie-rank-node.done {
+    background: #10b981;
+    border-color: #a7f3d0;
+    box-shadow: 0 0 8px rgba(16,185,129,0.65);
+  }
+  .ie-rank-node.current {
+    background: #f3c86a;
+    border-color: #ffffff;
+    box-shadow: 0 0 12px rgba(243,200,106,0.9);
+  }
+
+</style>
 <style>
     :root {
       --primary: #1e40af;
@@ -972,6 +1175,10 @@
         <span id="syncText">Local</span>
       </button>
       <button class="icon-btn" id="langBtn" data-action="toggle-lang" aria-label="Switch language">मराठी</button>
+      <button class="icon-btn" id="ie-notif-btn" data-action="open-notifs" aria-label="Notifications" style="position:relative;">
+        <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M18 8A6 6 0 0 0 6 8c0 7-3 9-3 9h18s-3-2-3-9"/><path d="M13.73 21a2 2 0 0 1-3.46 0"/></svg>
+        <span id="ie-notif-dot" style="display:none;position:absolute;top:5px;right:5px;width:8px;height:8px;border-radius:50%;background:#ef4444;border:1.5px solid var(--surface);"></span>
+      </button>
       <button class="icon-btn" id="themeBtn" data-action="toggle-theme" aria-label="Switch dark or light theme">
         <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M21 12.79A9 9 0 1 1 11.21 3 7 7 0 0 0 21 12.79z"/></svg>
       </button>
@@ -2834,6 +3041,43 @@
         render();
       }
     };
+
+
+    /* Swipe Left/Right between bottom navigation tabs */
+    (function () {
+      var tabs = ["home", "tests", "notes", "revise", "pro"];
+      var sx = 0, sy = 0, swiping = false;
+      var mainEl = document.getElementById("appMain");
+      if (!mainEl) return;
+      mainEl.addEventListener("touchstart", function (e) {
+        if (examSession) return;
+        var tgt = e.target;
+        if (tgt && tgt.closest && tgt.closest(".chips, .subtabs, input, textarea, select")) return;
+        sx = e.touches[0].clientX;
+        sy = e.touches[0].clientY;
+        swiping = true;
+      }, { passive: true });
+      mainEl.addEventListener("touchend", function (e) {
+        if (!swiping || examSession) return;
+        swiping = false;
+        var ex = e.changedTouches[0].clientX;
+        var ey = e.changedTouches[0].clientY;
+        var dx = ex - sx;
+        var dy = ey - sy;
+        if (Math.abs(dx) > 65 && Math.abs(dx) > Math.abs(dy) * 1.4) {
+          var idx = tabs.indexOf(ui.tab);
+          if (dx < 0 && idx < tabs.length - 1) {
+            ui.tab = tabs[idx + 1];
+            window.scrollTo({ top: 0, behavior: "smooth" });
+            render();
+          } else if (dx > 0 && idx > 0) {
+            ui.tab = tabs[idx - 1];
+            window.scrollTo({ top: 0, behavior: "smooth" });
+            render();
+          }
+        }
+      }, { passive: true });
+    })();
 
     render();
     fb.initPromise = initFirebaseSync();
@@ -5198,42 +5442,66 @@ var KEY_DONE = "INSIMPLE_ONBOARDED_V10";
     var existing = document.getElementById("ie-all-ranks-modal");
     if (existing) existing.remove();
     var curObj = IE_RANKS.find(function (r) { return r.lvl === currentLvl; }) || IE_RANKS[0];
+    var overallPct = Math.min(100, Math.round((totalCorrect / 25000) * 100));
     var modal = document.createElement("div");
     modal.id = "ie-all-ranks-modal";
-    modal.style.cssText = "position:fixed;inset:0;z-index:10005;background:rgba(7,13,26,0.86);display:flex;align-items:center;justify-content:center;padding:16px;font-family:-apple-system,BlinkMacSystemFont,'Segoe UI',Roboto,sans-serif;";
+    modal.style.cssText = "position:fixed;inset:0;z-index:10005;background:rgba(7,13,26,0.88);display:flex;align-items:center;justify-content:center;padding:16px;font-family:-apple-system,BlinkMacSystemFont,'Segoe UI',Roboto,sans-serif;";
     var rows = IE_RANKS.slice().reverse().map(function (r) {
       var unlocked = totalCorrect >= r.min;
       var isCurrent = r.lvl === currentLvl;
-      var rPct = r.min === 0 ? 100 : Math.min(100, Math.round((Math.min(totalCorrect, r.min) / r.min) * 100));
-      return '<div style="display:flex;flex-direction:column;gap:8px;padding:12px 13px;border-radius:16px;margin-bottom:9px;background:' + r.bg + ';border:1.5px solid ' + (isCurrent ? '#f3c86a' : r.border) + ';box-shadow:' + (isCurrent ? '0 8px 22px ' + r.glow : '0 2px 8px rgba(0,0,0,0.22)') + ';opacity:' + (unlocked || isCurrent ? '1' : '0.82') + ';">' +
-        '<div style="display:flex;align-items:center;justify-content:space-between;gap:10px;">' +
-          '<div style="display:flex;align-items:center;gap:10px;min-width:0;">' +
-            '<span style="width:36px;height:36px;border-radius:11px;background:rgba(255,255,255,0.14);color:' + r.color + ';display:flex;align-items:center;justify-content:center;flex-shrink:0;border:1px solid rgba(255,255,255,0.18);">' + (IE_RANK_SVGS[r.svg] || IE_RANK_SVGS.star) + '</span>' +
-            '<div style="min-width:0;">' +
-              '<div style="font-size:13.5px;font-weight:800;color:' + r.color + ';display:flex;align-items:center;gap:6px;flex-wrap:wrap;">' + r.title + (isCurrent ? ' <span style="font-size:9px;background:#f3c86a;color:#0b132b;padding:2px 6px;border-radius:999px;font-weight:900;">YOU</span>' : '') + '</div>' +
-              '<div style="font-size:10.5px;color:rgba(255,255,255,0.82);font-weight:600;">' + r.mr + ' • ' + r.tier + '</div>' +
-            '</div>' +
+      var nodeCls = 'ie-rank-node' + (isCurrent ? ' current' : (unlocked ? ' done' : ''));
+      return '<div style="position:relative;display:flex;align-items:center;justify-content:space-between;gap:10px;padding:11px 13px;border-radius:15px;background:' + r.bg + ';border:1.5px solid ' + (isCurrent ? '#f3c86a' : r.border) + ';box-shadow:' + (isCurrent ? '0 8px 22px ' + r.glow : '0 2px 6px rgba(0,0,0,0.2)') + ';opacity:' + (unlocked || isCurrent ? '1' : '0.8') + ';">' +
+        '<span class="' + nodeCls + '"></span>' +
+        '<div style="display:flex;align-items:center;gap:10px;min-width:0;">' +
+          '<span style="width:34px;height:34px;border-radius:10px;background:rgba(255,255,255,0.14);color:' + r.color + ';display:flex;align-items:center;justify-content:center;flex-shrink:0;">' + (IE_RANK_SVGS[r.svg] || IE_RANK_SVGS.star) + '</span>' +
+          '<div style="min-width:0;">' +
+            '<div style="font-size:13px;font-weight:800;color:' + r.color + ';display:flex;align-items:center;gap:6px;flex-wrap:wrap;">' + r.title + (isCurrent ? ' <span style="font-size:9px;background:#f3c86a;color:#0b132b;padding:2px 6px;border-radius:999px;font-weight:900;">YOU</span>' : '') + '</div>' +
+            '<div style="font-size:10.5px;color:rgba(255,255,255,0.82);font-weight:600;">' + r.mr + ' • ' + r.tier + '</div>' +
           '</div>' +
-          '<div style="text-align:right;font-size:11.5px;font-weight:800;color:' + (unlocked ? '#6ee7b7' : 'rgba(255,255,255,0.75)') + ';white-space:nowrap;">' + (unlocked ? '✓ ' : '') + r.min.toLocaleString("en-IN") + '+ Qs</div>' +
         '</div>' +
-        '<div style="width:100%;height:6px;border-radius:999px;background:rgba(255,255,255,0.16);overflow:hidden;">' +
-          '<div style="height:100%;border-radius:999px;width:' + rPct + '%;background:' + r.bar + ';transition:width 0.35s ease;"></div>' +
-        '</div>' +
-        '<div style="display:flex;justify-content:space-between;font-size:9.5px;font-weight:700;color:rgba(255,255,255,0.72);">' +
-          '<span>' + (unlocked ? 'Achieved!' : (rPct + '% progress')) + '</span>' +
-          '<span>' + (r.min === 0 ? 'Started' : (Math.min(totalCorrect, r.min).toLocaleString("en-IN") + ' / ' + r.min.toLocaleString("en-IN") + ' Qs')) + '</span>' +
-        '</div>' +
+        '<div style="text-align:right;font-size:11px;font-weight:800;color:' + (unlocked ? '#6ee7b7' : 'rgba(255,255,255,0.75)') + ';white-space:nowrap;">' + (unlocked ? '✓ ' : '') + r.min.toLocaleString("en-IN") + '+</div>' +
       '</div>';
     }).join("");
     modal.innerHTML = '<div style="background:#0b132b;width:100%;max-width:380px;max-height:86vh;border-radius:24px;overflow:hidden;display:flex;flex-direction:column;box-shadow:0 24px 60px rgba(0,0,0,0.52);border:1px solid ' + curObj.border + ';">' +
       '<div style="background:' + curObj.bg + ';color:#fff;padding:16px 18px;display:flex;align-items:center;justify-content:space-between;border-bottom:1px solid rgba(255,255,255,0.12);">' +
-        '<div><div style="font-size:16px;font-weight:800;color:' + curObj.color + ';">All 15 Exam Ranks</div><div style="font-size:11.5px;color:rgba(255,255,255,0.82);">Officer in Making (#1 Top) → Rookie • Score: ' + totalCorrect.toLocaleString("en-IN") + ' Qs</div></div>' +
+        '<div><div style="font-size:16px;font-weight:800;color:' + curObj.color + ';">All 15 Exam Ranks</div><div style="font-size:11.5px;color:rgba(255,255,255,0.84);">Journey: ' + totalCorrect.toLocaleString("en-IN") + ' / 25,000 Qs (' + overallPct + '%)</div></div>' +
         '<button type="button" id="ie-ar-close" style="width:32px;height:32px;border-radius:10px;border:none;background:rgba(255,255,255,0.16);color:#fff;font-size:18px;font-weight:700;cursor:pointer;">×</button>' +
       '</div>' +
-      '<div style="padding:12px 14px;overflow-y:auto;flex:1;overscroll-behavior:contain;scrollbar-width:none;-webkit-overflow-scrolling:touch;">' + rows + '</div>' +
+      '<div style="padding:14px 14px 18px;overflow-y:auto;flex:1;overscroll-behavior:contain;scrollbar-width:none;-webkit-overflow-scrolling:touch;">' +
+        '<div class="ie-rank-timeline">' +
+          '<div class="ie-rank-rail"><div class="ie-rank-rail-fill" style="height:' + overallPct + '%;"></div></div>' +
+          rows +
+        '</div>' +
+      '</div>' +
     '</div>';
     document.body.appendChild(modal);
     modal.querySelector("#ie-ar-close").addEventListener("click", function () { modal.remove(); });
+    modal.addEventListener("click", function (e) { if (e.target === modal) modal.remove(); });
+  }
+
+  function openBadgeDetailModal(b) {
+    var existing = document.getElementById("ie-badge-detail-modal");
+    if (existing) existing.remove();
+    var ok = b.val >= b.goal;
+    var pct = Math.min(100, Math.round((Math.min(b.val, b.goal) / b.goal) * 100));
+    var reason = ok
+      ? "Congratulations! You earned this badge by completing " + b.req + "."
+      : "To unlock this badge, reach " + b.req + ". Current progress: " + Math.min(b.val, b.goal).toLocaleString("en-IN") + " / " + b.goal.toLocaleString("en-IN") + " (" + pct + "%).";
+    var discBg = ok
+      ? (b.tier === 'gold' ? 'radial-gradient(circle at 30% 30%, #fef08a, #d97706)' : (b.tier === 'purple' ? 'radial-gradient(circle at 30% 30%, #c084fc, #7c3aed)' : 'radial-gradient(circle at 30% 30%, #34d399, #059669)'))
+      : 'rgba(255,255,255,0.08)';
+    var modal = document.createElement("div");
+    modal.id = "ie-badge-detail-modal";
+    modal.style.cssText = "position:fixed;inset:0;z-index:10010;background:rgba(7,13,26,0.82);display:flex;align-items:center;justify-content:center;padding:20px;font-family:-apple-system,BlinkMacSystemFont,'Segoe UI',Roboto,sans-serif;";
+    modal.innerHTML = '<div style="background:#0f172a;color:#fff;width:100%;max-width:300px;border-radius:24px;padding:26px 22px 22px;text-align:center;border:1px solid rgba(243,200,106,0.35);box-shadow:0 24px 60px rgba(0,0,0,0.55);">' +
+      '<div style="width:68px;height:68px;border-radius:50%;margin:0 auto 14px;display:flex;align-items:center;justify-content:center;background:' + discBg + ';color:' + (ok && b.tier === 'gold' ? '#0b132b' : '#fff') + ';border:2px solid rgba(255,255,255,0.28);transform:scale(1.1);">' + b.ico + '</div>' +
+      '<div style="font-size:18px;font-weight:800;margin-bottom:4px;">' + b.name + '</div>' +
+      '<div style="display:inline-block;font-size:10.5px;font-weight:800;padding:3px 10px;border-radius:999px;margin-bottom:12px;background:' + (ok ? 'rgba(16,185,129,0.22)' : 'rgba(255,255,255,0.1)') + ';color:' + (ok ? '#6ee7b7' : '#cbd5e1') + ';">' + (ok ? 'ACHIEVED ★' : 'LOCKED') + '</div>' +
+      '<p style="font-size:13px;color:rgba(255,255,255,0.84);line-height:1.5;margin:0 0 18px;">' + reason + '</p>' +
+      '<button type="button" id="ie-bd-close" style="width:100%;height:42px;border:none;border-radius:12px;background:#f3c86a;color:#0b132b;font-size:13.5px;font-weight:800;cursor:pointer;">Close</button>' +
+    '</div>';
+    document.body.appendChild(modal);
+    modal.querySelector("#ie-bd-close").addEventListener("click", function () { modal.remove(); });
     modal.addEventListener("click", function (e) { if (e.target === modal) modal.remove(); });
   }
 
@@ -5242,27 +5510,30 @@ var KEY_DONE = "INSIMPLE_ONBOARDED_V10";
     if (existing) existing.remove();
     var modal = document.createElement("div");
     modal.id = "ie-all-badges-modal";
-    modal.style.cssText = "position:fixed;inset:0;z-index:10005;background:rgba(7,13,26,0.86);display:flex;align-items:center;justify-content:center;padding:16px;font-family:-apple-system,BlinkMacSystemFont,'Segoe UI',Roboto,sans-serif;";
-    var cards = badges.map(function (b) {
+    modal.style.cssText = "position:fixed;inset:0;z-index:10005;background:rgba(7,13,26,0.88);display:flex;align-items:center;justify-content:center;padding:16px;font-family:-apple-system,BlinkMacSystemFont,'Segoe UI',Roboto,sans-serif;";
+    var cards = badges.map(function (b, i) {
       var ok = b.val >= b.goal;
-      var bPct = Math.min(100, Math.round((Math.min(b.val, b.goal) / b.goal) * 100));
-      var cls = 'ie-badge-pill' + (ok ? (' unlocked' + (b.tier === 'gold' ? ' gold' : (b.tier === 'purple' ? ' purple' : ''))) : '');
-      return '<div class="' + cls + '">' +
-        '<div class="ie-badge-top">' +
-          '<span class="ie-b-ico">' + b.ico + '</span>' +
-          '<span class="ie-b-info"><span class="ie-b-name">' + b.name + '</span><span class="ie-b-req">' + (ok ? 'Unlocked ✓' : (Math.min(b.val, b.goal).toLocaleString("en-IN") + '/' + b.goal.toLocaleString("en-IN"))) + '</span></span>' +
-        '</div>' +
-        '<div class="ie-badge-prog"><div class="ie-badge-prog-fill" style="width:' + bPct + '%;"></div></div>' +
-      '</div>';
+      var cls = 'ie-medal-item' + (ok ? (' unlocked ' + (b.tier || 'emerald')) : '');
+      return '<button type="button" class="' + cls + '" data-b-idx="' + i + '">' +
+        '<span class="ie-medal-disc">' + b.ico + '</span>' +
+        '<span class="ie-medal-name">' + b.name + '</span>' +
+      '</button>';
     }).join("");
-    modal.innerHTML = '<div style="background:#0b132b;width:100%;max-width:390px;max-height:86vh;border-radius:24px;overflow:hidden;display:flex;flex-direction:column;box-shadow:0 24px 60px rgba(0,0,0,0.52);border:1px solid rgba(243,200,106,0.4);">' +
+    modal.innerHTML = '<div style="background:#0b132b;width:100%;max-width:390px;max-height:86vh;border-radius:24px;overflow:hidden;display:flex;flex-direction:column;box-shadow:0 24px 60px rgba(0,0,0,0.52);border:1px solid rgba(243,200,106,0.35);">' +
       '<div style="background:linear-gradient(135deg,#0f172a,#1e3a8a);color:#fff;padding:16px 18px;display:flex;align-items:center;justify-content:space-between;border-bottom:1px solid rgba(255,255,255,0.12);">' +
-        '<div><div style="font-size:16px;font-weight:800;color:#f3c86a;">All ' + badges.length + ' Achievement Badges</div><div style="font-size:11.5px;color:rgba(255,255,255,0.8);">' + unlockedCount + ' of ' + badges.length + ' Unlocked</div></div>' +
+        '<div><div style="font-size:16px;font-weight:800;color:#f3c86a;">Trophy Case (' + unlockedCount + '/' + badges.length + ')</div><div style="font-size:11px;color:rgba(255,255,255,0.8);">Tap any badge to view details</div></div>' +
         '<button type="button" id="ie-ab-close" style="width:32px;height:32px;border-radius:10px;border:none;background:rgba(255,255,255,0.16);color:#fff;font-size:18px;font-weight:700;cursor:pointer;">×</button>' +
       '</div>' +
-      '<div style="padding:12px 14px;overflow-y:auto;flex:1;display:grid;grid-template-columns:repeat(2,1fr);grid-auto-rows:max-content;gap:9px;align-content:start;overscroll-behavior:contain;scrollbar-width:none;-webkit-overflow-scrolling:touch;">' + cards + '</div>' +
+      '<div style="padding:14px 12px 18px;overflow-y:auto;flex:1;overscroll-behavior:contain;scrollbar-width:none;-webkit-overflow-scrolling:touch;">' +
+        '<div class="ie-medal-row">' + cards + '</div>' +
+      '</div>' +
     '</div>';
     document.body.appendChild(modal);
+    modal.querySelectorAll('[data-b-idx]').forEach(function (el) {
+      el.addEventListener('click', function () {
+        openBadgeDetailModal(badges[Number(el.getAttribute('data-b-idx'))]);
+      });
+    });
     modal.querySelector("#ie-ab-close").addEventListener("click", function () { modal.remove(); });
     modal.addEventListener("click", function (e) { if (e.target === modal) modal.remove(); });
   }
@@ -5333,18 +5604,14 @@ var KEY_DONE = "INSIMPLE_ONBOARDED_V10";
         /* CLEAN, UNCLUTTERED ACHIEVEMENT BADGES CARD (Rank card removed from sidebar for smoothness) */
         '<div class="ie-badges-card">' +
           '<div class="ie-badges-header" style="margin-top:0;margin-bottom:8px;"><span>Achievement Badges</span><span style="color:#f3c86a;">' + unlockedCount + '/' + allBadges.length + ' Unlocked</span></div>' +
-          '<div class="ie-badges-grid">' +
-            previewBadges.map(function (b) {
+          '<div class="ie-medal-row">' +
+            previewBadges.map(function (b, i) {
               var ok = b.val >= b.goal;
-              var bPct = Math.min(100, Math.round((Math.min(b.val, b.goal) / b.goal) * 100));
-              var cls = 'ie-badge-pill' + (ok ? (' unlocked' + (b.tier === 'gold' ? ' gold' : (b.tier === 'purple' ? ' purple' : ''))) : '');
-              return '<div class="' + cls + '">' +
-                '<div class="ie-badge-top">' +
-                  '<span class="ie-b-ico">' + b.ico + '</span>' +
-                  '<span class="ie-b-info"><span class="ie-b-name">' + b.name + '</span><span class="ie-b-req">' + (ok ? 'Unlocked ✓' : (Math.min(b.val, b.goal).toLocaleString("en-IN") + '/' + b.goal.toLocaleString("en-IN"))) + '</span></span>' +
-                '</div>' +
-                '<div class="ie-badge-prog"><div class="ie-badge-prog-fill" style="width:' + bPct + '%;"></div></div>' +
-              '</div>';
+              var cls = 'ie-medal-item' + (ok ? (' unlocked ' + (b.tier || 'emerald')) : '');
+              return '<button type="button" class="' + cls + '" data-prev-b="' + i + '">' +
+                '<span class="ie-medal-disc">' + b.ico + '</span>' +
+                '<span class="ie-medal-name">' + b.name + '</span>' +
+              '</button>';
             }).join('') +
           '</div>' +
           '<div style="display:flex;gap:8px;margin-top:10px;">' +
@@ -5355,6 +5622,11 @@ var KEY_DONE = "INSIMPLE_ONBOARDED_V10";
 
       var vBtn = document.getElementById("ie-view-all-ranks");
       if (vBtn) vBtn.addEventListener("click", function () { openAllRanksModal(cur.lvl, totalCorrect); });
+      box.querySelectorAll('[data-prev-b]').forEach(function (el) {
+        el.addEventListener('click', function () {
+          openBadgeDetailModal(previewBadges[Number(el.getAttribute('data-prev-b'))]);
+        });
+      });
       var bBtn = document.getElementById("ie-view-all-badges");
       if (bBtn) bBtn.addEventListener("click", function () { openAllBadgesModal(allBadges, unlockedCount); });
     }
@@ -5385,10 +5657,16 @@ var KEY_DONE = "INSIMPLE_ONBOARDED_V10";
       topBtn.style.display = "inline-flex";
     }
     if (sbAvatar) sbAvatar.innerHTML = avHtml;
-    if (sbName) sbName.textContent = name;
+    var isUserPro = false;
+    try {
+      var stPro = JSON.parse(localStorage.getItem("INSIMPLE_STUDENT_STATE_V2") || "null");
+      isUserPro = Boolean(stPro && stPro.pro && stPro.pro.active && (!stPro.pro.expiresAt || stPro.pro.expiresAt > Date.now()));
+    } catch (e) {}
+    var proCrownHtml = isUserPro ? '<span class="ie-pro-crown" title="Pass Pro Member"><svg width="11" height="11" viewBox="0 0 24 24" fill="currentColor"><path d="m2 4 3 12h14l3-12-6 7-4-7-4 7-6-7zm3 16h14"/></svg></span>' : '';
+    if (sbName) sbName.innerHTML = name.replace(/</g, "&lt;") + proCrownHtml;
     if (sbEmail) sbEmail.textContent = email;
     if (pdAvatar) pdAvatar.innerHTML = avHtml;
-    if (pdName) pdName.textContent = name;
+    if (pdName) pdName.innerHTML = name.replace(/</g, "&lt;") + proCrownHtml;
     if (pdEmail) pdEmail.textContent = email;
 
     computeUserRank();
@@ -5638,6 +5916,94 @@ var KEY_DONE = "INSIMPLE_ONBOARDED_V10";
 })();
 </script>
 <!-- ===== END INSIMPLE OFFLINE SCREEN ===== -->
+
+
+<!-- ===== INSIMPLE NOTIFICATION PANEL ===== -->
+<div id="ie-notif-modal" role="dialog" aria-modal="true" aria-label="Notifications">
+  <div class="ie-notif-sheet">
+    <div class="ie-notif-head">
+      <div style="font-size:16px;font-weight:800;">Notifications</div>
+      <div style="display:flex;gap:8px;align-items:center;">
+        <button type="button" id="ie-notif-markread" style="font-size:11.5px;font-weight:700;color:var(--primary);cursor:pointer;">Mark all read</button>
+        <button type="button" id="ie-notif-close" class="modal-close">×</button>
+      </div>
+    </div>
+    <div class="ie-notif-list" id="ie-notif-list"></div>
+  </div>
+</div>
+<script>
+(function () {
+  var KEY_READ = "INSIMPLE_READ_NOTIFS_V1";
+  var modal = document.getElementById("ie-notif-modal");
+  var listEl = document.getElementById("ie-notif-list");
+  var dotEl = document.getElementById("ie-notif-dot");
+  var btnOpen = document.getElementById("ie-notif-btn");
+  var btnClose = document.getElementById("ie-notif-close");
+  var btnRead = document.getElementById("ie-notif-markread");
+
+  function getNotifs() {
+    var notifs = [];
+    try {
+      var cat = JSON.parse(localStorage.getItem("INSIMPLE_CATALOG_V2") || "null");
+      if (cat && Array.isArray(cat.notifications) && cat.notifications.length) {
+        notifs = cat.notifications.slice();
+      }
+    } catch (e) {}
+    if (!notifs.length) {
+      notifs = [
+        { id: "n_welcome", title: "Welcome to Insimple Education!", body: "Swipe left or right to switch between Home, Tests, Notes, Revise & Pass Pro.", date: "Today", important: true },
+        { id: "n_ranks", title: "New 25,000 Qs Ranking System", body: "Track your journey from Rookie Aspirant to Officer in Making in your Profile sidebar.", date: "Dec 2026", important: false }
+      ];
+    }
+    return notifs;
+  }
+
+  function getReadIds() {
+    try { return JSON.parse(localStorage.getItem(KEY_READ) || "[]"); } catch (e) { return []; }
+  }
+
+  function updateDot() {
+    var notifs = getNotifs();
+    var read = getReadIds();
+    var hasUnread = notifs.some(function (n) { return read.indexOf(n.id) === -1; });
+    if (dotEl) dotEl.style.display = hasUnread ? "block" : "none";
+  }
+
+  function renderNotifs() {
+    if (!listEl) return;
+    var notifs = getNotifs();
+    listEl.innerHTML = notifs.map(function (n) {
+      return '<div class="ie-notif-item' + (n.important ? ' imp' : '') + '">' +
+        '<div class="ie-notif-title">' + (n.important ? '&#9888; ' : '') + String(n.title || '').replace(/</g, "&lt;") + '</div>' +
+        '<div class="ie-notif-body">' + String(n.body || '').replace(/</g, "&lt;") + '</div>' +
+        '<div class="ie-notif-meta"><span>' + String(n.date || '') + '</span><span>' + (n.important ? 'IMPORTANT' : 'UPDATE') + '</span></div>' +
+      '</div>';
+    }).join("");
+  }
+
+  function openNotifs() {
+    renderNotifs();
+    if (modal) modal.classList.add("open");
+  }
+  function closeNotifs() {
+    if (modal) modal.classList.remove("open");
+  }
+  function markAllRead() {
+    var ids = getNotifs().map(function (n) { return n.id; });
+    try { localStorage.setItem(KEY_READ, JSON.stringify(ids)); } catch (e) {}
+    updateDot();
+    closeNotifs();
+  }
+
+  if (btnOpen) btnOpen.addEventListener("click", openNotifs);
+  if (btnClose) btnClose.addEventListener("click", closeNotifs);
+  if (btnRead) btnRead.addEventListener("click", markAllRead);
+  if (modal) modal.addEventListener("click", function (e) { if (e.target === modal) closeNotifs(); });
+
+  updateDot();
+  setInterval(updateDot, 3000);
+})();
+</script>
 
 </body>
 </html>
